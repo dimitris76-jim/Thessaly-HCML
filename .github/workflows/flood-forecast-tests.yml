@@ -1,0 +1,25 @@
+name: Flood forecast engine tests
+
+on:
+  pull_request:
+    paths:
+      - "js/flood-forecast-v05.js"
+      - "tests/flood-forecast-v05.test.cjs"
+      - ".github/workflows/flood-forecast-tests.yml"
+  push:
+    branches:
+      - main
+      - "feature/flood-forecast-v0.5"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run regression tests
+        run: node --test tests/flood-forecast-v05.test.cjs
