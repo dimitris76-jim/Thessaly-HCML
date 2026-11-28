@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "1.0",
+  "title": "HCMR Thessaly water-monitoring station directory",
+  "retrievedAt": "2026-11-28",
+  "source": "Hellenic Centre for Marine Research (HCMR), Hydro Stations station catalogue",
+  "sourceUrl": "https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/",
+  "dataPolicy": {
+    "licence": "CC BY-NC 4.0",
+    "attribution": "Ελληνικό Κέντρο Θαλάσσιων Ερευνών, ΙΘΑΒΙΠΕΥ. Δεδομένα υδάτων από το αυτόματο δίκτυο παρακολούθησης εσωτερικών υδάτων.",
+    "quality": "HCMR states that station data have not undergone quality control; use with user responsibility.",
+    "integration": "Links only. No scraping, API ingestion, or automatic alarm interpretation is implemented."
+  },
+  "stations": [
+    {
+      "id": "nomi",
+      "name": "Nomi",
+      "river": "Πηνειός",
+      "category": "water_level_and_quality",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/nomh/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/nomh/daily/",
+      "priority": "primary"
+    },
+    {
+      "id": "tempi",
+      "name": "Tempi",
+      "river": "Πηνειός",
+      "category": "water_level_and_quality",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/temph/realtime/",
+      "priority": "primary"
+    },
+    {
+      "id": "koutsochero",
+      "name": "Koutsochero",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/koutsochero/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/koutsochero/daily/",
+      "priority": "primary"
+    },
+    {
+      "id": "dialexto",
+      "name": "Dialexto",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/dialexto/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/dialexto/daily/",
+      "priority": "primary"
+    },
+    {
+      "id": "enipeas",
+      "name": "Enipeas",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/enipeas/realtime/",
+      "priority": "primary"
+    },
+    {
+      "id": "parapotamos",
+      "name": "Parapotamos",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/parapotamos/realtime/",
+      "priority": "secondary"
+    },
+    {
+      "id": "vasili",
+      "name": "Vasili",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/vasili/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/vasili/daily/",
+      "priority": "secondary"
+    },
+    {
+      "id": "pineios-diver",
+      "name": "Pineios_diver",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": null,
+      "priority": "secondary"
+    },
+    {
+      "id": "kalentzis-biol",
+      "name": "Kalentzis_biol",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/kalentzisbiol/realtime/",
+      "priority": "secondary"
+    },
+    {
+      "id": "farsaliotis",
+      "name": "Farsaliotis",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": null,
+      "priority": "secondary"
+    },
+    {
+      "id": "karla-lake",
+      "name": "Karla Lake",
+      "river": "Πηνειός",
+      "category": "water_level_and_quality",
+      "realtimeUrl": null,
+      "priority": "secondary"
+    },
+    {
+      "id": "gorgogiri",
+      "name": "Gorgogiri",
+      "river": "Κεφαλοπόταμος",
+      "category": "water_level_and_quality",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/gorgogyrh-trikalon/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/gorgogyrh-trikalon/daily/",
+      "priority": "secondary"
+    },
+    {
+      "id": "flamouli",
+      "name": "Flamouli",
+      "river": "Ληθαίος",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/flamouli/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/flamouli/daily/",
+      "priority": "secondary"
+    },
+    {
+      "id": "lithaios",
+      "name": "Lithaios",
+      "river": "Ληθαίος",
+      "category": "water_level",
+      "realtimeUrl": null,
+      "priority": "secondary"
+    },
+    {
+      "id": "theopetra",
+      "name": "Theopetra",
+      "river": "Ληθαίος",
+      "category": "water_level",
+      "realtimeUrl": null,
+      "priority": "secondary"
+    },
+    {
+      "id": "raxa-meteo",
+      "name": "Raxa Meteo",
+      "river": "Ληθαίος",
+      "category": "meteorological",
+      "realtimeUrl": null,
+      "priority": "rainfall_context"
+    }
+  ],
+  "exclusions": [
+    {
+      "name": "Pamisos Up / Pamisos_ekv / Pamisos_mavr",
+      "reason": "The HCMR catalogue groups these stations under the Peloponnese > Pamisos basin, not Thessaly. They must not be mapped to the Thessalian Pamisos near Mouzaki.",
+      "sourceUrl": "https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/"
+    }
+  ],
+  "knownMetadata": [
+    {
+      "station": "Nomi",
+      "latitude": 39.5266,
+      "longitude": 21.9383,
+      "source": "Kourgialas et al. (2021), Table 1",
+      "note": "Published study coordinates; verify against current station metadata before geospatial use."
+    },
+    {
+      "station": "Tempi",
+      "latitude": 39.8968,
+      "longitude": 22.6152,
+      "source": "Kourgialas et al. (2021), Table 1",
+      "note": "Published study coordinates; verify against current station metadata before geospatial use."
+    }
+  ]
+}
