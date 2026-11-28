@@ -4,7 +4,7 @@
  */
 (function(global){
   "use strict";
-  const VERSION="0.7.0";
+  const VERSION="0.8.0";
   const REQUIRED=["timestamp","value"];
   function normalizeHeader(s){
     return String(s||"").trim().toLowerCase()
@@ -72,5 +72,25 @@
       limitations:["Απαιτείται χειροκίνητη εξαγωγή αρχείου με δικαιώματα χρήσης από τον φορέα δεδομένων.","Δεν ελέγχονται μονάδες, υψομετρικό datum, βαθμονόμηση αισθητήρα ή φυσική ορθότητα.","Τα μεγάλα βήματα είναι ενδείξεις προς διερεύνηση, όχι αυτόματες απορρίψεις.","Δεν υπολογίζονται επίπεδα συναγερμού, πρόγνωση πλημμύρας ή επιχειρησιακές εντολές."]
     };
   }
-  global.ThessalyStationQA={version:VERSION,parseCSV,analyseCSV};
+
+  function analyseTrend(records){
+    const points=(records||[]).filter(p=>Number.isFinite(p.timestamp)&&Number.isFinite(p.value)).slice().sort((a,b)=>a.timestamp-b.timestamp);
+    if(points.length<2) return {count:points.length,change:null,ratePerHour:null,trend:"INSUFFICIENT_DATA",min:null,max:null};
+    const first=points[0],last=points[points.length-1],hours=(last.timestamp-first.timestamp)/3600000;
+    const change=last.value-first.value,ratePerHour=hours>0?change/hours:null,values=points.map(p=>p.value);
+    return {count:points.length,first:new Date(first.timestamp).toISOString(),last:new Date(last.timestamp).toISOString(),
+      change:Number(change.toFixed(4)),ratePerHour:ratePerHour===null?null:Number(ratePerHour.toFixed(4)),
+      trend:ratePerHour===null?"INSUFFICIENT_TIME":ratePerHour>1e-9?"RISING":ratePerHour< -1e-9?"FALLING":"STABLE",
+      min:Math.min.apply(null,values),max:Math.max.apply(null,values),durationHours:Number(hours.toFixed(2))};
+  }
+  function buildSeries(csvText){
+    const rows=parseCSV(csvText),points=[],issues=[];
+    rows.forEach(r=>{const timestamp=Date.parse(r.timestampRaw),value=Number(r.valueRaw);
+      if(!Number.isFinite(timestamp)||!r.valueRaw||!Number.isFinite(value)){issues.push({row:r.sourceRow,type:"INVALID_RECORD"});return;}
+      points.push({timestamp,value,sourceRow:r.sourceRow});
+    });
+    points.sort((a,b)=>a.timestamp-b.timestamp);
+    return {points,issues,trend:analyseTrend(points)};
+  }
+  global.ThessalyStationQA={version:VERSION,parseCSV,analyseCSV,analyseTrend,buildSeries};
 })(window);
