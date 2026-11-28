@@ -9,7 +9,7 @@ vm.runInNewContext(source, sandbox);
 const qa = sandbox.window.ThessalyStationQA;
 
 test("exposes offline QA module v0.7", () => {
-  assert.equal(qa.version, "0.7.0");
+  assert.equal(qa.version, "0.8.0");
 });
 
 test("parses quoted CSV fields and decimal comma values", () => {
