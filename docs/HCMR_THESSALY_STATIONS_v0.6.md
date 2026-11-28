@@ -1,0 +1,40 @@
+# HCMR Thessaly station network — v0.6
+
+## Purpose
+Create a traceable station directory for the THESSALY-HCML dashboard, prioritising verified HCMR water-monitoring stations in Thessaly.
+
+## Verified station groups
+The HCMR catalogue lists stations in Thessaly under:
+- Pineios: Dialexto, Enipeas, Farsaliotis, Kalentzis_biol, Karla Lake, Koutsochero, Nomi, Parapotamos, Pineios_diver, Tafros_karlas, Tempi, Vasili.
+- Kefalopotamos: Gorgogiri.
+- Lithaios: Flamouli, Lithaios, Theopetra; Raxa Meteo is listed as meteorological.
+
+The station catalogue distinguishes water-level stations, water-level/quality stations and meteorological stations. The attached JSON records that classification and the verified direct real-time links available at retrieval time.
+
+## Important basin disambiguation
+The HCMR catalogue places Pamisos Up, Pamisos_ekv and Pamisos_mavr under Peloponnese > Pamisos. These are NOT stations on the Thessalian Pamisos near Mouzaki. They are explicitly excluded from the Thessaly station network. The Thessalian Pamisos model must use independently verified local observations or another documented source.
+
+## Forecast model status
+HCMR provides an experimental 72-hour WRF-Hydro flood-risk pilot for the Pineios. This is an external research forecast and must be treated as an independent cross-check, not as an API feed or as ground truth.
+
+## Data quality, licence and attribution
+HCMR states that its monitoring data are not quality-controlled and are used at the user's responsibility. The stated licence is Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0). Before redistributing measured values inside this dashboard, preserve attribution and check that the planned use remains within the non-commercial licence. No live measurements are copied into this repository in v0.6; this release supplies links only.
+
+Suggested attribution:
+> Hellenic Centre for Marine Research (HCMR), Institute of Marine Biological Resources and Inland Waters (IMBRIW), water data from the automatic inland water monitoring network, https://hydro-stations.hcmr.gr/
+
+## Metadata limitations
+Coordinates are not populated for all stations. The JSON includes published coordinates only for Nomi and Tempi from a peer-reviewed study, and marks them for verification against current station metadata. Do not infer missing coordinates from station names or map screenshots.
+
+## Next validation gates
+1. Confirm station metadata, coordinates, sensor datum and measurement units with HCMR.
+2. Obtain and document an approved machine-readable data endpoint or download workflow.
+3. Build a quality-control layer: timestamp freshness, missing values, spikes, sensor outages and datum checks.
+4. Only then derive station-specific trends, thresholds or model evaluation metrics.
+5. Calibrate/validate hydrological forecasts against observed hydrographs; never equate a rainfall scenario with a river-stage forecast.
+
+## Sources
+- HCMR station catalogue: https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/
+- HCMR about/data policy: https://hydro-stations.hcmr.gr/σχετικά/
+- HCMR experimental Pineios WRF-Hydro pilot: https://hydro-stations.hcmr.gr/wrf/?basin=PINIOS
+- Kourgialas et al. (2021), *Assessment of Automatically Monitored Water Levels and Water Quality Indicators in Rivers with Different Hydromorphological Conditions and Pollution Levels in Greece*, Table 1: https://www.mdpi.com/2306-5338/8/2/86
