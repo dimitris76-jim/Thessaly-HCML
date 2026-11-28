@@ -84,3 +84,36 @@ test("does not claim a trend from a single observation", () => {
   assert.equal(result.trend, "INSUFFICIENT_DATA");
   assert.equal(result.ratePerHour, null);
 });
+
+test("compares rainfall and level only at exactly matching timestamps", () => {
+  const rain = [
+    "timestamp,value",
+    "2026-11-28T08:00:00Z,2",
+    "2026-11-28T09:00:00Z,4",
+    "2026-11-28T10:00:00Z,6",
+    "2026-11-28T11:00:00Z,8",
+    "2026-11-28T12:00:00Z,10"
+  ].join("\n");
+  const level = [
+    "timestamp,value",
+    "2026-11-28T08:00:00Z,1",
+    "2026-11-28T09:00:00Z,2",
+    "2026-11-28T10:00:00Z,3",
+    "2026-11-28T11:00:00Z,4",
+    "2026-11-28T12:00:00Z,5",
+    "2026-11-28T13:00:00Z,100"
+  ].join("\n");
+  const result = qa.compareRainfallLevel(rain, level);
+  assert.equal(result.count, 5);
+  assert.equal(result.correlation, 1);
+  assert.equal(result.status, "DESCRIPTIVE_ZERO_LAG_CORRELATION");
+});
+
+test("requires at least five exact timestamp matches and rejects constant series", () => {
+  const rain = "timestamp,value\n2026-11-28T08:00:00Z,1\n2026-11-28T09:00:00Z,2";
+  const level = "timestamp,value\n2026-11-28T08:00:00Z,3\n2026-11-28T09:00:00Z,4";
+  assert.equal(qa.compareRainfallLevel(rain, level).status, "INSUFFICIENT_MATCHED_TIMESTAMPS");
+  const constantRain = ["timestamp,value", ...Array.from({length:5},(_,i)=>"2026-11-28T"+String(8+i).padStart(2,"0")+":00:00Z,2")].join("\n");
+  const constantLevel = ["timestamp,value", ...Array.from({length:5},(_,i)=>"2026-11-28T"+String(8+i).padStart(2,"0")+":00:00Z,3")].join("\n");
+  assert.equal(qa.compareRainfallLevel(constantRain, constantLevel).status, "NO_VARIATION");
+});
