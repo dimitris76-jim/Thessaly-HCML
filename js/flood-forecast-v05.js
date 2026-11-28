@@ -53,10 +53,18 @@
     return Number.isFinite(number) ? number : null;
   }
 
+  function parseApiTimestamp(value) {
+    if (typeof value !== "string") return NaN;
+    // Open-Meteo returns timezone-naive strings when timezone=UTC.
+    // Append Z explicitly so parsing is independent of the visitor's locale.
+    const normalized = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(value) ? value : value + "Z";
+    return Date.parse(normalized);
+  }
+
   function makeRows(times, precipitation, soilMoisture, now) {
     const rows = [];
     for (let i = 0; i < times.length; i++) {
-      const timestamp = Date.parse(times[i]);
+      const timestamp = parseApiTimestamp(times[i]);
       const rain = toValidNumber(precipitation[i]);
       if (!Number.isFinite(timestamp) || rain === null) continue;
       if (timestamp < now - 60 * 60 * 1000 ||
