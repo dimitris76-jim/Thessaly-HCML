@@ -1452,6 +1452,18 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
       </div>
       <div class="live-sub" id="hcmrQAStatus" aria-live="polite">Αναμονή επιλογής αρχείου.</div>
       <div id="hcmrQAResults" style="margin-top:8px"></div>
+      <div style="border-top:1px solid var(--glass-border);margin-top:14px;padding-top:12px">
+        <b>🌧️ Σύγκριση βροχόπτωσης – στάθμης (v0.9)</b>
+        <div class="live-sub" style="margin:6px 0">Επίλεξε δύο χειροκίνητα αρχεία CSV με κοινές χρονικές σημάνσεις και στήλες ημερομηνίας/ώρας και τιμής. Η συσχέτιση υπολογίζεται μόνο στα ακριβώς κοινά timestamps.</div>
+        <div class="controls" style="margin:8px 0;gap:8px;flex-wrap:wrap">
+          <label>Βροχόπτωση CSV <input type="file" id="hcmrRainFile" accept=".csv,text/csv"></label>
+          <label>Στάθμη CSV <input type="file" id="hcmrLevelFile" accept=".csv,text/csv"></label>
+          <button type="button" id="hcmrCompareRun">Σύγκριση αρχείων</button>
+        </div>
+        <div class="live-sub" id="hcmrCompareStatus" aria-live="polite">Αναμονή δύο αρχείων.</div>
+        <div id="hcmrCompareResults" style="margin-top:8px"></div>
+        <div class="note" style="margin-top:8px">Η συσχέτιση Pearson μηδενικής χρονικής υστέρησης είναι περιγραφική και δεν αποδεικνύει αιτιότητα. Δεν λαμβάνει υπόψη χρόνο συγκέντρωσης, λεκάνη απορροής, χωρική αντιπροσωπευτικότητα, μονάδες ή χρονική ολοκλήρωση βροχής. Δεν αποτελεί πρόγνωση ή προειδοποίηση πλημμύρας.</div>
+      </div>
       <div class="note" style="margin-top:10px">Ο έλεγχος εντοπίζει ελλιπείς/μη έγκυρες τιμές, διπλές χρονικές σημάνσεις, κενά άνω των 90 λεπτών και μεγάλες διαδοχικές μεταβολές. Δεν επιβεβαιώνει μονάδες, datum ή φυσική ορθότητα και δεν παράγει συναγερμούς ή επιχειρησιακή πρόγνωση.</div>
       <div class="live-sub" style="margin-top:8px">Τα δεδομένα ΕΛΚΕΘΕ διέπονται από ειδικούς όρους. Απαγορεύονται αυτοματοποιημένα ή συνεχή αιτήματα λήψης μέσω scripts/bots. Χρησιμοποίησε μόνο χειροκίνητη λήψη από την επίσημη φόρμα και σύμφωνα με την άδεια και τους περιορισμούς της.</div>
       <a class="link-btn" href="https://hydro-stations.hcmr.gr/ληψη-δεδομένων/" target="_blank" rel="noopener">Επίσημη λήψη δεδομένων ΕΛΚΕΘΕ ↗</a>
@@ -12223,6 +12235,29 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 <script src="js/station-data-quality-v07.js"></script>
 <script id="hcmrStationQAUI">
 (function(){
+  function initRainLevelCompare(){
+    var rainInput=document.getElementById('hcmrRainFile'),levelInput=document.getElementById('hcmrLevelFile');
+    var run=document.getElementById('hcmrCompareRun'),status=document.getElementById('hcmrCompareStatus'),out=document.getElementById('hcmrCompareResults');
+    if(!rainInput||!levelInput||!run||!status||!out) return;
+    run.addEventListener('click',async function(){
+      var rain=rainInput.files&&rainInput.files[0],level=levelInput.files&&levelInput.files[0];
+      if(!rain||!level){status.textContent='Επίλεξε και τα δύο αρχεία CSV.';return;}
+      if(rain.size>10*1024*1024||level.size>10*1024*1024){status.textContent='Κάθε αρχείο πρέπει να είναι έως 10 MB.';return;}
+      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ανάλυσης.';return;}
+      run.disabled=true;out.textContent='';status.textContent='Τοπική σύγκριση…';
+      try{
+        var result=window.ThessalyStationQA.compareRainfallLevel(await rain.text(),await level.text());
+        if(result.correlation===null){
+          out.textContent='Δεν υπάρχουν τουλάχιστον πέντε κοινές χρονικές σημάνσεις με μεταβλητές τιμές. Κοινές εγγραφές: '+result.count+'.';
+        }else{
+          var r=result.correlation,interpretation=Math.abs(r)<0.3?'ασθενής':Math.abs(r)<0.7?'μέτρια':'ισχυρή';
+          out.innerHTML='<div class="mini-kpi"><div class="live-sub">Κοινές χρονικές σημάνσεις</div><b>'+result.count+'</b><div class="live-sub">Pearson r = '+r+' · '+interpretation+' γραμμική συσχέτιση μηδενικής υστέρησης</div></div>';
+        }
+        status.textContent='Ολοκληρώθηκε τοπικά. Τα αρχεία δεν αποστάλθηκαν.';
+      }catch(error){status.textContent='Αποτυχία σύγκρισης: '+(error&&error.message?error.message:'Άγνωστο σφάλμα');}
+      finally{run.disabled=false;}
+    });
+  }
   function initStationQA(){
     var fileInput=document.getElementById('hcmrQAFile');
     var run=document.getElementById('hcmrQARun');
@@ -12276,8 +12311,8 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       finally{run.disabled=false;}
     });
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initStationQA);
-  else initStationQA();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){initStationQA();initRainLevelCompare();});
+  else {initStationQA();initRainLevelCompare();}
 })();
 </script>
 
