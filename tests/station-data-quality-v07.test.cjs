@@ -50,3 +50,37 @@ test("marks old and future data explicitly", () => {
 test("rejects CSV without required timestamp and value headers", () => {
   assert.throws(() => qa.parseCSV("station,flow\nNomi,12"), /Απαιτούνται στήλες/);
 });
+
+test("builds ordered hydrograph series and computes observed trend", () => {
+  const csv = [
+    "timestamp,value",
+    "2026-11-28T08:00:00Z,1.0",
+    "2026-11-28T09:00:00Z,1.5",
+    "2026-11-28T10:00:00Z,2.0"
+  ].join("\n");
+  const series = qa.buildSeries(csv);
+  assert.equal(series.points.length, 3);
+  assert.equal(series.trend.trend, "RISING");
+  assert.equal(series.trend.change, 1);
+  assert.equal(series.trend.ratePerHour, 0.5);
+  assert.equal(series.trend.durationHours, 2);
+});
+
+test("identifies falling and stable observed series", () => {
+  const falling = qa.analyseTrend([
+    { timestamp: 0, value: 4 },
+    { timestamp: 3600000, value: 2 }
+  ]);
+  const stable = qa.analyseTrend([
+    { timestamp: 0, value: 2 },
+    { timestamp: 3600000, value: 2 }
+  ]);
+  assert.equal(falling.trend, "FALLING");
+  assert.equal(stable.trend, "STABLE");
+});
+
+test("does not claim a trend from a single observation", () => {
+  const result = qa.analyseTrend([{ timestamp: 0, value: 1 }]);
+  assert.equal(result.trend, "INSUFFICIENT_DATA");
+  assert.equal(result.ratePerHour, null);
+});
