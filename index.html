@@ -1356,6 +1356,37 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
 
   <div class="ff-note" style="margin-top:12px">
     <b>Rain → Runoff → Routing → κατάντη σημείο.</b> Η v0.3 τραβάει αυτόματα την πραγματική βροχή τελευταίων ωρών (Open-Meteo) και τη ζωντανή παροχή GloFAS ως αφετηρία («τώρα βρέχει») για κάθε ποτάμι, και προβάλλει εκτιμώμενο χρόνο άφιξης του κύματος στο κατάντη σημείο ελέγχου. Λεκάνες, χρόνοι διόδευσης και ταχύτητες κύματος είναι πρώτης-τάξης μηχανικές εκτιμήσεις (πλην Παμίσου, βαθμονομημένου σε Daniel) — χρειάζονται επιβεβαίωση με ΣΔΚΠ Θεσσαλίας / ΟΔΥΘ / HCMR πριν χρησιμοποιηθούν επιχειρησιακά ως μοναδική πηγή.
+  <div class="ff-kpi" id="ffV05Panel" style="margin-top:16px;border-color:rgba(56,189,248,.42)">
+    <div class="refresh-row" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">
+      <div>
+        <b style="font-size:14px">🌧️ RAINFALL FORECAST · v0.5.1</b>
+        <div class="live-sub">Πιλοτική πρόγνωση βροχής 72 ωρών · Πάμισος / Πηνειός</div>
+      </div>
+      <span class="badge badge-manual">EXPERIMENTAL</span>
+    </div>
+    <div class="controls" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <select id="ffV05Basin" style="min-width:160px">
+        <option value="pamisos">Πάμισος</option>
+        <option value="pineios">Πηνειός</option>
+      </select>
+      <button type="button" id="ffV05Run">▶ Εκτέλεση πρόγνωσης 72h</button>
+    </div>
+    <div class="live-sub" id="ffV05Status" aria-live="polite">Πατήστε «Εκτέλεση πρόγνωσης 72h» για λήψη νέων δεδομένων.</div>
+    <div style="overflow:auto;margin-top:8px">
+      <table class="mini-table" id="ffV05Table">
+        <thead><tr>
+          <th class="left">Χρονικό παράθυρο</th>
+          <th>Βροχή σημείου (mm)</th>
+          <th>Σωρευτική βροχή (mm)</th>
+          <th>Απορροή σεναρίου (m³)</th>
+        </tr></thead>
+        <tbody id="ffV05Body"><tr><td colspan="4" class="left">Δεν έχουν φορτωθεί δεδομένα.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="ff-note" id="ffV05Caveat" style="margin-top:9px">
+      Πρόκειται για βροχόπτωση σε αντιπροσωπευτικό σημείο και ενδεικτικά σενάρια όγκου απορροής. Δεν είναι πρόγνωση στάθμης/παροχής, δεν υπολογίζει χρόνο κορύφωσης ή κατάκλυση και δεν επηρεάζει τα επίπεδα L0–L4.
+    </div>
+  </div>
   </div>
   </div><!-- /collapse-body pamisosForecastEngine -->
 </section>
@@ -12054,5 +12085,53 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 </script>
 
 <div style="display:none">Flood Forecast Engine v0.4</div>
+
+<script src="js/flood-forecast-v05.js"></script>
+<script id="floodForecastV05UI">
+(function(){
+  function initV05(){
+    var button = document.getElementById('ffV05Run');
+    var select = document.getElementById('ffV05Basin');
+    var status = document.getElementById('ffV05Status');
+    var body = document.getElementById('ffV05Body');
+    var caveat = document.getElementById('ffV05Caveat');
+    if(!button || !select || !status || !body) return;
+    var fmt = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 1 });
+    var fmtInt = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 });
+    button.addEventListener('click', async function(){
+      if(!window.ThessalyFloodForecastV05){
+        status.textContent = 'Σφάλμα: δεν φορτώθηκε το module v0.5.1.';
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'Λήψη ωριαίων δεδομένων Open-Meteo…';
+      body.innerHTML = '<tr><td colspan="4" class="left">Φόρτωση…</td></tr>';
+      try{
+        var result = await window.ThessalyFloodForecastV05.forecast(select.value);
+        body.innerHTML = result.windows.map(function(w){
+          return '<tr>' +
+            '<td class="left"><b>' + w.period + '</b></td>' +
+            '<td>' + fmt.format(w.pointRainfallMm) + '</td>' +
+            '<td>' + fmt.format(w.cumulativePointRainfallMm) + '</td>' +
+            '<td>' + fmtInt.format(w.runoffScenarios.central.cumulativeScenarioRunoffVolumeM3) + '</td>' +
+          '</tr>';
+        }).join('');
+        var basinName = result.basin.name;
+        status.textContent = 'Ενημέρωση: ' + new Date(result.generatedAt).toLocaleString('el-GR') +
+          ' · Πηγή: Open-Meteo · ' + basinName + ' · ' + result.horizonHours + 'h';
+        caveat.textContent = result.basinCaveat + ' Οι όγκοι είναι μη βαθμονομημένα σενάρια και όχι παροχή ποταμού. Δεν παράγονται στάθμη, παροχή αιχμής, χρόνος άφιξης, χάρτης κατάκλυσης ή επίπεδο L0–L4. Απαιτείται επαλήθευση με μετρήσεις και επίσημες πηγές.';
+      }catch(error){
+        body.innerHTML = '<tr><td colspan="4" class="left">Δεν υπάρχουν διαθέσιμα δεδομένα. Ελέγξτε σύνδεση / API και δοκιμάστε ξανά.</td></tr>';
+        status.textContent = 'Αποτυχία λήψης: ' + (error && error.message ? error.message : 'Άγνωστο σφάλμα');
+      }finally{
+        button.disabled = false;
+      }
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV05);
+  else initV05();
+})();
+</script>
+
 </body>
 </html>
