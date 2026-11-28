@@ -12233,10 +12233,13 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       var file=fileInput.files&&fileInput.files[0];
       if(!file){status.textContent='Επίλεξε πρώτα αρχείο CSV.';return;}
       if(file.size>10*1024*1024){status.textContent='Το αρχείο υπερβαίνει τα 10 MB.';return;}
-      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ελέγχου v0.7.';return;}
+      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ανάλυσης v0.8.';return;}
       run.disabled=true; status.textContent='Τοπικός έλεγχος αρχείου…'; output.textContent='';
       try{
-        var result=window.ThessalyStationQA.analyseCSV(await file.text());
+        var csvText=await file.text();
+        var result=window.ThessalyStationQA.analyseCSV(csvText);
+        var series=window.ThessalyStationQA.buildSeries(csvText);
+        var trend=series.trend;
         var labels={
           INVALID_TIMESTAMP:'Χρονική σήμανση μη έγκυρη',
           INVALID_VALUE:'Τιμή μη έγκυρη ή κενή',
@@ -12256,9 +12259,18 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
         ];
         output.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px">'+metrics.map(function(m){return '<div class="mini-kpi"><div class="live-sub">'+m[0]+'</div><b>'+String(m[1])+'</b></div>';}).join('')+'</div>';
         if(result.issues.length){
-          output.innerHTML+='<div class="live-sub" style="margin-top:10px"><b>Ευρήματα προς διερεύνηση</b></div><ul style="margin:5px 0;padding-left:20px">'+result.issues.slice(0,30).map(function(issue){return '<li>'+labels[issue.type]+' · γραμμή '+issue.row+(issue.delta?' · Δ='+issue.delta:'')+'</li>';}).join('')+'</ul>';
+          output.innerHTML+='<div class="live-sub" style="margin-top:10px"><b>Ευρήματα προς διερεύνηση</b></div><ul style="margin:5px 0;padding-left:20px">'+result.issues.slice(0,30).map(function(issue){return '<li>'+(labels[issue.type]||issue.type)+' · γραμμή '+issue.row+(issue.delta?' · Δ='+issue.delta:'')+'</li>';}).join('')+'</ul>';
           if(result.issues.length>30) output.innerHTML+='<div class="live-sub">Εμφανίζονται τα πρώτα 30 από '+result.issues.length+' ευρήματα.</div>';
         }else output.innerHTML+='<div class="live-sub" style="margin-top:8px">Δεν εντοπίστηκαν ευρήματα από τους συγκεκριμένους βασικούς ελέγχους.</div>';
+        var trendText=trend.trend==='RISING'?'Ανοδική':trend.trend==='FALLING'?'Καθοδική':trend.trend==='STABLE'?'Σταθερή':'Ανεπαρκή δεδομένα';
+        var rateText=trend.ratePerHour===null?'—':trend.ratePerHour+' μονάδες αρχείου/ώρα';
+        output.innerHTML+='<div class="mini-kpi" style="margin-top:10px"><b>Ιστορική τάση παρατηρήσεων</b><div class="live-sub">Κατεύθυνση: '+trendText+' · Μεταβολή: '+(trend.change===null?'—':trend.change)+' · Ρυθμός: '+rateText+'</div><div class="live-sub">Εύρος: '+(trend.min===null?'—':trend.min+' έως '+trend.max)+' · Διάρκεια: '+(trend.durationHours===undefined?'—':trend.durationHours+' ώρες')+'</div></div>';
+        if(series.points.length>1){
+          var vals=series.points.map(function(p){return p.value;}),min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),span=max-min||1;
+          var coords=series.points.map(function(p,index){return {x:12+(index/(series.points.length-1))*576,y:108-((p.value-min)/span)*88};});
+          var poly=coords.map(function(p){return p.x.toFixed(1)+','+p.y.toFixed(1);}).join(' ');
+          output.innerHTML+='<div style="margin-top:10px"><div class="live-sub"><b>Υδρογράφημα αρχείου</b> · '+series.points.length+' έγκυρα σημεία</div><svg viewBox="0 0 600 125" role="img" aria-label="Ιστορικό γράφημα τιμών από το επιλεγμένο αρχείο" style="width:100%;height:auto;background:rgba(255,255,255,.025);border:1px solid var(--glass-border);border-radius:8px"><line x1="12" y1="108" x2="588" y2="108" stroke="rgba(255,255,255,.25)"/><polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="'+poly+'"/>'+coords.map(function(p){return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="2.5" fill="#7dd3fc"/>';}).join('')+'</svg><div class="live-sub">Ελάχιστο: '+min+' · Μέγιστο: '+max+' · Οι τιμές εμφανίζονται στις μονάδες του αρχικού CSV.</div></div>';
+        }
         status.textContent='Ολοκληρώθηκε τοπικά: '+file.name+' · '+new Date().toLocaleString('el-GR')+' · '+result.status;
       }catch(error){status.textContent='Αποτυχία ελέγχου: '+(error&&error.message?error.message:'Άγνωστο σφάλμα');}
       finally{run.disabled=false;}
