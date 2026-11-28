@@ -80,3 +80,18 @@ elias@hcmr.gr
 
 ### Release status
 v0.7 is a development-branch feature pending review. Automated tests cover parser and screening behavior only; they do not establish hydrological accuracy or fitness for operational use.
+
+
+## v0.8 — observed hydrograph and trend analysis
+
+The local CSV tool now also builds a chronological series from valid timestamp/value rows and displays a simple hydrograph. It reports the first-to-last observed change, the average rate of change per hour in the original file's units, minimum and maximum values, and the observation period. The direction is classified as rising, falling, stable, or insufficient data.
+
+### Interpretation safeguards
+- The dashboard does not assume that the source values are centimetres or metres. Rate is therefore displayed as "file units per hour" until the CSV metadata and station-specific measurement units are confirmed.
+- This is a descriptive calculation over the selected historical observations, not a forecast or extrapolation.
+- No alert thresholds, flood levels, discharge conversion, rating curves, or operational categories are inferred.
+- Data quality flags remain screening indicators and require expert review.
+- The CSV is still selected manually and processed locally; no automated HCMR download or polling is introduced.
+
+### Release status
+v0.8 is on the development branch and awaits CI completion and browser review. The feature remains a decision-support prototype, not an operational warning system.
