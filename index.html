@@ -1443,6 +1443,19 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
         Πηγή: ΕΛΚΕΘΕ / ΙΘΑΒΙΠΕΥ. Τα δεδομένα του φορέα δηλώνονται ως μη ελεγμένα ως προς την ποιότητα και διατίθενται με άδεια CC BY-NC 4.0. Το THESSALY-HCML παρέχει συνδέσμους· δεν εισάγει εδώ μετρήσεις, δεν τις επεξεργάζεται και δεν ενεργοποιεί συναγερμούς από αυτές.
       </div>
     </div>
+    <div class="ff-kpi" id="hcmrStationQA" style="margin:14px 0;border-color:rgba(234,179,8,.35)">
+      <b>🧪 Έλεγχος ποιότητας αρχείου μετρήσεων (v0.7)</b>
+      <div class="live-sub" style="margin:6px 0">Επίλεξε χειροκίνητα CSV που έχεις ήδη κατεβάσει νόμιμα από την πλατφόρμα ΕΛΚΕΘΕ. Η επεξεργασία γίνεται τοπικά στον browser· το αρχείο δεν αποστέλλεται.</div>
+      <div class="controls" style="margin:8px 0;gap:8px;flex-wrap:wrap">
+        <input type="file" id="hcmrQAFile" accept=".csv,text/csv" aria-label="Επιλογή αρχείου CSV">
+        <button type="button" id="hcmrQARun">Έλεγχος αρχείου</button>
+      </div>
+      <div class="live-sub" id="hcmrQAStatus" aria-live="polite">Αναμονή επιλογής αρχείου.</div>
+      <div id="hcmrQAResults" style="margin-top:8px"></div>
+      <div class="note" style="margin-top:10px">Ο έλεγχος εντοπίζει ελλιπείς/μη έγκυρες τιμές, διπλές χρονικές σημάνσεις, κενά άνω των 90 λεπτών και μεγάλες διαδοχικές μεταβολές. Δεν επιβεβαιώνει μονάδες, datum ή φυσική ορθότητα και δεν παράγει συναγερμούς ή επιχειρησιακή πρόγνωση.</div>
+      <div class="live-sub" style="margin-top:8px">Τα δεδομένα ΕΛΚΕΘΕ διέπονται από ειδικούς όρους. Απαγορεύονται αυτοματοποιημένα ή συνεχή αιτήματα λήψης μέσω scripts/bots. Χρησιμοποίησε μόνο χειροκίνητη λήψη από την επίσημη φόρμα και σύμφωνα με την άδεια και τους περιορισμούς της.</div>
+      <a class="link-btn" href="https://hydro-stations.hcmr.gr/ληψη-δεδομένων/" target="_blank" rel="noopener">Επίσημη λήψη δεδομένων ΕΛΚΕΘΕ ↗</a>
+    </div>
     <h3 style="margin:8px 0 8px;font-size:13px">Grafana · Water level change (embed)</h3>
     <iframe class="hcmr-frame" id="hcmrWlChangeFrame" data-src="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     <div class="hcmr-fallback" id="hcmrWlChangeFallback">Το embed μπλοκαρίστηκε. <a class="link-btn" style="display:inline" href="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" target="_blank" rel="noopener">Άνοιγμα πίνακα ↗</a></div>
@@ -12204,6 +12217,55 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadDirectory);
   else loadDirectory();
+})();
+</script>
+
+<script src="js/station-data-quality-v07.js"></script>
+<script id="hcmrStationQAUI">
+(function(){
+  function initStationQA(){
+    var fileInput=document.getElementById('hcmrQAFile');
+    var run=document.getElementById('hcmrQARun');
+    var status=document.getElementById('hcmrQAStatus');
+    var output=document.getElementById('hcmrQAResults');
+    if(!fileInput||!run||!status||!output) return;
+    run.addEventListener('click',async function(){
+      var file=fileInput.files&&fileInput.files[0];
+      if(!file){status.textContent='Επίλεξε πρώτα αρχείο CSV.';return;}
+      if(file.size>10*1024*1024){status.textContent='Το αρχείο υπερβαίνει τα 10 MB.';return;}
+      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ελέγχου v0.7.';return;}
+      run.disabled=true; status.textContent='Τοπικός έλεγχος αρχείου…'; output.textContent='';
+      try{
+        var result=window.ThessalyStationQA.analyseCSV(await file.text());
+        var labels={
+          INVALID_TIMESTAMP:'Χρονική σήμανση μη έγκυρη',
+          INVALID_VALUE:'Τιμή μη έγκυρη ή κενή',
+          DUPLICATE_TIMESTAMP:'Διπλή χρονική σήμανση',
+          TIME_GAP_OVER_90_MIN:'Κενό άνω των 90 λεπτών',
+          LARGE_STEP_REVIEW_REQUIRED:'Μεγάλη διαδοχική μεταβολή'
+        };
+        var metrics=[
+          ['Εγγραφές',result.recordCount],
+          ['Έγκυρες',result.validCount],
+          ['Μη έγκυρες',result.invalidCount],
+          ['Διπλές χρονικές σημάνσεις',result.duplicateTimestamps],
+          ['Κενά >90 λεπτών',result.gapsOver90Minutes],
+          ['Μεγάλες μεταβολές προς έλεγχο',result.largeSteps],
+          ['Παλαιότητα τελευταίας μέτρησης (λεπτά)',result.ageMinutes===null?'—':result.ageMinutes],
+          ['Επικαιρότητα',result.freshness]
+        ];
+        output.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px">'+metrics.map(function(m){return '<div class="mini-kpi"><div class="live-sub">'+m[0]+'</div><b>'+String(m[1])+'</b></div>';}).join('')+'</div>';
+        if(result.issues.length){
+          output.innerHTML+='<div class="live-sub" style="margin-top:10px"><b>Ευρήματα προς διερεύνηση</b></div><ul style="margin:5px 0;padding-left:20px">'+result.issues.slice(0,30).map(function(issue){return '<li>'+labels[issue.type]+' · γραμμή '+issue.row+(issue.delta?' · Δ='+issue.delta:'')+'</li>';}).join('')+'</ul>';
+          if(result.issues.length>30) output.innerHTML+='<div class="live-sub">Εμφανίζονται τα πρώτα 30 από '+result.issues.length+' ευρήματα.</div>';
+        }else output.innerHTML+='<div class="live-sub" style="margin-top:8px">Δεν εντοπίστηκαν ευρήματα από τους συγκεκριμένους βασικούς ελέγχους.</div>';
+        status.textContent='Ολοκληρώθηκε τοπικά: '+file.name+' · '+new Date().toLocaleString('el-GR')+' · '+result.status;
+      }catch(error){status.textContent='Αποτυχία ελέγχου: '+(error&&error.message?error.message:'Άγνωστο σφάλμα');}
+      finally{run.disabled=false;}
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initStationQA);
+  else initStationQA();
 })();
 </script>
 
