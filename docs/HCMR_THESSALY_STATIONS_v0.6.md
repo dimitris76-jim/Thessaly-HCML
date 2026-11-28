@@ -38,3 +38,12 @@ Coordinates are not populated for all stations. The JSON includes published coor
 - HCMR about/data policy: https://hydro-stations.hcmr.gr/σχετικά/
 - HCMR experimental Pineios WRF-Hydro pilot: https://hydro-stations.hcmr.gr/wrf/?basin=PINIOS
 - Kourgialas et al. (2021), *Assessment of Automatically Monitored Water Levels and Water Quality Indicators in Rivers with Different Hydromorphological Conditions and Pollution Levels in Greece*, Table 1: https://www.mdpi.com/2306-5338/8/2/86
+
+
+## Dashboard integration in v0.6
+
+The HCMR directory is rendered inside the existing HCMR section of the dashboard, grouped by the catalogue's catchments: Pineios, Lithaios and Kefalopotamos. Each station links to its HCMR real-time page; daily links are shown only where the catalogue provides them. The Raxa Meteo entry is identified as meteorological and points users to the general catalogue because a direct URL was not verified.
+
+The dashboard fetches only its own static JSON directory file. It does not fetch HCMR measurement data. If the local JSON cannot load, the panel falls back to the official HCMR station catalogue.
+
+The catalogue currently lists 17 Thessaly entries in this directory snapshot: 16 water-monitoring entries and one meteorological entry. This is a catalogue snapshot, not a guarantee that every sensor is currently online or returning valid measurements.
