@@ -1427,6 +1427,22 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
       <a class="link-btn" href="https://hydro-stations.hcmr.gr/%CF%80%CE%BF%CF%83%CE%BF%CF%83%CF%84%CE%B7%CE%BC%CF%8C%CF%81%CE%B9%CE%B1-%CF%83%CF%84%CE%AC%CE%B8%CE%BC%CE%B7%CF%82-%CE%BA%CE%B1%CE%B9-%CE%B2%CF%81%CE%BF%CF%87%CE%AE%CF%82/" target="_blank" rel="noopener">🗺️ Χάρτες ποσοστημορίων ↗</a>
       <a class="link-btn" href="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" target="_blank" rel="noopener">Grafana Water level change ↗</a>
     </div>
+    <div class="ff-kpi" id="hcmrThessalyDirectory" style="margin:14px 0;border-color:rgba(56,189,248,.35)">
+      <div class="refresh-row" style="gap:8px;flex-wrap:wrap">
+        <div>
+          <b>📍 Κατάλογος σταθμών ΕΛΚΕΘΕ – Θεσσαλία</b>
+          <div class="live-sub">Σταθμοί στάθμης / ποιότητας και μετεωρολογικός σταθμός · σύνδεσμοι προς την πηγή</div>
+        </div>
+        <a class="link-btn" href="https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/" target="_blank" rel="noopener">Επίσημος κατάλογος ↗</a>
+      </div>
+      <div class="live-sub" id="hcmrDirectoryStatus" aria-live="polite">Φόρτωση καταλόγου…</div>
+      <div id="hcmrDirectoryGroups" style="display:grid;gap:12px;margin-top:10px">
+        <div class="live-sub">Οι σύνδεσμοι σταθμών θα εμφανιστούν εδώ.</div>
+      </div>
+      <div class="note" style="margin-top:12px">
+        Πηγή: ΕΛΚΕΘΕ / ΙΘΑΒΙΠΕΥ. Τα δεδομένα του φορέα δηλώνονται ως μη ελεγμένα ως προς την ποιότητα και διατίθενται με άδεια CC BY-NC 4.0. Το THESSALY-HCML παρέχει συνδέσμους· δεν εισάγει εδώ μετρήσεις, δεν τις επεξεργάζεται και δεν ενεργοποιεί συναγερμούς από αυτές.
+      </div>
+    </div>
     <h3 style="margin:8px 0 8px;font-size:13px">Grafana · Water level change (embed)</h3>
     <iframe class="hcmr-frame" id="hcmrWlChangeFrame" data-src="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     <div class="hcmr-fallback" id="hcmrWlChangeFallback">Το embed μπλοκαρίστηκε. <a class="link-btn" style="display:inline" href="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" target="_blank" rel="noopener">Άνοιγμα πίνακα ↗</a></div>
@@ -12131,6 +12147,63 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV05);
   else initV05();
+})();
+</script>
+
+<script id="hcmrThessalyDirectoryUI">
+(function(){
+  var dataUrl = new URL('data/hcmr-thessaly-stations-v0.6.json', document.baseURI).toString();
+  var catalogUrl = 'https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/';
+  function esc(value){
+    return String(value == null ? '' : value).replace(/[&<>"']/g,function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+  function label(category){
+    if(category==='water_level_and_quality') return 'Στάθμη / Ποιότητα';
+    if(category==='meteorological') return 'Μετεωρολογικός';
+    return 'Στάθμη';
+  }
+  async function loadDirectory(){
+    var status=document.getElementById('hcmrDirectoryStatus');
+    var target=document.getElementById('hcmrDirectoryGroups');
+    if(!status||!target) return;
+    try{
+      var response=await fetch(dataUrl,{cache:'no-store'});
+      if(!response.ok) throw new Error('HTTP '+response.status);
+      var data=await response.json();
+      var order=['Πηνειός','Ληθαίος','Κεφαλοπόταμος'];
+      status.textContent=(data.summary && data.summary.totalListed ? data.summary.totalListed : data.stations.length)+' καταχωρίσεις από τον κατάλογο ΕΛΚΕΘΕ · '+data.retrievedAt;
+      target.innerHTML=order.map(function(river){
+        var items=data.stations.filter(function(station){return station.river===river;});
+        if(!items.length) return '';
+        var cards=items.map(function(station){
+          var realtime=station.realtimeUrl
+            ? '<a class="link-btn" href="'+esc(station.realtimeUrl)+'" target="_blank" rel="noopener">Real time ↗</a>'
+            : '<a class="link-btn" href="'+catalogUrl+'" target="_blank" rel="noopener">Κατάλογος ↗</a>';
+          var daily=station.dailyUrl
+            ? '<a class="link-btn" href="'+esc(station.dailyUrl)+'" target="_blank" rel="noopener">Daily ↗</a>' : '';
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--glass-border)">'+
+            '<div><b>'+esc(station.name)+'</b><div class="live-sub">'+label(station.category)+'</div></div>'+
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">'+realtime+daily+'</div></div>';
+        }).join('');
+        return '<div><h4 style="margin:4px 0 6px;font-size:13px">'+esc(river)+'</h4>'+cards+'</div>';
+      }).join('');
+      var excluded=(data.exclusions||[]).length;
+      if(excluded){
+        var note=document.createElement('div');
+        note.className='live-sub';
+        note.style.marginTop='8px';
+        note.textContent='Σημείωση: οι σταθμοί με ονομασία Πάμισος του καταλόγου ανήκουν στην Πελοπόννησο και δεν εμφανίζονται ως σταθμοί Θεσσαλίας.';
+        target.appendChild(note);
+      }
+    }catch(error){
+      status.textContent='Δεν ήταν δυνατή η φόρτωση του τοπικού καταλόγου. Χρησιμοποιήστε τον επίσημο κατάλογο ΕΛΚΕΘΕ.';
+      target.innerHTML='<a class="link-btn" href="'+catalogUrl+'" target="_blank" rel="noopener">Άνοιγμα επίσημου καταλόγου σταθμών ↗</a>';
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadDirectory);
+  else loadDirectory();
 })();
 </script>
 
