@@ -5,6 +5,9 @@ on:
     paths:
       - "js/flood-forecast-v05.js"
       - "tests/flood-forecast-v05.test.cjs"
+      - "tests/hcmr-thessaly-stations-v06.test.cjs"
+      - "data/hcmr-thessaly-stations-v0.6.json"
+      - "index.html"
       - ".github/workflows/flood-forecast-tests.yml"
   push:
     branches:
@@ -22,4 +25,4 @@ jobs:
         with:
           node-version: "20"
       - name: Run regression tests
-        run: node --test tests/flood-forecast-v05.test.cjs
+        run: node --test tests/*.test.cjs
