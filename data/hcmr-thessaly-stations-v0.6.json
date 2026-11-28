@@ -44,7 +44,7 @@
       "name": "Raxa Meteo",
       "river": "Ληθαίος",
       "category": "meteorological",
-      "realtimeUrl": "https://hydro-stations.hcmr.gr/meteo/raxa/"
+      "realtimeUrl": null
     },
     {
       "id": "theopetra",
