@@ -47,3 +47,36 @@ The HCMR directory is rendered inside the existing HCMR section of the dashboard
 The dashboard fetches only its own static JSON directory file. It does not fetch HCMR measurement data. If the local JSON cannot load, the panel falls back to the official HCMR station catalogue.
 
 The catalogue currently lists 17 Thessaly entries in this directory snapshot: 16 water-monitoring entries and one meteorological entry. This is a catalogue snapshot, not a guarantee that every sensor is currently online or returning valid measurements.
+
+
+## v0.7 — offline CSV quality screening
+
+The dashboard now includes a browser-local CSV screening tool. The user manually selects a CSV file previously downloaded through the official HCMR download form. The file is read with the browser File API and is not uploaded to the dashboard server.
+
+The first-pass checks report invalid timestamps/values, duplicate timestamps, gaps longer than 90 minutes, large consecutive changes (only when a threshold is explicitly configured), and the age of the latest record. The result is a screening report only; it does not validate units, sensor datum, calibration, hydrological plausibility or operational thresholds.
+
+### HCMR download terms — mandatory
+
+The HCMR data-download terms specify:
+- maximum 5 export requests per calendar day;
+- maximum generated file size 10 MB;
+- generated files remain available for 24 hours;
+- no automated, bulk or continuous export requests through bots, scripts or other mechanisms bypassing the interface, limits or safeguards;
+- the account is personal and credentials must not be shared;
+- data are licensed CC BY-NC 4.0, with clear attribution; commercial use requires prior written permission;
+- the data may contain gaps, discontinuities, extreme/erroneous values, calibration deviations, timestamp shifts or transmission/processing errors;
+- data must not be used without independent confirmation for human/infrastructure safety, flood warnings or other critical operational decisions.
+
+The dashboard therefore does not poll, scrape, automate downloads, use account credentials, or automatically generate alerts from HCMR records. The user must download data manually in accordance with the current official terms and select a local file for screening.
+
+Official terms:
+https://hydro-stations.hcmr.gr/όροι-χρήσης-και-λήψης-δεδομένων/
+
+Official download page:
+https://hydro-stations.hcmr.gr/λήψη-δεδομένων/
+
+Contact for clarification / commercial permission:
+elias@hcmr.gr
+
+### Release status
+v0.7 is a development-branch feature pending review. Automated tests cover parser and screening behavior only; they do not establish hydrological accuracy or fitness for operational use.
