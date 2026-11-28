@@ -49,3 +49,14 @@ Run locally:
     node --test tests/flood-forecast-v05.test.cjs
 
 These tests validate software behavior only. They do not validate hydrological accuracy or operational suitability.
+
+
+## HCMR Pinios pilot forecast cross-check
+
+The dashboard UI provides an external link to the HCMR / Hydro Stations pilot WRF hydrometeorological forecast for the Pinios basin:
+
+https://hydro-stations.hcmr.gr/wrf/?basin=PINIOS
+
+HCMR describes this research pilot as combining three-day meteorological forecasts with hydrological simulation and showing the expected hydrological evolution for the next 72 hours and river-network segments with increased flood risk. This is an external cross-check, not an API integration. The dashboard does not scrape, copy, or reinterpret HCMR model output.
+
+The HCMR pilot is research/experimental and should be cross-checked with real station observations and official Civil Protection communications.
