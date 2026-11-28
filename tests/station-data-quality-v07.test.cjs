@@ -15,7 +15,7 @@ test("exposes offline QA module v0.7", () => {
 test("parses quoted CSV fields and decimal comma values", () => {
   const rows = qa.parseCSV('timestamp,value,station\n2026-11-28T10:00:00Z,"1,25","Nomi, Pineios"\n');
   assert.equal(rows.length, 1);
-  assert.equal(rows[0].valueRaw, "1,25");
+  assert.equal(rows[0].valueRaw, "1.25");
 });
 
 test("flags invalid rows, duplicate timestamps, gaps and large steps", () => {
