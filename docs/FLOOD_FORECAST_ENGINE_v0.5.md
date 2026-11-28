@@ -36,3 +36,16 @@ Available basin IDs: pamisos, pineios.
 3. Calibrate runoff parameters using observed hydrographs and historical events.
 4. Add rating-curve-backed stage estimates only where a verified station-specific curve exists.
 5. Perform hindcast validation and report error metrics before exposing discharge or stage forecasts.
+
+## v0.5.1 engineering corrections
+
+- UTC is requested explicitly and timezone-naive API timestamps are parsed as UTC, independent of the browser's local timezone.
+- Missing rainfall values remain missing (not silently converted to zero).
+- Runoff scenario volume is calculated cumulatively across the forecast horizon, with incremental volume shown per time window.
+- Added Node.js regression tests and a GitHub Actions workflow.
+
+Run locally:
+
+    node --test tests/flood-forecast-v05.test.cjs
+
+These tests validate software behavior only. They do not validate hydrological accuracy or operational suitability.
