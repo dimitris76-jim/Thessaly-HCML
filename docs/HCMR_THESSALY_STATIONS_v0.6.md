@@ -95,3 +95,21 @@ The local CSV tool now also builds a chronological series from valid timestamp/v
 
 ### Release status
 v0.8 is on the development branch and awaits CI completion and browser review. The feature remains a decision-support prototype, not an operational warning system.
+
+
+## v0.9 — paired rainfall / water-level comparison
+
+A local-only comparison panel accepts two manually selected CSV files: one rainfall series and one water-level series. Both files must contain timestamp and value columns. The calculation pairs records only when their timestamps match exactly, and requires at least five matched observations with variation in both series.
+
+The tool reports the number of matched timestamps and the Pearson correlation coefficient at zero time lag. It does not search for an optimal lag, interpolate missing records, aggregate rainfall, convert units, or infer catchment response.
+
+### Interpretation safeguards
+- Correlation is descriptive and does not establish causation.
+- Rainfall and stage observations may represent different locations, spatial scales, units, sampling intervals, or catchment response times.
+- A zero-lag correlation can be misleading where runoff response is delayed.
+- The result is not a forecast, flood warning, threshold, or operational recommendation.
+- Both files are selected manually and processed in the browser. No automatic HCMR download, polling, scraping, or upload is introduced.
+- The CSV timestamp and value format must be checked against the actual exports before interpreting results.
+
+### Release status
+v0.9 is a development-branch prototype. Automated tests cover exact timestamp matching and basic correlation edge cases; they do not establish hydrological validity.
