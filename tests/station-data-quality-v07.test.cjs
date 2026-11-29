@@ -127,7 +127,7 @@ test("excludes ambiguous duplicate timestamps from rainfall-level matching", () 
     "2026-11-28T10:00:00Z,6",
     "2026-11-28T11:00:00Z,8",
     "2026-11-28T12:00:00Z,10"
-  ].join("\\n");
+  ].join("\n");
   const level = [
     "timestamp,value",
     "2026-11-28T08:00:00Z,1",
@@ -135,7 +135,7 @@ test("excludes ambiguous duplicate timestamps from rainfall-level matching", () 
     "2026-11-28T10:00:00Z,3",
     "2026-11-28T11:00:00Z,4",
     "2026-11-28T12:00:00Z,5"
-  ].join("\\n");
+  ].join("\n");
   const result = qa.compareRainfallLevel(rain, level);
   assert.equal(result.count, 4);
   assert.equal(result.diagnostics.rainDuplicateTimestampGroups, 1);
@@ -153,14 +153,14 @@ test("reports the matching rate against unique rainfall timestamps", () => {
     "2026-11-28T10:00:00Z,6",
     "2026-11-28T11:00:00Z,8",
     "2026-11-28T12:00:00Z,10"
-  ].join("\\n");
+  ].join("\n");
   const level = [
     "timestamp,value",
     "2026-11-28T08:00:00Z,1",
     "2026-11-28T09:00:00Z,2",
     "2026-11-28T10:00:00Z,3",
     "2026-11-28T11:00:00Z,4"
-  ].join("\\n");
+  ].join("\n");
   const result = qa.compareRainfallLevel(rain, level);
   assert.equal(result.diagnostics.matchingRate, 0.8);
   assert.equal(result.count, 4);
