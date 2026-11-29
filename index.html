@@ -1356,6 +1356,38 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
 
   <div class="ff-note" style="margin-top:12px">
     <b>Rain → Runoff → Routing → κατάντη σημείο.</b> Η v0.3 τραβάει αυτόματα την πραγματική βροχή τελευταίων ωρών (Open-Meteo) και τη ζωντανή παροχή GloFAS ως αφετηρία («τώρα βρέχει») για κάθε ποτάμι, και προβάλλει εκτιμώμενο χρόνο άφιξης του κύματος στο κατάντη σημείο ελέγχου. Λεκάνες, χρόνοι διόδευσης και ταχύτητες κύματος είναι πρώτης-τάξης μηχανικές εκτιμήσεις (πλην Παμίσου, βαθμονομημένου σε Daniel) — χρειάζονται επιβεβαίωση με ΣΔΚΠ Θεσσαλίας / ΟΔΥΘ / HCMR πριν χρησιμοποιηθούν επιχειρησιακά ως μοναδική πηγή.
+  <div class="ff-kpi" id="ffV05Panel" style="margin-top:16px;border-color:rgba(56,189,248,.42)">
+    <div class="refresh-row" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">
+      <div>
+        <b style="font-size:14px">🌧️ RAINFALL FORECAST · v0.5.1</b>
+        <div class="live-sub">Πιλοτική πρόγνωση βροχής 72 ωρών · Πάμισος / Πηνειός</div>
+        <a class="link-btn" href="https://hydro-stations.hcmr.gr/wrf/?basin=PINIOS" target="_blank" rel="noopener">ΕΛΚΕΘΕ · WRF-Hydro Πηνειός 72h ↗</a>
+      </div>
+      <span class="badge badge-manual">EXPERIMENTAL</span>
+    </div>
+    <div class="controls" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">
+      <select id="ffV05Basin" style="min-width:160px">
+        <option value="pamisos">Πάμισος</option>
+        <option value="pineios">Πηνειός</option>
+      </select>
+      <button type="button" id="ffV05Run">▶ Εκτέλεση πρόγνωσης 72h</button>
+    </div>
+    <div class="live-sub" id="ffV05Status" aria-live="polite">Πατήστε «Εκτέλεση πρόγνωσης 72h» για λήψη νέων δεδομένων.</div>
+    <div style="overflow:auto;margin-top:8px">
+      <table class="mini-table" id="ffV05Table">
+        <thead><tr>
+          <th class="left">Χρονικό παράθυρο</th>
+          <th>Βροχή σημείου (mm)</th>
+          <th>Σωρευτική βροχή (mm)</th>
+          <th>Απορροή σεναρίου (m³)</th>
+        </tr></thead>
+        <tbody id="ffV05Body"><tr><td colspan="4" class="left">Δεν έχουν φορτωθεί δεδομένα.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="ff-note" id="ffV05Caveat" style="margin-top:9px">
+      Πρόκειται για βροχόπτωση σε αντιπροσωπευτικό σημείο και ενδεικτικά σενάρια όγκου απορροής. Δεν είναι πρόγνωση στάθμης/παροχής, δεν υπολογίζει χρόνο κορύφωσης ή κατάκλυση και δεν επηρεάζει τα επίπεδα L0–L4.
+    </div>
+  </div>
   </div>
   </div><!-- /collapse-body pamisosForecastEngine -->
 </section>
@@ -1394,6 +1426,47 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
       <a class="link-btn" href="https://hydro-stations.hcmr.gr/water-level-change/" target="_blank" rel="noopener">📊 Πίνακας μεταβολής στάθμης ↗</a>
       <a class="link-btn" href="https://hydro-stations.hcmr.gr/%CF%80%CE%BF%CF%83%CE%BF%CF%83%CF%84%CE%B7%CE%BC%CF%8C%CF%81%CE%B9%CE%B1-%CF%83%CF%84%CE%AC%CE%B8%CE%BC%CE%B7%CF%82-%CE%BA%CE%B1%CE%B9-%CE%B2%CF%81%CE%BF%CF%87%CE%AE%CF%82/" target="_blank" rel="noopener">🗺️ Χάρτες ποσοστημορίων ↗</a>
       <a class="link-btn" href="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" target="_blank" rel="noopener">Grafana Water level change ↗</a>
+    </div>
+    <div class="ff-kpi" id="hcmrThessalyDirectory" style="margin:14px 0;border-color:rgba(56,189,248,.35)">
+      <div class="refresh-row" style="gap:8px;flex-wrap:wrap">
+        <div>
+          <b>📍 Κατάλογος σταθμών ΕΛΚΕΘΕ – Θεσσαλία</b>
+          <div class="live-sub">Σταθμοί στάθμης / ποιότητας και μετεωρολογικός σταθμός · σύνδεσμοι προς την πηγή</div>
+        </div>
+        <a class="link-btn" href="https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/" target="_blank" rel="noopener">Επίσημος κατάλογος ↗</a>
+      </div>
+      <div class="live-sub" id="hcmrDirectoryStatus" aria-live="polite">Φόρτωση καταλόγου…</div>
+      <div id="hcmrDirectoryGroups" style="display:grid;gap:12px;margin-top:10px">
+        <div class="live-sub">Οι σύνδεσμοι σταθμών θα εμφανιστούν εδώ.</div>
+      </div>
+      <div class="note" style="margin-top:12px">
+        Πηγή: ΕΛΚΕΘΕ / ΙΘΑΒΙΠΕΥ. Τα δεδομένα του φορέα δηλώνονται ως μη ελεγμένα ως προς την ποιότητα και διατίθενται με άδεια CC BY-NC 4.0. Το THESSALY-HCML παρέχει συνδέσμους· δεν εισάγει εδώ μετρήσεις, δεν τις επεξεργάζεται και δεν ενεργοποιεί συναγερμούς από αυτές.
+      </div>
+    </div>
+    <div class="ff-kpi" id="hcmrStationQA" style="margin:14px 0;border-color:rgba(234,179,8,.35)">
+      <b>🧪 Έλεγχος ποιότητας αρχείου μετρήσεων (v0.7)</b>
+      <div class="live-sub" style="margin:6px 0">Επίλεξε χειροκίνητα CSV που έχεις ήδη κατεβάσει νόμιμα από την πλατφόρμα ΕΛΚΕΘΕ. Η επεξεργασία γίνεται τοπικά στον browser· το αρχείο δεν αποστέλλεται.</div>
+      <div class="controls" style="margin:8px 0;gap:8px;flex-wrap:wrap">
+        <input type="file" id="hcmrQAFile" accept=".csv,text/csv" aria-label="Επιλογή αρχείου CSV">
+        <button type="button" id="hcmrQARun">Έλεγχος αρχείου</button>
+      </div>
+      <div class="live-sub" id="hcmrQAStatus" aria-live="polite">Αναμονή επιλογής αρχείου.</div>
+      <div id="hcmrQAResults" style="margin-top:8px"></div>
+      <div style="border-top:1px solid var(--glass-border);margin-top:14px;padding-top:12px">
+        <b>🌧️ Σύγκριση βροχόπτωσης – στάθμης (v0.9)</b>
+        <div class="live-sub" style="margin:6px 0">Επίλεξε δύο χειροκίνητα αρχεία CSV με κοινές χρονικές σημάνσεις και στήλες ημερομηνίας/ώρας και τιμής. Η συσχέτιση υπολογίζεται μόνο στα ακριβώς κοινά timestamps.</div>
+        <div class="controls" style="margin:8px 0;gap:8px;flex-wrap:wrap">
+          <label>Βροχόπτωση CSV <input type="file" id="hcmrRainFile" accept=".csv,text/csv"></label>
+          <label>Στάθμη CSV <input type="file" id="hcmrLevelFile" accept=".csv,text/csv"></label>
+          <button type="button" id="hcmrCompareRun">Σύγκριση αρχείων</button>
+        </div>
+        <div class="live-sub" id="hcmrCompareStatus" aria-live="polite">Αναμονή δύο αρχείων.</div>
+        <div id="hcmrCompareResults" style="margin-top:8px"></div>
+        <div class="note" style="margin-top:8px">Η συσχέτιση Pearson μηδενικής χρονικής υστέρησης είναι περιγραφική και δεν αποδεικνύει αιτιότητα. Δεν λαμβάνει υπόψη χρόνο συγκέντρωσης, λεκάνη απορροής, χωρική αντιπροσωπευτικότητα, μονάδες ή χρονική ολοκλήρωση βροχής. Δεν αποτελεί πρόγνωση ή προειδοποίηση πλημμύρας.</div>
+      </div>
+      <div class="note" style="margin-top:10px">Ο έλεγχος εντοπίζει ελλιπείς/μη έγκυρες τιμές, διπλές χρονικές σημάνσεις, κενά άνω των 90 λεπτών και μεγάλες διαδοχικές μεταβολές. Δεν επιβεβαιώνει μονάδες, datum ή φυσική ορθότητα και δεν παράγει συναγερμούς ή επιχειρησιακή πρόγνωση.</div>
+      <div class="live-sub" style="margin-top:8px">Τα δεδομένα ΕΛΚΕΘΕ διέπονται από ειδικούς όρους. Απαγορεύονται αυτοματοποιημένα ή συνεχή αιτήματα λήψης μέσω scripts/bots. Χρησιμοποίησε μόνο χειροκίνητη λήψη από την επίσημη φόρμα και σύμφωνα με την άδεια και τους περιορισμούς της.</div>
+      <a class="link-btn" href="https://hydro-stations.hcmr.gr/ληψη-δεδομένων/" target="_blank" rel="noopener">Επίσημη λήψη δεδομένων ΕΛΚΕΘΕ ↗</a>
     </div>
     <h3 style="margin:8px 0 8px;font-size:13px">Grafana · Water level change (embed)</h3>
     <iframe class="hcmr-frame" id="hcmrWlChangeFrame" data-src="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -3106,7 +3179,6 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
       </div>
     </div>
   </section>
-
 
 <section class="card" style="margin-top:14px;border-color:rgba(34,197,94,0.35)" id="rainCompareSection" data-cat="weather">
   <div class="refresh-row">
@@ -8312,7 +8384,6 @@ async function fetchRainGaugesThessaly(){
   }
 }
 
-
 /* --- Σύγκριση πρόσφατου υετού και πρόγνωσης (Open-Meteo grid) --- */
 async function fetchRainfallComparison(){
   const body = document.getElementById('rainCompareBody');
@@ -12140,5 +12211,266 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 </script>
 
 <div style="display:none">Flood Forecast Engine v0.4</div>
+
+<script src="js/flood-forecast-v05.js"></script>
+<script id="floodForecastV05UI">
+(function(){
+  function initV05(){
+    var button = document.getElementById('ffV05Run');
+    var select = document.getElementById('ffV05Basin');
+    var status = document.getElementById('ffV05Status');
+    var body = document.getElementById('ffV05Body');
+    var caveat = document.getElementById('ffV05Caveat');
+    if(!button || !select || !status || !body) return;
+    var fmt = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 1 });
+    var fmtInt = new Intl.NumberFormat('el-GR', { maximumFractionDigits: 0 });
+    button.addEventListener('click', async function(){
+      if(!window.ThessalyFloodForecastV05){
+        status.textContent = 'Σφάλμα: δεν φορτώθηκε το module v0.5.1.';
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'Λήψη ωριαίων δεδομένων Open-Meteo…';
+      body.innerHTML = '<tr><td colspan="4" class="left">Φόρτωση…</td></tr>';
+      try{
+        var result = await window.ThessalyFloodForecastV05.forecast(select.value);
+        body.innerHTML = result.windows.map(function(w){
+          return '<tr>' +
+            '<td class="left"><b>' + w.period + '</b></td>' +
+            '<td>' + fmt.format(w.pointRainfallMm) + '</td>' +
+            '<td>' + fmt.format(w.cumulativePointRainfallMm) + '</td>' +
+            '<td>' + fmtInt.format(w.runoffScenarios.central.cumulativeScenarioRunoffVolumeM3) + '</td>' +
+          '</tr>';
+        }).join('');
+        var basinName = result.basin.name;
+        status.textContent = 'Ενημέρωση: ' + new Date(result.generatedAt).toLocaleString('el-GR') +
+          ' · Πηγή: Open-Meteo · ' + basinName + ' · ' + result.horizonHours + 'h';
+        caveat.textContent = result.basinCaveat + ' Οι όγκοι είναι μη βαθμονομημένα σενάρια και όχι παροχή ποταμού. Δεν παράγονται στάθμη, παροχή αιχμής, χρόνος άφιξης, χάρτης κατάκλυσης ή επίπεδο L0–L4. Απαιτείται επαλήθευση με μετρήσεις και επίσημες πηγές.';
+      }catch(error){
+        body.innerHTML = '<tr><td colspan="4" class="left">Δεν υπάρχουν διαθέσιμα δεδομένα. Ελέγξτε σύνδεση / API και δοκιμάστε ξανά.</td></tr>';
+        status.textContent = 'Αποτυχία λήψης: ' + (error && error.message ? error.message : 'Άγνωστο σφάλμα');
+      }finally{
+        button.disabled = false;
+      }
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV05);
+  else initV05();
+})();
+</script>
+
+<script id="hcmrThessalyDirectoryUI">
+(function(){
+  var dataUrl = new URL('data/hcmr-thessaly-stations-v0.6.json', document.baseURI).toString();
+  var catalogUrl = 'https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/';
+  function esc(value){
+    return String(value == null ? '' : value).replace(/[&<>"']/g,function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+  function label(category){
+    if(category==='water_level_and_quality') return 'Στάθμη / Ποιότητα';
+    if(category==='meteorological') return 'Μετεωρολογικός';
+    return 'Στάθμη';
+  }
+  async function loadDirectory(){
+    var status=document.getElementById('hcmrDirectoryStatus');
+    var target=document.getElementById('hcmrDirectoryGroups');
+    if(!status||!target) return;
+    try{
+      var response=await fetch(dataUrl,{cache:'no-store'});
+      if(!response.ok) throw new Error('HTTP '+response.status);
+      var data=await response.json();
+      var order=['Πηνειός','Ληθαίος','Κεφαλοπόταμος'];
+      status.textContent=(data.summary && data.summary.totalListed ? data.summary.totalListed : data.stations.length)+' καταχωρίσεις από τον κατάλογο ΕΛΚΕΘΕ · '+data.retrievedAt;
+      target.innerHTML=order.map(function(river){
+        var items=data.stations.filter(function(station){return station.river===river;});
+        if(!items.length) return '';
+        var cards=items.map(function(station){
+          var realtime=station.realtimeUrl
+            ? '<a class="link-btn" href="'+esc(station.realtimeUrl)+'" target="_blank" rel="noopener">Real time ↗</a>'
+            : '<a class="link-btn" href="'+catalogUrl+'" target="_blank" rel="noopener">Κατάλογος ↗</a>';
+          var daily=station.dailyUrl
+            ? '<a class="link-btn" href="'+esc(station.dailyUrl)+'" target="_blank" rel="noopener">Daily ↗</a>' : '';
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--glass-border)">'+
+            '<div><b>'+esc(station.name)+'</b><div class="live-sub">'+label(station.category)+'</div></div>'+
+            '<div style="display:flex;gap:6px;flex-wrap:wrap">'+realtime+daily+'</div></div>';
+        }).join('');
+        return '<div><h4 style="margin:4px 0 6px;font-size:13px">'+esc(river)+'</h4>'+cards+'</div>';
+      }).join('');
+      var excluded=(data.exclusions||[]).length;
+      if(excluded){
+        var note=document.createElement('div');
+        note.className='live-sub';
+        note.style.marginTop='8px';
+        note.textContent='Σημείωση: οι σταθμοί με ονομασία Πάμισος του καταλόγου ανήκουν στην Πελοπόννησο και δεν εμφανίζονται ως σταθμοί Θεσσαλίας.';
+        target.appendChild(note);
+      }
+    }catch(error){
+      status.textContent='Δεν ήταν δυνατή η φόρτωση του τοπικού καταλόγου. Χρησιμοποιήστε τον επίσημο κατάλογο ΕΛΚΕΘΕ.';
+      target.innerHTML='<a class="link-btn" href="'+catalogUrl+'" target="_blank" rel="noopener">Άνοιγμα επίσημου καταλόγου σταθμών ↗</a>';
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadDirectory);
+  else loadDirectory();
+})();
+</script>
+
+<script src="js/station-data-quality-v07.js"></script>
+<script id="hcmrStationQAUI">
+(function(){
+  function initRainLevelCompare(){
+    var rainInput=document.getElementById('hcmrRainFile'),levelInput=document.getElementById('hcmrLevelFile');
+    var run=document.getElementById('hcmrCompareRun'),status=document.getElementById('hcmrCompareStatus'),out=document.getElementById('hcmrCompareResults');
+    if(!rainInput||!levelInput||!run||!status||!out) return;
+    run.addEventListener('click',async function(){
+      var rain=rainInput.files&&rainInput.files[0],level=levelInput.files&&levelInput.files[0];
+      if(!rain||!level){status.textContent='Επίλεξε και τα δύο αρχεία CSV.';return;}
+      if(rain.size>10*1024*1024||level.size>10*1024*1024){status.textContent='Κάθε αρχείο πρέπει να είναι έως 10 MB.';return;}
+      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ανάλυσης.';return;}
+      run.disabled=true;out.textContent='';status.textContent='Τοπική σύγκριση…';
+      try{
+        var result=window.ThessalyStationQA.compareRainfallLevel(await rain.text(),await level.text());
+        if(result.correlation===null){
+          out.textContent='Δεν υπάρχουν τουλάχιστον πέντε κοινές χρονικές σημάνσεις με μεταβλητές τιμές. Κοινές εγγραφές: '+result.count+'.';
+        }else{
+          var r=result.correlation,interpretation=Math.abs(r)<0.3?'ασθενής':Math.abs(r)<0.7?'μέτρια':'ισχυρή';
+          out.innerHTML='<div class="mini-kpi"><div class="live-sub">Κοινές χρονικές σημάνσεις</div><b>'+result.count+'</b><div class="live-sub">Pearson r = '+r+' · '+interpretation+' γραμμική συσχέτιση μηδενικής υστέρησης</div></div>';
+        }
+        status.textContent='Ολοκληρώθηκε τοπικά. Τα αρχεία δεν αποστάλθηκαν.';
+      }catch(error){status.textContent='Αποτυχία σύγκρισης: '+(error&&error.message?error.message:'Άγνωστο σφάλμα');}
+      finally{run.disabled=false;}
+    });
+  }
+  function initStationQA(){
+    var fileInput=document.getElementById('hcmrQAFile');
+    var run=document.getElementById('hcmrQARun');
+    var status=document.getElementById('hcmrQAStatus');
+    var output=document.getElementById('hcmrQAResults');
+    if(!fileInput||!run||!status||!output) return;
+    run.addEventListener('click',async function(){
+      var file=fileInput.files&&fileInput.files[0];
+      if(!file){status.textContent='Επίλεξε πρώτα αρχείο CSV.';return;}
+      if(file.size>10*1024*1024){status.textContent='Το αρχείο υπερβαίνει τα 10 MB.';return;}
+      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ανάλυσης v0.8.';return;}
+      run.disabled=true; status.textContent='Τοπικός έλεγχος αρχείου…'; output.textContent='';
+      try{
+        var csvText=await file.text();
+        var result=window.ThessalyStationQA.analyseCSV(csvText);
+        var series=window.ThessalyStationQA.buildSeries(csvText);
+        var trend=series.trend;
+        var labels={
+          INVALID_TIMESTAMP:'Χρονική σήμανση μη έγκυρη',
+          INVALID_VALUE:'Τιμή μη έγκυρη ή κενή',
+          DUPLICATE_TIMESTAMP:'Διπλή χρονική σήμανση',
+          TIME_GAP_OVER_90_MIN:'Κενό άνω των 90 λεπτών',
+          LARGE_STEP_REVIEW_REQUIRED:'Μεγάλη διαδοχική μεταβολή'
+        };
+        var metrics=[
+          ['Εγγραφές',result.recordCount],
+          ['Έγκυρες',result.validCount],
+          ['Μη έγκυρες',result.invalidCount],
+          ['Διπλές χρονικές σημάνσεις',result.duplicateTimestamps],
+          ['Κενά >90 λεπτών',result.gapsOver90Minutes],
+          ['Μεγάλες μεταβολές προς έλεγχο',result.largeSteps],
+          ['Παλαιότητα τελευταίας μέτρησης (λεπτά)',result.ageMinutes===null?'—':result.ageMinutes],
+          ['Επικαιρότητα',result.freshness]
+        ];
+        output.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px">'+metrics.map(function(m){return '<div class="mini-kpi"><div class="live-sub">'+m[0]+'</div><b>'+String(m[1])+'</b></div>';}).join('')+'</div>';
+        if(result.issues.length){
+          output.innerHTML+='<div class="live-sub" style="margin-top:10px"><b>Ευρήματα προς διερεύνηση</b></div><ul style="margin:5px 0;padding-left:20px">'+result.issues.slice(0,30).map(function(issue){return '<li>'+(labels[issue.type]||issue.type)+' · γραμμή '+issue.row+(issue.delta?' · Δ='+issue.delta:'')+'</li>';}).join('')+'</ul>';
+          if(result.issues.length>30) output.innerHTML+='<div class="live-sub">Εμφανίζονται τα πρώτα 30 από '+result.issues.length+' ευρήματα.</div>';
+        }else output.innerHTML+='<div class="live-sub" style="margin-top:8px">Δεν εντοπίστηκαν ευρήματα από τους συγκεκριμένους βασικούς ελέγχους.</div>';
+        var trendText=trend.trend==='RISING'?'Ανοδική':trend.trend==='FALLING'?'Καθοδική':trend.trend==='STABLE'?'Σταθερή':'Ανεπαρκή δεδομένα';
+        var rateText=trend.ratePerHour===null?'—':trend.ratePerHour+' μονάδες αρχείου/ώρα';
+        output.innerHTML+='<div class="mini-kpi" style="margin-top:10px"><b>Ιστορική τάση παρατηρήσεων</b><div class="live-sub">Κατεύθυνση: '+trendText+' · Μεταβολή: '+(trend.change===null?'—':trend.change)+' · Ρυθμός: '+rateText+'</div><div class="live-sub">Εύρος: '+(trend.min===null?'—':trend.min+' έως '+trend.max)+' · Διάρκεια: '+(trend.durationHours===undefined?'—':trend.durationHours+' ώρες')+'</div></div>';
+        if(series.points.length>1){
+          var vals=series.points.map(function(p){return p.value;}),min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),span=max-min||1;
+          var coords=series.points.map(function(p,index){return {x:12+(index/(series.points.length-1))*576,y:108-((p.value-min)/span)*88};});
+          var poly=coords.map(function(p){return p.x.toFixed(1)+','+p.y.toFixed(1);}).join(' ');
+          output.innerHTML+='<div style="margin-top:10px"><div class="live-sub"><b>Υδρογράφημα αρχείου</b> · '+series.points.length+' έγκυρα σημεία</div><svg viewBox="0 0 600 125" role="img" aria-label="Ιστορικό γράφημα τιμών από το επιλεγμένο αρχείο" style="width:100%;height:auto;background:rgba(255,255,255,.025);border:1px solid var(--glass-border);border-radius:8px"><line x1="12" y1="108" x2="588" y2="108" stroke="rgba(255,255,255,.25)"/><polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="'+poly+'"/>'+coords.map(function(p){return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="2.5" fill="#7dd3fc"/>';}).join('')+'</svg><div class="live-sub">Ελάχιστο: '+min+' · Μέγιστο: '+max+' · Οι τιμές εμφανίζονται στις μονάδες του αρχικού CSV.</div></div>';
+        }
+        status.textContent='Ολοκληρώθηκε τοπικά: '+file.name+' · '+new Date().toLocaleString('el-GR')+' · '+result.status;
+      }catch(error){status.textContent='Αποτυχία ελέγχου: '+(error&&error.message?error.message:'Άγνωστο σφάλμα');}
+      finally{run.disabled=false;}
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){initStationQA();initRainLevelCompare();});
+  else {initStationQA();initRainLevelCompare();}
+})();
+</script>
+
+<section id="thessalyStationDirectory" class="ff-kpi" style="margin:18px 0">
+ <h2 style="margin:0 0 8px">THESSALY HYDROLOGICAL INTELLIGENCE · v1.0</h2>
+ <p class="live-sub">Επίσημος κατάλογος 17 εγγραφών ΕΛΚΕΘΕ για τη Θεσσαλία: 16 σταθμοί υδάτων και 1 μετεωρολογικός. Η ενότητα παρέχει συνδέσμους προς τις επίσημες σελίδες και δεν αντλεί αυτόματα μετρήσεις.</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0">
+  <div class="mini-kpi"><div class="live-sub">Σύνολο καταλόγου</div><b>17</b></div>
+  <div class="mini-kpi"><div class="live-sub">Σταθμοί υδάτων</div><b>16</b></div>
+  <div class="mini-kpi"><div class="live-sub">Μετεωρολογικοί</div><b>1</b></div>
+ </div>
+ <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+  <input id="stationSearch" type="search" placeholder="Αναζήτηση σταθμού ή ποταμού" aria-label="Αναζήτηση σταθμού" style="flex:1;min-width:190px">
+  <select id="stationRiver" aria-label="Φίλτρο ποταμού"><option value="all">Όλοι οι ποταμοί</option><option>Κεφαλοπόταμος</option><option>Ληθαίος</option><option>Πηνειός</option></select>
+  <select id="stationKind" aria-label="Κατηγορία σταθμού"><option value="all">Όλες οι κατηγορίες</option><option value="water">Σταθμοί υδάτων</option><option value="quality">Στάθμη και ποιότητα</option><option value="meteo">Μετεωρολογικοί</option></select>
+ </div>
+ <div class="live-sub" id="stationCount" aria-live="polite"></div>
+ <div id="stationList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:8px"></div>
+ <div class="note" style="margin-top:12px">Πηγή: ΕΛΚΕΘΕ – Κατάλογος σταθμών. Τα δεδομένα του φορέα δεν έχουν υποστεί κατ’ ανάγκη ποιοτικό έλεγχο. Οι σύνδεσμοι οδηγούν στις επίσημες σελίδες. Δεν παρουσιάζονται χάρτης, συντεταγμένες ή τρέχουσες τιμές επειδή δεν υπάρχουν επαληθευμένα γεωχωρικά/τηλεμετρικά στοιχεία ενσωματωμένα σε αυτόν τον κατάλογο.</div>
+ <a class="link-btn" href="https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/" target="_blank" rel="noopener">Επίσημος κατάλογος ΕΛΚΕΘΕ ↗</a>
+</section>
+<script src="js/thessaly-hydro-directory-v10.js"></script>
+
+
+<section id="thessalyFloodMonitor" class="ff-kpi" style="margin:18px 0">
+ <h2 style="margin:0 0 8px">THESSALY FLOOD MONITOR · v1.2</h2>
+ <p class="live-sub">Τοπικός πίνακας παρατηρήσεων ανά σταθμό. Εισάγεις χειροκίνητα CSV που έχεις δικαίωμα να χρησιμοποιήσεις· οι μετρήσεις αναλύονται στον browser και δεν αποστέλλονται ή αποθηκεύονται.</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0">
+  <div class="mini-kpi"><div class="live-sub">Σταθμοί που προστέθηκαν</div><b id="floodMonitorCount">0</b></div>
+  <div class="mini-kpi"><div class="live-sub">Πρόσφατες παρατηρήσεις</div><b id="floodMonitorRecent">0</b></div>
+  <div class="mini-kpi"><div class="live-sub">Παλιές / μη διαθέσιμες</div><b id="floodMonitorStale">0</b></div>
+ </div>
+ <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:end">
+  <label style="flex:1;min-width:190px">Σταθμός
+   <select id="floodMonitorStation" style="width:100%"></select>
+  </label>
+  <label style="flex:1;min-width:190px">Αρχείο μετρήσεων CSV
+   <input id="floodMonitorFile" type="file" accept=".csv,text/csv" style="width:100%">
+  </label>
+  <button type="button" id="floodMonitorAdd">Ανάλυση και προσθήκη</button>
+ </div>
+ <div id="floodMonitorStatus" class="live-sub" aria-live="polite">Επίλεξε σταθμό και το αντίστοιχο CSV.</div>
+ <div id="floodMonitorCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:10px"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="floodMonitorReport">Δημιουργία αναφοράς συνεδρίας</button><button type="button" id="floodMonitorExport" class="secondary">Εξαγωγή CSV</button><button type="button" id="floodMonitorClear" class="secondary">Καθαρισμός συνεδρίας</button></div><pre id="floodMonitorReportText" class="mini-kpi" style="white-space:pre-wrap;padding:12px;margin-top:10px" aria-live="polite">Η αναφορά θα δημιουργηθεί από τις παρατηρήσεις που θα εισαχθούν.</pre>
+ <div class="note" style="margin-top:12px">Οι ενδείξεις «πρόσφατη» (έως 90 λεπτά) και «παλιά» περιγράφουν μόνο την ηλικία της τελευταίας εγγραφής, όχι υδρολογικό κίνδυνο. Η τάση είναι περιγραφική. Δεν υπάρχουν εδώ βαθμονομημένα όρια πλημμύρας, κοινές μονάδες, υψομετρικό datum ή επιβεβαιωμένες τιμές συναγερμού. Δεν παράγονται επίπεδα κινδύνου, ειδοποιήσεις ή επιχειρησιακές οδηγίες.</div>
+</section>
+<script src="js/thessaly-flood-monitor-v12.js"></script>
+
+<section id="hcmrOfficialHydroIntelligence" class="ff-kpi" style="margin:18px 0">
+ <h2 style="margin:0 0 8px">ΕΠΙΣΗΜΗ ΥΔΡΟΛΟΓΙΚΗ ΕΙΚΟΝΑ ΕΛΚΕΘΕ · v1.1</h2>
+ <p class="live-sub">Σύνδεση με τα διαθέσιμα εργαλεία του Hydro Stations. Τα αποτελέσματα προέρχονται από το ΕΛΚΕΘΕ και προβάλλονται στην επίσημη πλατφόρμα του φορέα· δεν αναπαράγονται ούτε τροποποιούνται από το THESSALY-HCML.</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0">
+  <article class="mini-kpi" style="padding:14px">
+   <div class="live-sub">ΠΙΛΟΤΙΚΗ ΠΡΟΓΝΩΣΗ · 72 ΩΡΕΣ</div>
+   <b>Λεκάνη Πηνειού</b>
+   <p class="live-sub">Υδρομετεωρολογική προσομοίωση για την προβλεπόμενη απόκριση του υδρογραφικού δικτύου στις επόμενες 72 ώρες.</p>
+   <a class="link-btn" href="https://hydro-stations.hcmr.gr/wrf/?basin=PINIOS" target="_blank" rel="noopener noreferrer">Άνοιγμα πρόγνωσης Πηνειού ↗</a>
+  </article>
+  <article class="mini-kpi" style="padding:14px">
+   <div class="live-sub">ΠΑΡΑΚΟΛΟΥΘΗΣΗ · ΠΟΣΟΣΤΗΜΟΡΙΑ</div>
+   <b>Χάρτες στάθμης και βροχής</b>
+   <p class="live-sub">Σύγκριση πρόσφατων τιμών με το ιστορικό κάθε σταθμού, όπου υπάρχουν επαρκή δεδομένα.</p>
+   <a class="link-btn" href="https://hydro-stations.hcmr.gr/ποσοστημόρια-στάθμης-και-βροχής/" target="_blank" rel="noopener noreferrer">Άνοιγμα χαρτών ΕΛΚΕΘΕ ↗</a>
+  </article>
+  <article class="mini-kpi" style="padding:14px">
+   <div class="live-sub">ΠΑΡΑΚΟΛΟΥΘΗΣΗ · ΜΕΤΑΒΟΛΗ</div>
+   <b>Ρυθμός μεταβολής στάθμης</b>
+   <p class="live-sub">Πίνακας σύγκρισης της τελευταίας στάθμης με τιμές περίπου 2, 3, 6 και 12 ώρες πριν.</p>
+   <a class="link-btn" href="https://hydro-stations.hcmr.gr/νέοι-χάρτες-στάθμης-και-βροχής-και-πίν/" target="_blank" rel="noopener noreferrer">Πληροφορίες και πρόσβαση ↗</a>
+  </article>
+ </div>
+ <div class="note" style="margin-top:10px">Σημαντικό: Η πιλοτική υπηρεσία πρόγνωσης του ΕΛΚΕΘΕ είναι ερευνητικό εργαλείο. Οι χάρτες και οι μεταβολές στάθμης είναι εργαλεία παρακολούθησης. Δεν αποτελούν από μόνα τους επίσημη προειδοποίηση ή εντολή ενεργειών. Απαιτείται συνεκτίμηση των επίσημων προειδοποιήσεων, των τοπικών συνθηκών και των αρμόδιων αρχών.</div>
+ <div class="live-sub" style="margin-top:8px">Πηγή: Ελληνικό Κέντρο Θαλασσίων Ερευνών – ΙΘΑΒΙΠΕΥ / Hydro Stations. Άδεια δεδομένων και αναφορά δημιουργού σύμφωνα με τους όρους του φορέα.</div>
+</section>
+
 </body>
 </html>

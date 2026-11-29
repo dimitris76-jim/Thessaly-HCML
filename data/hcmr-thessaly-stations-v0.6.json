@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "1.1",
+  "title": "HCMR Thessaly station directory",
+  "retrievedAt": "2026-11-28",
+  "source": "Hellenic Centre for Marine Research (HCMR), Hydro Stations station catalogue",
+  "sourceUrl": "https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/",
+  "dataPolicy": {
+    "licence": "CC BY-NC 4.0",
+    "attribution": "Ελληνικό Κέντρο Θαλάσσιων Ερευνών, ΙΘΑΒΙΠΕΥ. Δεδομένα υδάτων από το αυτόματο δίκτυο παρακολούθησης εσωτερικών υδάτων.",
+    "quality": "HCMR states that station data have not undergone quality control; use with user responsibility.",
+    "integration": "The dashboard provides links only. It does not scrape, ingest, cache, or reinterpret HCMR measurements and does not trigger alerts from these links."
+  },
+  "summary": {
+    "totalListed": 17,
+    "waterMonitoring": 16,
+    "meteorological": 1
+  },
+  "stations": [
+    {
+      "id": "gorgogiri",
+      "name": "Gorgogiri",
+      "river": "Κεφαλοπόταμος",
+      "category": "water_level_and_quality",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/gorgogyrh-trikalon/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/gorgogyrh-trikalon/daily/"
+    },
+    {
+      "id": "flamouli",
+      "name": "Flamouli",
+      "river": "Ληθαίος",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/flamouli/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/flamouli/daily/"
+    },
+    {
+      "id": "lithaios",
+      "name": "Lithaios",
+      "river": "Ληθαίος",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/lithaios/realtime/"
+    },
+    {
+      "id": "raxa-meteo",
+      "name": "Raxa Meteo",
+      "river": "Ληθαίος",
+      "category": "meteorological",
+      "realtimeUrl": null
+    },
+    {
+      "id": "theopetra",
+      "name": "Theopetra",
+      "river": "Ληθαίος",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/theopetra/realtime/"
+    },
+    {
+      "id": "dialexto",
+      "name": "Dialexto",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/dialexto/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/dialexto/daily/"
+    },
+    {
+      "id": "enipeas",
+      "name": "Enipeas",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/enipeas/realtime/"
+    },
+    {
+      "id": "farsaliotis",
+      "name": "Farsaliotis",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/farsal/realtime/"
+    },
+    {
+      "id": "kalentzis-biol",
+      "name": "Kalentzis_biol",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/kalentzisbiol/realtime/"
+    },
+    {
+      "id": "karla-lake",
+      "name": "Karla Lake",
+      "river": "Πηνειός",
+      "category": "water_level_and_quality",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/karla-lake/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/karla-lake/daily/"
+    },
+    {
+      "id": "koutsochero",
+      "name": "Koutsochero",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/koutsochero/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/koutsochero/daily/"
+    },
+    {
+      "id": "nomi",
+      "name": "Nomi",
+      "river": "Πηνειός",
+      "category": "water_level_and_quality",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/nomh/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/nomh/daily/"
+    },
+    {
+      "id": "parapotamos",
+      "name": "Parapotamos",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/parapotamos/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/parapotamos/daily/"
+    },
+    {
+      "id": "pineios-diver",
+      "name": "Pineios_diver",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/pineios-diver/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/pineios-diver/daily/"
+    },
+    {
+      "id": "tafros-karlas",
+      "name": "Tafros_karlas",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/tafroskar/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/tafroskar/daily/"
+    },
+    {
+      "id": "tempi",
+      "name": "Tempi",
+      "river": "Πηνειός",
+      "category": "water_level_and_quality",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/temph/realtime/"
+    },
+    {
+      "id": "vasili",
+      "name": "Vasili",
+      "river": "Πηνειός",
+      "category": "water_level",
+      "realtimeUrl": "https://hydro-stations.hcmr.gr/station/vasili/realtime/",
+      "dailyUrl": "https://hydro-stations.hcmr.gr/station/vasili/daily/"
+    }
+  ],
+  "exclusions": [
+    {
+      "name": "Pamisos Up / Pamisos_ekv / Pamisos_mavr",
+      "reason": "The current HCMR catalogue groups these stations under Peloponnese > Pamisos, not Thessaly. They are not stations of the Thessalian Pamisos near Mouzaki.",
+      "sourceUrl": "https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/"
+    }
+  ],
+  "knownMetadata": [
+    {
+      "station": "Nomi",
+      "latitude": 39.5266,
+      "longitude": 21.9383,
+      "source": "Kourgialas et al. (2021), Table 1",
+      "note": "Published study coordinates; verify against current station metadata before geospatial use."
+    },
+    {
+      "station": "Tempi",
+      "latitude": 39.8968,
+      "longitude": 22.6152,
+      "source": "Kourgialas et al. (2021), Table 1",
+      "note": "Published study coordinates; verify against current station metadata before geospatial use."
+    }
+  ]
+}
