@@ -128,3 +128,20 @@ The dashboard now displays a searchable and filterable directory based on the 17
 
 ### Release status
 v1.0 station directory is committed to the development branch. It requires browser review and CI validation before merge to main.
+
+
+## v1.2 — local station observation monitor
+
+A new dashboard panel allows the user to select a station from the checked-in HCMR catalogue and manually load its authorised CSV export. The file is analysed in the browser using the existing CSV quality and time-series functions. The panel displays the latest recorded value (in the source file's units), timestamp, elapsed minutes, descriptive trend, valid/total row counts, and quality-issue count.
+
+### Session and interpretation safeguards
+- Imported observations exist only in an in-memory JavaScript Map for the current page session. They are not written to local storage, cookies, a server, or a remote API.
+- The user must manually select each CSV. There is no scraping, polling, automated download, background refresh, or credential use.
+- The 90-minute "recent" label describes timestamp age only. It is not a flood threshold, risk level, or assurance that the sensor is functioning correctly.
+- Trend is calculated from the selected file's first and last valid observations. It is descriptive, not a forecast.
+- Values are shown in the source file's units; the dashboard does not harmonise units, vertical datums, station calibration, or catchment context.
+- No alerts, risk categories, flood thresholds, or operational instructions are generated.
+- The panel is a local decision-support prototype and requires validation with representative, authorised station exports and browser testing.
+
+### Release status
+v1.2 is committed to the development branch. CI and manual browser validation are required before merge to main.
