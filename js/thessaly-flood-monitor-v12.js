@@ -11,7 +11,32 @@ function init(){
  if(!select||!file||!add||!clear||!status||!cards)return;
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  stations.forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.name+" — "+s.river;select.appendChild(o);});
+
  const session=new Map();
+ const reportButton=$( "floodMonitorReport"),exportButton=$( "floodMonitorExport"),reportBox=$( "floodMonitorReportText");
+ function makeReport(){
+  const rows=Array.from(session.values());
+  if(!rows.length){reportBox.textContent="Δεν έχουν εισαχθεί παρατηρήσεις στη συνεδρία.";return;}
+  const grouped=new Map();
+  rows.forEach(x=>{if(!grouped.has(x.station.river))grouped.set(x.station.river,[]);grouped.get(x.station.river).push(x);});
+  const lines=["THESSALY-HCML — ΑΝΑΦΟΡΑ ΠΑΡΑΤΗΡΗΣΕΩΝ","Δημιουργία: "+new Date().toLocaleString("el-GR"),"Πηγή: χειροκίνητα εισαγόμενα CSV ανά σταθμό","Περιορισμός: δεν αποτελεί ζωντανή τηλεμετρία, πρόγνωση ή εκτίμηση πλημμυρικού κινδύνου.",""];
+  grouped.forEach((items,river)=>{
+   lines.push("ΥΔΡΟΓΡΑΦΙΚΗ ΕΝΟΤΗΤΑ: "+river);
+   items.forEach(x=>lines.push("- "+x.station.name+" | τελευταία τιμή: "+x.lastValue+" (μονάδες αρχικού CSV) | χρόνος: "+x.latestTimestamp+" | ηλικία: "+x.ageMinutes+" λεπτά | κατάσταση ηλικίας: "+x.freshness+" | τάση αρχείου: "+x.trend+" | έγκυρες εγγραφές: "+x.validCount+"/"+x.recordCount+" | ζητήματα ποιότητας: "+x.issues));
+   lines.push("");
+  });
+  lines.push("Οι κατηγορίες πρόσφατης/παλιάς μέτρησης περιγράφουν μόνο την ηλικία χρονοσήμανσης. Δεν έχουν εφαρμοστεί βαθμονομημένα όρια, κοινές μονάδες ή υψομετρικό datum.");
+  reportBox.textContent=lines.join("\n");
+ }
+ if(reportButton)reportButton.addEventListener("click",makeReport);
+ if(exportButton)exportButton.addEventListener("click",()=>{
+  const rows=Array.from(session.values());
+  if(!rows.length){status.textContent="Δεν υπάρχουν παρατηρήσεις για εξαγωγή.";return;}
+  const csv=[["station_id","station_name","river","last_value_source_units","timestamp","age_minutes","freshness","trend","valid_count","record_count","quality_issues"],...rows.map(x=>[x.station.id,x.station.name,x.station.river,x.lastValue,x.latestTimestamp,x.ageMinutes,x.freshness,x.trend,x.validCount,x.recordCount,x.issues])].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="thessaly-hcml-session-observations.csv";a.click();URL.revokeObjectURL(url);
+ });
+
  function render(){
   const values=Array.from(session.values()),recent=values.filter(x=>x.freshness==="RECENT").length;
   $("floodMonitorCount").textContent=String(values.length);
