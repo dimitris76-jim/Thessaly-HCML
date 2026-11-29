@@ -34,7 +34,7 @@ function init(){
   if(!rows.length){status.textContent="Δεν υπάρχουν παρατηρήσεις για εξαγωγή.";return;}
   const csv=[["station_id","station_name","river","last_value_source_units","timestamp","age_minutes","freshness","trend","valid_count","record_count","quality_issues"],...rows.map(x=>[x.station.id,x.station.name,x.station.river,x.lastValue,x.latestTimestamp,x.ageMinutes,x.freshness,x.trend,x.validCount,x.recordCount,x.issues])].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
   const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
-  const a=document.createElement("a");a.href=url;a.download="thessaly-hcml-session-observations.csv";a.click();URL.revokeObjectURL(url);
+  const a=document.createElement("a");a.href=url;a.download="thessaly-hcml-session-observations.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
 
  function render(){
