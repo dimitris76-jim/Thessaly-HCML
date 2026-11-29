@@ -3107,6 +3107,29 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
     </div>
   </section>
 
+
+<section class="card" style="margin-top:14px;border-color:rgba(34,197,94,0.35)" id="rainCompareSection" data-cat="weather">
+  <div class="refresh-row">
+    <h2 style="margin:0">📊 OBSERVED RAINFALL vs FORECAST</h2>
+    <div>
+      <span class="badge badge-live">Open-Meteo · 17 σημεία</span>
+      <button type="button" onclick="fetchRainfallComparison()">🔄 Ανανέωση</button>
+    </div>
+  </div>
+  <div class="note" style="margin-bottom:10px">
+    Σύγκριση υετού προηγούμενων 24/48 ωρών με την πρόγνωση των επόμενων 24/48 ωρών, ανά σημείο Θεσσαλίας.
+    Οι προηγούμενες ώρες προέρχονται από ανάλυση πλέγματος Open-Meteo και <b>δεν αποτελούν πιστοποιημένες μετρήσεις επίγειου βροχομέτρου</b>.
+    Η διαφορά δείχνει μεταβολή μεταξύ δύο χρονικών παραθύρων — <b>όχι σφάλμα/ακρίβεια πρόγνωσης</b>.
+  </div>
+  <div id="rainCompareStatus" class="live-value" style="font-size:15px;margin:6px 0 4px">Αναμονή δεδομένων…</div>
+  <div id="rainCompareStamp" class="live-sub" style="margin-bottom:8px">—</div>
+  <div id="rainCompareBody"><div class="note">Φόρτωση σύγκρισης…</div></div>
+  <div class="note" style="margin-top:10px">
+    Πηγή: <a class="link-btn" style="display:inline" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a>
+    · Για πραγματικές καταγραφές σταθμών απαιτείται ξεχωριστή πρόσβαση σε πρωτογενή δεδομένα βροχομέτρων.
+  </div>
+</section>
+
 <section class="card" style="margin-top:14px;border-color:rgba(56,189,248,0.4)" id="piniosWrfSection" data-cat="weather">
     <div class="refresh-row">
       <h2 style="margin:0">🌦️ HCMR WRF — Πρόγνωση βροχόπτωσης λεκάνης Πηνειού</h2>
@@ -8289,6 +8312,68 @@ async function fetchRainGaugesThessaly(){
   }
 }
 
+
+/* --- Σύγκριση πρόσφατου υετού και πρόγνωσης (Open-Meteo grid) --- */
+async function fetchRainfallComparison(){
+  const body = document.getElementById('rainCompareBody');
+  const stamp = document.getElementById('rainCompareStamp');
+  const status = document.getElementById('rainCompareStatus');
+  if(!body) return;
+  if(status) status.textContent = 'Ανάκτηση ωριαίων δεδομένων…';
+  try{
+    const cities = getRainGaugeStations();
+    const lats = cities.map(c=>c.lat).join(',');
+    const lons = cities.map(c=>c.lon).join(',');
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude='+lats+'&longitude='+lons
+      +'&hourly=precipitation&past_hours=48&forecast_hours=48&timezone=Europe%2FAthens';
+    const {data:j} = await fetchJsonResilient(url,'rain-observed-vs-forecast',{timeoutMs:16000,retries:1});
+    const list = Array.isArray(j) ? j : [j];
+    const now = Date.now();
+    const rows = cities.map((city,idx)=>{
+      const loc=list[idx]||{};
+      const h=loc.hourly||{};
+      const times=h.time||[], vals=h.precipitation||[];
+      let past24=0,past48=0,next24=0,next48=0, count=0;
+      times.forEach((t,i)=>{
+        const v=Number(vals[i]);
+        if(!isFinite(v)) return;
+        const dt=new Date(t).getTime();
+        if(!isFinite(dt)) return;
+        const dh=(dt-now)/3600000;
+        if(dh<0 && dh>=-24) past24+=v;
+        if(dh<0 && dh>=-48) past48+=v;
+        if(dh>=0 && dh<24) next24+=v;
+        if(dh>=0 && dh<48) next48+=v;
+        count++;
+      });
+      return {name:city.name,pe:city.pe||'',past24,past48,next24,next48,ok:count>0};
+    });
+    const fmt=v=>v.toFixed(1)+' mm';
+    const fmtDelta=(future,past)=>{
+      const d=future-past;
+      const pct=past>0.1?(d/past)*100:null;
+      return (d>0?'+':'')+d.toFixed(1)+' mm'+(pct==null?'':' ('+(pct>0?'+':'')+pct.toFixed(0)+'%)');
+    };
+    body.innerHTML = '<div style="overflow-x:auto"><table class="mini-table"><thead><tr>'
+      +'<th class="left">Περιοχή</th><th>Προηγ. 24h</th><th>Επόμ. 24h</th><th>Διαφορά</th><th>Προηγ. 48h</th><th>Επόμ. 48h</th>'
+      +'</tr></thead><tbody>'
+      +rows.map(r=>!r.ok?'<tr><td class="left">'+r.name+'</td><td colspan="5">Μη διαθέσιμο</td></tr>':
+        '<tr><td class="left"><b>'+r.name+'</b><br><span class="live-sub">'+r.pe+'</span></td>'
+        +'<td>'+fmt(r.past24)+'</td><td>'+fmt(r.next24)+'</td><td>'+fmtDelta(r.next24,r.past24)+'</td>'
+        +'<td>'+fmt(r.past48)+'</td><td>'+fmt(r.next48)+'</td></tr>').join('')
+      +'</tbody></table></div>';
+    const focus=rows.find(r=>r.name==='Τρίκαλα');
+    if(status) status.textContent=focus&&focus.ok
+      ? 'Τρίκαλα: προηγ. 24h '+fmt(focus.past24)+' · επόμενες 24h '+fmt(focus.next24)+' · επόμενες 48h '+fmt(focus.next48)
+      : 'Τα δεδομένα ανακτήθηκαν, αλλά δεν υπάρχει πλήρης ωριαία σειρά για τα Τρίκαλα.';
+    if(stamp) stamp.textContent='Ενημέρωση '+new Date().toLocaleString('el-GR');
+  }catch(e){
+    if(status) status.textContent='Δεν ήταν δυνατή η ανάκτηση της σύγκρισης. Δοκίμασε ξανά.';
+    body.innerHTML='<div class="note">Η υπηρεσία δεδομένων δεν απάντησε. Δεν εμφανίζονται τιμές από παλαιότερη cache.</div>';
+    if(stamp) stamp.textContent='Σφάλμα ενημέρωσης';
+  }
+}
+
 function renderRainGaugeAlertUI(){
   const el = document.getElementById('rainGaugeAlertBox');
   if(!el) return;
@@ -8604,6 +8689,7 @@ async function refreshFastLive(opts){
       typeof fetchAirThessStations === 'function' ? fetchAirThessStations() : Promise.resolve(),
       typeof fetchCamsThessaly === 'function' ? fetchCamsThessaly() : Promise.resolve(),
       (typeof fetchRainGaugesThessaly === 'function' && !simActive) ? fetchRainGaugesThessaly() : Promise.resolve(),
+      typeof fetchRainfallComparison === 'function' ? fetchRainfallComparison() : Promise.resolve(),
       typeof fetchIsRainingNow === 'function' ? fetchIsRainingNow() : Promise.resolve()
     ]);
     if(typeof checkRiverAlerts === 'function') checkRiverAlerts();
