@@ -1,10 +1,10 @@
-/* THESSALY-HCML v0.7 — Offline station data quality gate.
+/* THESSALY-HCML v1.4 — Offline station data quality gate.
  * Processes only files explicitly selected by the user after authorised HCMR download.
  * No scraping, polling, credentials, API calls or automatic alerts.
  */
 (function(global){
   "use strict";
-  const VERSION="0.8.0";
+  const VERSION="0.9.0";
   const REQUIRED=["timestamp","value"];
   function normalizeHeader(s){
     return String(s||"").trim().toLowerCase()
@@ -94,10 +94,31 @@
   }
 
   function compareRainfallLevel(rainCsv,levelCsv){
-    const rain=buildSeries(rainCsv).points, level=buildSeries(levelCsv).points;
-    const levelByTime=new Map(level.map(p=>[p.timestamp,p.value]));
-    const pairs=rain.filter(p=>levelByTime.has(p.timestamp)).map(p=>({timestamp:p.timestamp,rainfall:p.value,level:levelByTime.get(p.timestamp)}));
-    if(pairs.length<5) return {count:pairs.length,correlation:null,status:"INSUFFICIENT_MATCHED_TIMESTAMPS",pairs};
+    const rainSeries=buildSeries(rainCsv), levelSeries=buildSeries(levelCsv);
+    const countByTimestamp=points=>{
+      const counts=new Map();
+      points.forEach(p=>counts.set(p.timestamp,(counts.get(p.timestamp)||0)+1));
+      return counts;
+    };
+    const rainCounts=countByTimestamp(rainSeries.points);
+    const levelCounts=countByTimestamp(levelSeries.points);
+    const rainDuplicates=[...rainCounts.values()].filter(n=>n>1).length;
+    const levelDuplicates=[...levelCounts.values()].filter(n=>n>1).length;
+    const rainUnique=rainSeries.points.filter(p=>rainCounts.get(p.timestamp)===1);
+    const levelUnique=levelSeries.points.filter(p=>levelCounts.get(p.timestamp)===1);
+    const levelByTime=new Map(levelUnique.map(p=>[p.timestamp,p.value]));
+    const pairs=rainUnique.filter(p=>levelByTime.has(p.timestamp))
+      .map(p=>({timestamp:p.timestamp,rainfall:p.value,level:levelByTime.get(p.timestamp)}));
+    const diagnostics={
+      rainRecordCount:rainSeries.points.length,
+      levelRecordCount:levelSeries.points.length,
+      rainDuplicateTimestampGroups:rainDuplicates,
+      levelDuplicateTimestampGroups:levelDuplicates,
+      matchedUniqueTimestamps:pairs.length,
+      matchingRate:rainUnique.length?Number((pairs.length/rainUnique.length).toFixed(4)):null,
+      duplicatePolicy:"EXCLUDE_AMBIGUOUS_TIMESTAMPS"
+    };
+    if(pairs.length<5) return {count:pairs.length,correlation:null,status:"INSUFFICIENT_MATCHED_TIMESTAMPS",diagnostics,pairs};
     const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
     const x=pairs.map(p=>p.rainfall),y=pairs.map(p=>p.level),mx=mean(x),my=mean(y);
     const numerator=x.reduce((s,v,i)=>s+(v-mx)*(y[i]-my),0);
@@ -105,7 +126,7 @@
     const dy=Math.sqrt(y.reduce((s,v)=>s+(v-my)*(v-my),0));
     const correlation=dx===0||dy===0?null:numerator/(dx*dy);
     return {count:pairs.length,correlation:correlation===null?null:Number(correlation.toFixed(4)),
-      status:correlation===null?"NO_VARIATION":"DESCRIPTIVE_ZERO_LAG_CORRELATION",pairs};
+      status:correlation===null?"NO_VARIATION":"DESCRIPTIVE_ZERO_LAG_CORRELATION",diagnostics,pairs};
   }
   global.ThessalyStationQA={version:VERSION,parseCSV,analyseCSV,analyseTrend,buildSeries,compareRainfallLevel};
 })(window);
