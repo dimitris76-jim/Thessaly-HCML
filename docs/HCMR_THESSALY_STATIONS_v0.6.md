@@ -113,3 +113,18 @@ The tool reports the number of matched timestamps and the Pearson correlation co
 
 ### Release status
 v0.9 is a development-branch prototype. Automated tests cover exact timestamp matching and basic correlation edge cases; they do not establish hydrological validity.
+
+
+## v1.0 — searchable Thessaly station directory
+
+The dashboard now displays a searchable and filterable directory based on the 17 records in `data/hcmr-thessaly-stations-v0.6.json`: 16 water-monitoring entries and one meteorological entry. Users can filter by river (Kefalopotamos, Lithaios, Pineios), station category, or search by station/river name. Each available official real-time or daily page is linked directly.
+
+### Data and mapping safeguards
+- The directory reproduces the current checked-in catalogue; it is not a live synchronisation with HCMR.
+- It does not retrieve, cache, scrape, or automatically refresh measurement data.
+- No coordinates are inferred. The source catalogue has only two literature-derived coordinate pairs, each explicitly marked as needing verification against current station metadata. Therefore this release does not plot a full station map.
+- Catalogue entries without a real-time or daily URL are shown without a fabricated link.
+- HCMR's stated data-quality and CC BY-NC 4.0 conditions remain applicable.
+
+### Release status
+v1.0 station directory is committed to the development branch. It requires browser review and CI validation before merge to main.
