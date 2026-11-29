@@ -12316,5 +12316,25 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 })();
 </script>
 
+<section id="thessalyStationDirectory" class="ff-kpi" style="margin:18px 0">
+ <h2 style="margin:0 0 8px">THESSALY HYDROLOGICAL INTELLIGENCE · v1.0</h2>
+ <p class="live-sub">Επίσημος κατάλογος 17 εγγραφών ΕΛΚΕΘΕ για τη Θεσσαλία: 16 σταθμοί υδάτων και 1 μετεωρολογικός. Η ενότητα παρέχει συνδέσμους προς τις επίσημες σελίδες και δεν αντλεί αυτόματα μετρήσεις.</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0">
+  <div class="mini-kpi"><div class="live-sub">Σύνολο καταλόγου</div><b>17</b></div>
+  <div class="mini-kpi"><div class="live-sub">Σταθμοί υδάτων</div><b>16</b></div>
+  <div class="mini-kpi"><div class="live-sub">Μετεωρολογικοί</div><b>1</b></div>
+ </div>
+ <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+  <input id="stationSearch" type="search" placeholder="Αναζήτηση σταθμού ή ποταμού" aria-label="Αναζήτηση σταθμού" style="flex:1;min-width:190px">
+  <select id="stationRiver" aria-label="Φίλτρο ποταμού"><option value="all">Όλοι οι ποταμοί</option><option>Κεφαλοπόταμος</option><option>Ληθαίος</option><option>Πηνειός</option></select>
+  <select id="stationKind" aria-label="Κατηγορία σταθμού"><option value="all">Όλες οι κατηγορίες</option><option value="water">Σταθμοί υδάτων</option><option value="quality">Στάθμη και ποιότητα</option><option value="meteo">Μετεωρολογικοί</option></select>
+ </div>
+ <div class="live-sub" id="stationCount" aria-live="polite"></div>
+ <div id="stationList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:8px"></div>
+ <div class="note" style="margin-top:12px">Πηγή: ΕΛΚΕΘΕ – Κατάλογος σταθμών. Τα δεδομένα του φορέα δεν έχουν υποστεί κατ’ ανάγκη ποιοτικό έλεγχο. Οι σύνδεσμοι οδηγούν στις επίσημες σελίδες. Δεν παρουσιάζονται χάρτης, συντεταγμένες ή τρέχουσες τιμές επειδή δεν υπάρχουν επαληθευμένα γεωχωρικά/τηλεμετρικά στοιχεία ενσωματωμένα σε αυτόν τον κατάλογο.</div>
+ <a class="link-btn" href="https://hydro-stations.hcmr.gr/κατάλογος-σταθμών/" target="_blank" rel="noopener">Επίσημος κατάλογος ΕΛΚΕΘΕ ↗</a>
+</section>
+<script src="js/thessaly-hydro-directory-v10.js"></script>
+
 </body>
 </html>
