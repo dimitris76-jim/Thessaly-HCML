@@ -8,6 +8,7 @@ on:
       - "tests/hcmr-thessaly-stations-v06.test.cjs"
       - "tests/station-data-quality-v07.test.cjs"
       - "js/station-data-quality-v07.js"
+      - "js/thessaly-hydro-directory-v10.js"
       - "data/hcmr-thessaly-stations-v0.6.json"
       - "index.html"
       - ".github/workflows/flood-forecast-tests.yml"
