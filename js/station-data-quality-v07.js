@@ -94,15 +94,15 @@
   }
 
   function compareRainfallLevel(rainCsv,levelCsv){
-    const rain=buildSeries(rainCsv).points,level=buildSeries(levelCsv).points;
+    const rain=buildSeries(rainCsv).points, level=buildSeries(levelCsv).points;
     const levelByTime=new Map(level.map(p=>[p.timestamp,p.value]));
     const pairs=rain.filter(p=>levelByTime.has(p.timestamp)).map(p=>({timestamp:p.timestamp,rainfall:p.value,level:levelByTime.get(p.timestamp)}));
     if(pairs.length<5) return {count:pairs.length,correlation:null,status:"INSUFFICIENT_MATCHED_TIMESTAMPS",pairs};
-    const mean=a=>a.reduce((sum,v)=>sum+v,0)/a.length;
+    const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
     const x=pairs.map(p=>p.rainfall),y=pairs.map(p=>p.level),mx=mean(x),my=mean(y);
-    const numerator=x.reduce((sum,v,i)=>sum+(v-mx)*(y[i]-my),0);
-    const dx=Math.sqrt(x.reduce((sum,v)=>sum+(v-mx)*(v-mx),0));
-    const dy=Math.sqrt(y.reduce((sum,v)=>sum+(v-my)*(v-my),0));
+    const numerator=x.reduce((s,v,i)=>s+(v-mx)*(y[i]-my),0);
+    const dx=Math.sqrt(x.reduce((s,v)=>s+(v-mx)*(v-mx),0));
+    const dy=Math.sqrt(y.reduce((s,v)=>s+(v-my)*(v-my),0));
     const correlation=dx===0||dy===0?null:numerator/(dx*dy);
     return {count:pairs.length,correlation:correlation===null?null:Number(correlation.toFixed(4)),
       status:correlation===null?"NO_VARIATION":"DESCRIPTIVE_ZERO_LAG_CORRELATION",pairs};
