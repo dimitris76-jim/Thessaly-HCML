@@ -12331,11 +12331,18 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       run.disabled=true;out.textContent='';status.textContent='Τοπική σύγκριση…';
       try{
         var result=window.ThessalyStationQA.compareRainfallLevel(await rain.text(),await level.text());
+        var d=result.diagnostics||{};
+        var diagnosticsHtml='<div class="mini-kpi" style="margin-top:8px"><b>Έλεγχος αντιστοίχισης</b>'+
+          '<div class="live-sub">Εγγραφές βροχής: '+(d.rainRecordCount??'—')+' · Εγγραφές στάθμης: '+(d.levelRecordCount??'—')+'</div>'+
+          '<div class="live-sub">Διπλές χρονικές ομάδες — βροχή: '+(d.rainDuplicateTimestampGroups??'—')+' · στάθμη: '+(d.levelDuplicateTimestampGroups??'—')+'</div>'+
+          '<div class="live-sub">Μοναδικές κοινές χρονικές σημάνσεις: '+(d.matchedUniqueTimestamps??result.count)+' · Ποσοστό αντιστοίχισης βροχής: '+(d.matchingRate===null||d.matchingRate===undefined?'—':(d.matchingRate*100).toFixed(1)+'%')+'</div>'+
+          '<div class="live-sub">Πολιτική: αποκλεισμός χρονικών σημάνσεων με διπλές εγγραφές.</div></div>';
         if(result.correlation===null){
-          out.textContent='Δεν υπάρχουν τουλάχιστον πέντε κοινές χρονικές σημάνσεις με μεταβλητές τιμές. Κοινές εγγραφές: '+result.count+'.';
+          out.innerHTML='<div class="mini-kpi">Δεν υπάρχουν τουλάχιστον πέντε κοινές χρονικές σημάνσεις με μεταβλητές τιμές. Κοινές εγγραφές: '+result.count+'.</div>'+diagnosticsHtml;
         }else{
           var r=result.correlation,interpretation=Math.abs(r)<0.3?'ασθενής':Math.abs(r)<0.7?'μέτρια':'ισχυρή';
-          out.innerHTML='<div class="mini-kpi"><div class="live-sub">Κοινές χρονικές σημάνσεις</div><b>'+result.count+'</b><div class="live-sub">Pearson r = '+r+' · '+interpretation+' γραμμική συσχέτιση μηδενικής υστέρησης</div></div>';
+          out.innerHTML='<div class="mini-kpi"><div class="live-sub">Κοινές μοναδικές χρονικές σημάνσεις</div><b>'+result.count+'</b><div class="live-sub">Pearson r = '+r+' · '+interpretation+' περιγραφική γραμμική συσχέτιση μηδενικής υστέρησης</div></div>'+diagnosticsHtml+
+            '<div class="note" style="margin-top:8px">Η συσχέτιση είναι περιγραφική και δεν τεκμηριώνει αιτιότητα ή χρονική υστέρηση. Απαιτείται έλεγχος μονάδων, θέσης σταθμών και χρονικής αντιστοίχισης πριν από οποιαδήποτε υδρολογική ερμηνεία.</div>';
         }
         status.textContent='Ολοκληρώθηκε τοπικά. Τα αρχεία δεν αποστάλθηκαν.';
       }catch(error){status.textContent='Αποτυχία σύγκρισης: '+(error&&error.message?error.message:'Άγνωστο σφάλμα');}
@@ -12352,7 +12359,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       var file=fileInput.files&&fileInput.files[0];
       if(!file){status.textContent='Επίλεξε πρώτα αρχείο CSV.';return;}
       if(file.size>10*1024*1024){status.textContent='Το αρχείο υπερβαίνει τα 10 MB.';return;}
-      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ανάλυσης v0.8.';return;}
+      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ανάλυσης v0.9.';return;}
       run.disabled=true; status.textContent='Τοπικός έλεγχος αρχείου…'; output.textContent='';
       try{
         var csvText=await file.text();
