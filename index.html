@@ -12337,6 +12337,30 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 <script src="js/thessaly-hydro-directory-v10.js"></script>
 
 
+<section id="thessalyFloodMonitor" class="ff-kpi" style="margin:18px 0">
+ <h2 style="margin:0 0 8px">THESSALY FLOOD MONITOR · v1.2</h2>
+ <p class="live-sub">Τοπικός πίνακας παρατηρήσεων ανά σταθμό. Εισάγεις χειροκίνητα CSV που έχεις δικαίωμα να χρησιμοποιήσεις· οι μετρήσεις αναλύονται στον browser και δεν αποστέλλονται ή αποθηκεύονται.</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0">
+  <div class="mini-kpi"><div class="live-sub">Σταθμοί που προστέθηκαν</div><b id="floodMonitorCount">0</b></div>
+  <div class="mini-kpi"><div class="live-sub">Πρόσφατες παρατηρήσεις</div><b id="floodMonitorRecent">0</b></div>
+  <div class="mini-kpi"><div class="live-sub">Παλιές / μη διαθέσιμες</div><b id="floodMonitorStale">0</b></div>
+ </div>
+ <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:end">
+  <label style="flex:1;min-width:190px">Σταθμός
+   <select id="floodMonitorStation" style="width:100%"></select>
+  </label>
+  <label style="flex:1;min-width:190px">Αρχείο μετρήσεων CSV
+   <input id="floodMonitorFile" type="file" accept=".csv,text/csv" style="width:100%">
+  </label>
+  <button type="button" id="floodMonitorAdd">Ανάλυση και προσθήκη</button>
+ </div>
+ <div id="floodMonitorStatus" class="live-sub" aria-live="polite">Επίλεξε σταθμό και το αντίστοιχο CSV.</div>
+ <div id="floodMonitorCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin-top:10px"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="floodMonitorClear" class="secondary">Καθαρισμός συνεδρίας</button></div>
+ <div class="note" style="margin-top:12px">Οι ενδείξεις «πρόσφατη» (έως 90 λεπτά) και «παλιά» περιγράφουν μόνο την ηλικία της τελευταίας εγγραφής, όχι υδρολογικό κίνδυνο. Η τάση είναι περιγραφική. Δεν υπάρχουν εδώ βαθμονομημένα όρια πλημμύρας, κοινές μονάδες, υψομετρικό datum ή επιβεβαιωμένες τιμές συναγερμού. Δεν παράγονται επίπεδα κινδύνου, ειδοποιήσεις ή επιχειρησιακές οδηγίες.</div>
+</section>
+<script src="js/thessaly-flood-monitor-v12.js"></script>
+
 <section id="hcmrOfficialHydroIntelligence" class="ff-kpi" style="margin:18px 0">
  <h2 style="margin:0 0 8px">ΕΠΙΣΗΜΗ ΥΔΡΟΛΟΓΙΚΗ ΕΙΚΟΝΑ ΕΛΚΕΘΕ · v1.1</h2>
  <p class="live-sub">Σύνδεση με τα διαθέσιμα εργαλεία του Hydro Stations. Τα αποτελέσματα προέρχονται από το ΕΛΚΕΘΕ και προβάλλονται στην επίσημη πλατφόρμα του φορέα· δεν αναπαράγονται ούτε τροποποιούνται από το THESSALY-HCML.</p>
