@@ -145,3 +145,15 @@ A new dashboard panel allows the user to select a station from the checked-in HC
 
 ### Release status
 v1.2 is committed to the development branch. CI and manual browser validation are required before merge to main.
+
+
+## v1.3 — session report and CSV export
+
+The local Flood Monitor can generate a text report grouped by the catalogue's river field and export the currently loaded station observations as CSV. The report includes the last imported value in source-file units, timestamp, timestamp age, descriptive file trend, valid/total row counts, and quality-issue count.
+
+### Scope and safeguards
+- The report reflects only manually imported files in the current browser session.
+- The grouping is by the station catalogue's river label; it is not a catchment delineation or hydrological basin model.
+- Export contains the currently loaded session summary only; it is not a raw-data archive or official monitoring feed.
+- No live data, flood thresholds, risk classes, forecast, alert, or operational recommendation is generated.
+- Values retain source-file units; no conversion, datum harmonisation, or station calibration is performed.
