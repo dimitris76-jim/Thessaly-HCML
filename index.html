@@ -12487,10 +12487,10 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
   <div class="hc-live"><span class="hc-dot"></span> ΟΠΤΙΚΟ ΠΡΩΤΟΤΥΠΟ · ΟΧΙ ΖΩΝΤΑΝΗ ΤΗΛΕΜΕΤΡΙΑ</div>
  </header>
  <div class="hc-kpis">
-  <div class="hc-kpi"><span>ΣΤΑΘΜΟΙ ΣΤΟΝ ΚΑΤΑΛΟΓΟ</span><strong>17</strong><small class="hc-sub">τρέχουσα καταχώριση HCML</small></div>
+  <div class="hc-kpi"><span>ΣΤΑΘΜΟΙ ΣΤΟΝ ΚΑΤΑΛΟΓΟ</span><strong id="hcVisualKpiStations">17</strong><small class="hc-sub">τρέχουσα καταχώριση HCML</small></div>
   <div class="hc-kpi"><span>ΥΔΡΟΛΟΓΙΚΟΙ ΣΤΑΘΜΟΙ</span><strong>16</strong><small class="hc-sub">καταχωρισμένοι</small></div>
   <div class="hc-kpi"><span>ΜΕΤΕΩΡΟΛΟΓΙΚΟΙ ΣΤΑΘΜΟΙ</span><strong>1</strong><small class="hc-sub">καταχωρισμένος</small></div>
-  <div class="hc-kpi"><span>ΖΩΝΤΑΝΗ ΤΗΛΕΜΕΤΡΙΑ HCML</span><strong>—</strong><small class="hc-sub">Δεν έχει συνδεθεί ακόμη API</small></div>
+  <div class="hc-kpi"><span>ΖΩΝΤΑΝΗ ΤΗΛΕΜΕΤΡΙΑ HCML</span><strong id="hcVisualKpiImported">0</strong><small class="hc-sub">σταθμοί με εισαγόμενες μετρήσεις</small></div>
  </div>
  <div class="hc-layout">
   <article class="hc-panel">
@@ -12538,7 +12538,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
   </article>
  </div>
  <div class="hc-bottom">
-  <article class="hc-panel"><div class="hc-panel-title">ΥΔΡΟΓΡΑΦΗΜΑ / ΧΡΟΝΟΣΕΙΡΑ <span class="hc-tag">ΑΝΑΜΟΝΗ ΔΕΔΟΜΕΝΩΝ</span></div><div class="hc-chart-empty">Δεν υπάρχουν ακόμη συνδεδεμένες μετρήσεις σε πραγματικό χρόνο.<br>Το γράφημα θα εμφανιστεί μετά την εισαγωγή CSV ή την υλοποίηση επίσημης διασύνδεσης.</div><div class="hc-actions"><a class="hc-action" href="#thessalyFloodMonitor">Εισαγωγή αρχείου CSV</a></div></article>
+  <article class="hc-panel"><div class="hc-panel-title">ΥΔΡΟΓΡΑΦΗΜΑ / ΧΡΟΝΟΣΕΙΡΑ <span class="hc-tag" id="hcVisualChartStatus">ΑΝΑΜΟΝΗ CSV</span></div><div id="hcVisualObservationSummary" class="hc-chart-empty">Δεν έχουν εισαχθεί ακόμη μετρήσεις. Επίλεξε σταθμό και CSV από την ενότητα THESSALY FLOOD MONITOR.</div><div id="hcVisualChart" class="hc-data-chart" aria-live="polite"></div><div class="hc-actions"><a class="hc-action" href="#thessalyFloodMonitor">Εισαγωγή αρχείου CSV</a></div></article>
   <article class="hc-panel"><div class="hc-panel-title">ΕΙΔΟΠΟΙΗΣΕΙΣ &amp; ΕΠΙΠΤΩΣΕΙΣ ΚΑΙΡΟΥ <span class="hc-tag">ΜΗ ΣΥΝΔΕΔΕΜΕΝΟ</span></div>
    <div class="hc-alert"><span class="hc-alert-icon">ⓘ</span><div><b>Δεν υπάρχουν ενεργές ειδοποιήσεις HCML</b><small>Δεν έχει συνδεθεί ακόμη επιχειρησιακή ροή ειδοποιήσεων ή βαθμονομημένα όρια συναγερμού.</small></div></div>
    <svg class="hc-map-mini" viewBox="0 0 420 150" role="img" aria-label="Σχηματική μικροαπεικόνιση ποτάμιου τοπίου"><path d="M0 25L110 0 170 45 260 15 420 35V150H0Z" fill="#173c36"/><path d="M-10 110C70 60 100 120 175 85S285 35 430 95" fill="none" stroke="#3b9bc0" stroke-width="19"/><path d="M-10 110C70 60 100 120 175 85S285 35 430 95" fill="none" stroke="#82d8ed" stroke-width="2" stroke-dasharray="7 7"/><g fill="#55d69a" stroke="#d9fff0" stroke-width="2"><circle cx="85" cy="83" r="5"/><circle cx="205" cy="72" r="5"/><circle cx="330" cy="72" r="5"/></g><text x="12" y="18" fill="#dceef6" font-size="10">ΣΧΗΜΑΤΙΚΗ ΑΠΕΙΚΟΝΙΣΗ</text></svg>
