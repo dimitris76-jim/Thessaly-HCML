@@ -12538,10 +12538,31 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
   </article>
  </div>
  <div class="hc-bottom">
-  <article class="hc-panel"><div class="hc-panel-title">ΥΔΡΟΓΡΑΦΗΜΑ / ΧΡΟΝΟΣΕΙΡΑ <span class="hc-tag" id="hcVisualChartStatus">ΕΠΙΣΗΜΟ GRAFANA</span></div><div class="hc-live-source" id="hcmlNomiLive">
-    <div class="hc-live-source-head"><div><b>NOMI · ΠΗΝΕΙΟΣ</b><small>Ενσωματωμένο επίσημο dashboard ΕΛΚΕΘΕ / Grafana</small></div><a class="hc-link" href="https://hydro-stations.hcmr.gr/station/nomh/realtime/" target="_blank" rel="noopener noreferrer">Άνοιγμα πηγής ↗</a></div>
-    <iframe class="hc-grafana-frame" src="https://grafana.ath.hcmr.gr/public-dashboards/b219903a91ba4de7b70edb0835d56e82?orgId=1&refresh=1m" title="Επίσημες πραγματικού χρόνου μετρήσεις σταθμού Nomi – ΕΛΚΕΘΕ" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    <div class="hc-section-note">Οι μετρήσεις προβάλλονται από την υποδομή του ΕΛΚΕΘΕ. Η φόρτωση εξαρτάται από τη διαθεσιμότητα του Grafana και τις ρυθμίσεις ενσωμάτωσης του φορέα.</div>
+  <article class="hc-panel"><div class="hc-panel-title">ΥΔΡΟΓΡΑΦΗΜΑ / ΧΡΟΝΟΣΕΙΡΑ <span class="hc-tag" id="hcVisualChartStatus">ΕΠΙΣΗΜΟ GRAFANA</span></div><div class="hc-live-source" id="hcmlStationLive">
+    <div class="hc-live-source-head"><div><b>ΕΠΙΣΗΜΗ ΠΗΓΗ ΕΛΚΕΘΕ · ΘΕΣΣΑΛΙΑ</b><small>Επιλογή σταθμού και προβολή της επίσημης σελίδας πραγματικού χρόνου</small></div>
+     <label class="hc-station-select-label" for="hcmlLiveStationSelect">Σταθμός</label>
+     <select id="hcmlLiveStationSelect" class="hc-live-select">
+      <option value="https://hydro-stations.hcmr.gr/station/gorgogyrh-trikalon/realtime/">Gorgogiri · Κεφαλοπόταμος</option>
+      <option value="https://hydro-stations.hcmr.gr/station/flamouli/realtime/">Flamouli · Ληθαίος</option>
+      <option value="https://hydro-stations.hcmr.gr/station/lithaios/realtime/">Lithaios · Ληθαίος</option>
+      <option value="https://hydro-stations.hcmr.gr/station/theopetra/realtime/">Theopetra · Ληθαίος</option>
+      <option value="https://hydro-stations.hcmr.gr/station/dialexto/realtime/">Dialexto · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/enipeas/realtime/">Enipeas · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/farsal/realtime/">Farsaliotis · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/kalentzisbiol/realtime/">Kalentzis_biol · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/karla-lake/realtime/">Karla Lake · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/koutsochero/realtime/">Koutsochero · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/nomh/realtime/" selected>Nomi · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/parapotamos/realtime/">Parapotamos · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/pineios-diver/realtime/">Pineios_diver · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/tafroskar/realtime/">Tafros_karlas · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/temph/realtime/">Tempi · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/vasili/realtime/">Vasili · Πηνειός</option>
+     </select>
+     <a class="hc-link" id="hcmlLiveStationOpen" href="https://hydro-stations.hcmr.gr/station/nomh/realtime/" target="_blank" rel="noopener noreferrer">Άνοιγμα επίσημης πηγής ↗</a>
+    </div>
+    <iframe class="hc-grafana-frame" id="hcmlLiveStationFrame" src="https://hydro-stations.hcmr.gr/station/nomh/realtime/" title="Επίσημη σελίδα πραγματικού χρόνου σταθμού Nomi – ΕΛΚΕΘΕ" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="hc-section-note">Η προβολή φορτώνει την επίσημη σελίδα του επιλεγμένου σταθμού. Αν ο εξωτερικός ιστότοπος δεν επιτρέπει ενσωμάτωση, χρησιμοποίησε το κουμπί «Άνοιγμα επίσημης πηγής». Δεν γίνεται αντιγραφή ή επεξεργασία μετρήσεων.</div>
    </div>
    <div id="hcVisualObservationSummary" class="hc-chart-empty">Δεν έχουν εισαχθεί ακόμη τοπικά αρχεία CSV. Η ζωντανή προβολή του Nomi εμφανίζεται παραπάνω από την επίσημη πηγή.</div><div id="hcVisualChart" class="hc-data-chart" aria-live="polite"></div><div class="hc-actions"><a class="hc-action" href="#thessalyFloodMonitor">Εισαγωγή αρχείου CSV</a></div></article>
   <article class="hc-panel"><div class="hc-panel-title">ΕΙΔΟΠΟΙΗΣΕΙΣ &amp; ΕΠΙΠΤΩΣΕΙΣ ΚΑΙΡΟΥ <span class="hc-tag">ΜΗ ΣΥΝΔΕΔΕΜΕΝΟ</span></div>
