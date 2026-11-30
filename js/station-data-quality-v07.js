@@ -38,11 +38,10 @@
   function parseTimestamp(dateRaw,timeRaw){
     const raw=[dateRaw,timeRaw].filter(Boolean).join(" ").trim();
     if(!raw)return NaN;
-    let t=Date.parse(raw);
-    if(Number.isFinite(t))return t;
     const m=raw.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})(?:[ ,T]+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$/);
-    if(m){const day=+m[1],month=+m[2]-1,year=+m[3],hour=+(m[4]||0),minute=+(m[5]||0),second=+(m[6]||0);const d=new Date(year,month,day,hour,minute,second);if(d.getFullYear()===year&&d.getMonth()===month&&d.getDate()===day)return d.getTime();}
-    return NaN;
+    if(m){const day=+m[1],month=+m[2]-1,year=+m[3],hour=+(m[4]||0),minute=+(m[5]||0),second=+(m[6]||0);const d=new Date(year,month,day,hour,minute,second);if(d.getFullYear()===year&&d.getMonth()===month&&d.getDate()===day)return d.getTime();return NaN;}
+    const t=Date.parse(raw);
+    return Number.isFinite(t)?t:NaN;
   }
   function parseCSV(text){
     const input=String(text||"").replace(/^\\uFEFF/,"");
