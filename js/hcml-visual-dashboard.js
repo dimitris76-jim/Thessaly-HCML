@@ -37,7 +37,7 @@ function init(){
  search?.addEventListener("input",()=>render(root.querySelector('.hc-tab[aria-pressed="true"]')?.dataset.filter||"all"));
 
  const liveSelect=root.querySelector("#hcmlLiveStationSelect"),liveFrame=root.querySelector("#hcmlLiveStationFrame"),liveOpen=root.querySelector("#hcmlLiveStationOpen");
- if(liveSelect&&liveFrame&&liveOpen){liveSelect.addEventListener("change",()=>{const url=liveSelect.value;if(!/^https:\/\/hydro-stations\\.hcmr\\.gr\/station\/[a-z0-9-]+\/realtime\/$/i.test(url))return;liveFrame.src=url;liveFrame.title="Επίσημη σελίδα πραγματικού χρόνου σταθμού "+liveSelect.options[liveSelect.selectedIndex].text+" – ΕΛΚΕΘΕ";liveOpen.href=url;});}
+ if(liveSelect&&liveFrame&&liveOpen){liveSelect.addEventListener("change",()=>{const url=liveSelect.value;if(!/^https:\/\/hydro-stations\.hcmr\.gr\/station\/[a-z0-9-]+\/realtime\/$/i.test(url))return;liveFrame.src=url;liveFrame.title="Επίσημη σελίδα πραγματικού χρόνου σταθμού "+liveSelect.options[liveSelect.selectedIndex].text+" – ΕΛΚΕΘΕ";liveOpen.href=url;});}
  const summary=root.querySelector("#hcVisualObservationSummary"),chart=root.querySelector("#hcVisualChart"),chartStatus=root.querySelector("#hcVisualChartStatus"),importedKpi=root.querySelector("#hcVisualKpiImported");
  function renderObservations(items){
   const data=Array.isArray(items)?items:[];
