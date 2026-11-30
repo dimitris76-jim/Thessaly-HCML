@@ -61,3 +61,11 @@
 #hcmlVisualDashboard .hc-section-note{font-size:10px;color:var(--hc-muted);line-height:1.5;margin-top:8px}
 @media(max-width:850px){#hcmlVisualDashboard .hc-visual-grid{grid-template-columns:1fr}}
 @media(max-width:480px){#hcmlVisualDashboard .hc-gauges{grid-template-columns:1fr 1fr}#hcmlVisualDashboard .hc-panel{padding:10px}}
+
+#hcmlVisualDashboard .hc-data-chart{display:none;margin-top:10px;padding:10px;border:1px solid #24465c;border-radius:9px;background:#091b29;overflow:hidden}
+#hcmlVisualDashboard .hc-data-chart.is-visible{display:block}
+#hcmlVisualDashboard .hc-data-chart svg{display:block;width:100%;height:auto;min-height:150px}
+#hcmlVisualDashboard .hc-observation-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:10px}
+#hcmlVisualDashboard .hc-observation-table th,#hcmlVisualDashboard .hc-observation-table td{padding:7px;border-bottom:1px solid #24465c;text-align:left}
+#hcmlVisualDashboard .hc-observation-table th{color:#8fb6c9;font-weight:600}
+#hcmlVisualDashboard .hc-observation-pill{display:inline-block;border:1px solid #376078;border-radius:20px;padding:3px 7px;font-size:10px;color:#b9e5f4}
