@@ -12479,5 +12479,53 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
  <div class="live-sub" style="margin-top:8px">Πηγή: Ελληνικό Κέντρο Θαλασσίων Ερευνών – ΙΘΑΒΙΠΕΥ / Hydro Stations. Άδεια δεδομένων και αναφορά δημιουργού σύμφωνα με τους όρους του φορέα.</div>
 </section>
 
+
+<link rel="stylesheet" href="css/hcml-visual-dashboard.css">
+<section id="hcmlVisualDashboard" aria-labelledby="hcVisualTitle">
+ <header class="hc-head">
+  <div><div class="hc-eyebrow">THESSALY · HYDROLOGICAL INTELLIGENCE</div><h2 id="hcVisualTitle">RIVER NETWORK MONITORING</h2><div class="hc-sub">Ενοποιημένη οπτική παρακολούθηση υδρομετρικών σταθμών Θεσσαλίας</div></div>
+  <div class="hc-live"><span class="hc-dot"></span> ΠΗΓΗ ΔΕΔΟΜΕΝΩΝ: ΕΠΙΣΗΜΟ ΕΛΚΕΘΕ / ΧΕΙΡΟΚΙΝΗΤΗ ΕΙΣΑΓΩΓΗ</div>
+ </header>
+ <div class="hc-kpis">
+  <div class="hc-kpi"><span>ΣΤΑΘΜΟΙ ΣΤΟΝ ΤΡΕΧΟΝΤΑ ΚΑΤΑΛΟΓΟ</span><strong>17</strong></div>
+  <div class="hc-kpi"><span>ΥΔΡΟΛΟΓΙΚΟΙ ΣΤΑΘΜΟΙ</span><strong>16</strong></div>
+  <div class="hc-kpi"><span>ΜΕΤΕΩΡΟΛΟΓΙΚΟΙ</span><strong>1</strong></div>
+  <div class="hc-kpi"><span>ΖΩΝΤΑΝΗ ΤΗΛΕΜΕΤΡΙΑ ΣΤΟ HCML</span><strong>—</strong><small class="hc-sub">Δεν έχει συνδεθεί ακόμη API</small></div>
+ </div>
+ <div class="hc-layout">
+  <article class="hc-panel">
+   <div class="hc-panel-title">ΥΔΡΟΓΡΑΦΙΚΟ ΔΙΚΤΥΟ ΘΕΣΣΑΛΙΑΣ <span class="hc-tag">ΣΧΗΜΑΤΙΚΗ ΑΠΕΙΚΟΝΙΣΗ</span></div>
+   <svg class="hc-network" viewBox="0 0 760 390" role="img" aria-label="Σχηματική απεικόνιση των ποτάμιων κλάδων και των ομάδων σταθμών, όχι γεωγραφικός χάρτης">
+    <defs><linearGradient id="hcRiverGlow" x1="0" x2="1"><stop offset="0" stop-color="#1b789e"/><stop offset="1" stop-color="#54c7e8"/></linearGradient></defs>
+    <path class="hc-river" d="M75 85 C160 110 175 165 260 170 S390 200 440 225 S590 255 690 320" stroke="url(#hcRiverGlow)"/>
+    <path class="hc-branch" d="M110 330 C180 290 205 240 260 170"/>
+    <path class="hc-branch" d="M75 85 C95 140 110 200 110 330"/>
+    <path class="hc-branch" d="M440 225 C470 165 545 125 660 90"/>
+    <g><circle class="hc-node" cx="105" cy="102" r="8"/><text class="hc-node-label" x="122" y="98">Κεφαλοπόταμος</text><text x="122" y="114" font-size="9" fill="#9bb2c2">Gorgogiri</text></g>
+    <g><circle class="hc-node" cx="260" cy="170" r="8"/><text class="hc-node-label" x="276" y="165">Ληθαίος</text><text x="276" y="181" font-size="9">Flamouli · Lithaios · Theopetra</text></g>
+    <g><circle class="hc-node" cx="440" cy="225" r="8"/><text class="hc-node-label" x="456" y="218">Πηνειός</text><text x="456" y="235" font-size="9">Nomi · Enipeas · Tempi · λοιποί</text></g>
+    <g><circle class="hc-node" cx="110" cy="330" r="6"/><text x="126" y="334" font-size="10">Κλάδος Ληθαίου</text></g>
+    <g><circle class="hc-node" cx="660" cy="90" r="6"/><text x="645" y="70" text-anchor="end" font-size="10">Κλάδος Πηνειού</text></g>
+    <text x="24" y="365" font-size="10" fill="#91aebe">Σχηματικό διάγραμμα δικτύου · οι θέσεις δεν αντιστοιχούν σε γεωγραφικές συντεταγμένες.</text>
+   </svg>
+   <div class="hc-map-note">Οι σταθμοί επιλέγονται από τον κατάλογο δεξιά. Για πραγματικές θέσεις και μετρήσεις χρησιμοποιείται ο επίσημος χάρτης του ΕΛΚΕΘΕ.</div>
+   <div class="hc-actions"><a class="hc-action" href="https://hydro-stations.hcmr.gr/" target="_blank" rel="noopener noreferrer">Άνοιγμα επίσημου χάρτη ΕΛΚΕΘΕ ↗</a><a class="hc-action secondary" href="#thessalyStationDirectory">Κατάλογος σταθμών HCML</a></div>
+  </article>
+  <article class="hc-panel">
+   <div class="hc-panel-title">ΕΠΙΛΟΓΗ ΥΔΡΟΜΕΤΡΙΚΟΥ ΣΤΑΘΜΟΥ <span class="hc-tag" id="hcVisualStationCount">17 σταθμοί</span></div>
+   <div class="hc-tabs" role="group" aria-label="Φίλτρο υδρογραφικού κλάδου">
+    <button class="hc-tab" type="button" data-filter="all" aria-pressed="true">Όλοι</button><button class="hc-tab" type="button" data-filter="pineios" aria-pressed="false">Πηνειός</button><button class="hc-tab" type="button" data-filter="lithaios" aria-pressed="false">Ληθαίος</button><button class="hc-tab" type="button" data-filter="kefalopotamos" aria-pressed="false">Κεφαλοπόταμος</button>
+   </div>
+   <div class="hc-station-list" id="hcVisualStations"></div>
+  </article>
+ </div>
+ <div class="hc-bottom">
+  <article class="hc-panel"><div class="hc-panel-title">ΥΔΡΟΓΡΑΦΗΜΑ / ΧΡΟΝΟΣΕΙΡΑ <span class="hc-tag">ΑΝΑΜΟΝΗ ΔΕΔΟΜΕΝΩΝ</span></div><div class="hc-chart-empty">Δεν υπάρχουν ακόμη συνδεδεμένες μετρήσεις σε πραγματικό χρόνο.<br>Το γράφημα θα εμφανιστεί μετά την εισαγωγή CSV ή την υλοποίηση επίσημης διασύνδεσης.</div><div class="hc-actions"><a class="hc-action" href="#thessalyFloodMonitor">Εισαγωγή αρχείου CSV</a></div></article>
+  <article class="hc-panel"><div class="hc-panel-title">ΕΛΕΓΧΟΣ &amp; ΕΙΔΟΠΟΙΗΣΕΙΣ <span class="hc-tag">ΠΡΟΣ ΤΟ ΠΑΡΟΝ</span></div><div class="hc-station"><div><b>Τηλεμετρία</b><small>Δεν έχει ενεργοποιηθεί απευθείας σύνδεση</small></div><span class="hc-tag">—</span></div><div class="hc-station" style="margin-top:8px"><div><b>Πρόγνωση στάθμης</b><small>Διαθέσιμη μέσω επίσημων εξωτερικών υπηρεσιών</small></div><a class="hc-link" href="https://hydro-stations.hcmr.gr/" target="_blank" rel="noopener">ΕΛΚΕΘΕ ↗</a></div><div class="hc-station" style="margin-top:8px"><div><b>Αυτόματοι συναγερμοί HCML</b><small>Δεν έχουν ενεργοποιηθεί βαθμονομημένα όρια</small></div><span class="hc-tag">ΑΝΕΝΕΡΓΟ</span></div></article>
+ </div>
+ <footer class="hc-foot">Πηγή σταθμών και επίσημων μετρήσεων: Ελληνικό Κέντρο Θαλάσσιων Ερευνών – ΙΘΑΒΙΠΕΥ, Hydro Stations. Η παρούσα οθόνη είναι οπτικό πρωτότυπο. Δεν αποτελεί γεωγραφικό GIS, ζωντανή τηλεμετρία, πρόγνωση πλημμύρας ή σύστημα επιχειρησιακής προειδοποίησης. Οι τιμές και οι καταστάσεις δεν επινοούνται. Αναφορά πηγής: ΕΛΚΕΘΕ, 2025, «Δεδομένα υδάτων από το αυτόματο δίκτυο παρακολούθησης εσωτερικών υδάτων του ΙΘΑΒΙΠΕΥ–ΕΛΚΕΘΕ».</footer>
+</section>
+<script src="js/hcml-visual-dashboard.js"></script>
+
 </body>
 </html>
