@@ -11,32 +11,58 @@
       .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
       .replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
   }
-  function parseCSV(text){
-    const rows=[]; let row=[], cell="", quoted=false;
-    const input=String(text||"").replace(/^\uFEFF/,"");
+  function detectDelimiter(input){
+    const sample=input.split(/\\r?\\n/).filter(line=>line.trim()).slice(0,8);
+    const candidates=[",",";","\\t"];
+    const score=d=>sample.reduce((sum,line)=>sum+(line.split(d).length-1),0);
+    return candidates.map(d=>({d,n:score(d)})).sort((a,b)=>b.n-a.n)[0].n>0
+      ?candidates.map(d=>({d,n:score(d)})).sort((a,b)=>b.n-a.n)[0].d:",";
+  }
+  function parseRows(input,delimiter){
+    const rows=[];let row=[],cell="",quoted=false;
     for(let i=0;i<input.length;i++){
-      const c=input[i], n=input[i+1];
+      const c=input[i],n=input[i+1];
       if(quoted){
         if(c==='"'&&n==='"'){cell+='"';i++;}
-        else if(c==='"') quoted=false;
+        else if(c==='"')quoted=false;
         else cell+=c;
-      }else if(c==='"') quoted=true;
-      else if(c===","){row.push(cell);cell="";}
-      else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
-      else if(c!=="\r") cell+=c;
+      }else if(c==='"')quoted=true;
+      else if(c===delimiter){row.push(cell);cell="";}
+      else if(c==="\\n"){row.push(cell);rows.push(row);row=[];cell="";}
+      else if(c!=="\\r")cell+=c;
     }
-    if(quoted) throw new Error("Μη κλειστό εισαγωγικό σε CSV.");
+    if(quoted)throw new Error("Μη κλειστό εισαγωγικό σε CSV.");
     if(cell.length||row.length){row.push(cell);rows.push(row);}
-    if(rows.length<2) throw new Error("Το CSV δεν περιέχει γραμμές δεδομένων.");
+    return rows;
+  }
+  function parseTimestamp(dateRaw,timeRaw){
+    const raw=[dateRaw,timeRaw].filter(Boolean).join(" ").trim();
+    if(!raw)return NaN;
+    let t=Date.parse(raw);
+    if(Number.isFinite(t))return t;
+    const m=raw.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})(?:[ ,T]+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$/);
+    if(m){const day=+m[1],month=+m[2]-1,year=+m[3],hour=+(m[4]||0),minute=+(m[5]||0),second=+(m[6]||0);const d=new Date(year,month,day,hour,minute,second);if(d.getFullYear()===year&&d.getMonth()===month&&d.getDate()===day)return d.getTime();}
+    return NaN;
+  }
+  function parseCSV(text){
+    const input=String(text||"").replace(/^\\uFEFF/,"");
+    const delimiter=detectDelimiter(input),rows=parseRows(input,delimiter);
+    if(rows.length<2)throw new Error("Το αρχείο δεν περιέχει γραμμές δεδομένων.");
     const headers=rows.shift().map(normalizeHeader);
-    const timestampIndex=headers.findIndex(h=>["timestamp","datetime","date_time","date","time","ημερομηνια","ημερομηνια_ωρα"].includes(h));
-    const valueIndex=headers.findIndex(h=>["value","level","stage","water_level","value_m","τιμη","σταθμη"].includes(h));
-    if(timestampIndex<0||valueIndex<0) throw new Error("Απαιτούνται στήλες ημερομηνίας/ώρας και τιμής. Ελέγξτε τις επικεφαλίδες του CSV.");
-    return rows.filter(r=>r.some(v=>String(v||"").trim())).map((r,index)=>({
-      sourceRow:index+2,
-      timestampRaw:String(r[timestampIndex]||"").trim(),
-      valueRaw:String(r[valueIndex]||"").trim().replace(",",".")
-    }));
+    const find=names=>headers.findIndex(h=>names.includes(h));
+    const timestampIndex=find(["timestamp","datetime","date_time","dateandtime","ημερομηνια_ωρα","ημερομηνιακαιωρα"]);
+    const dateIndex=find(["date","sample_date","measurement_date","ημερομηνια","ημερ"]);
+    const timeIndex=find(["time","sample_time","measurement_time","ωρα"]);
+    const valueIndex=find(["value","level","stage","water_level","waterlevel","value_m","τιμη","σταθμη","υψος_σταθμης","rainfall","precipitation","temperature","conductivity","ph"]);
+    if((timestampIndex<0&&dateIndex<0)||valueIndex<0)
+      throw new Error("Δεν αναγνωρίστηκαν οι στήλες ημερομηνίας/ώρας και τιμής. Υποστηρίζονται CSV με διαχωριστικό κόμμα, ελληνικό ερωτηματικό (;) ή tab.");
+    return rows.filter(r=>r.some(v=>String(v||"").trim())).map((r,index)=>{
+      const datePart=timestampIndex>=0?String(r[timestampIndex]||"").trim():String(r[dateIndex]||"").trim();
+      const timePart=timestampIndex>=0?"":String(timeIndex>=0?r[timeIndex]||"":"").trim();
+      const timestampRaw=[datePart,timePart].filter(Boolean).join(" ");
+      const valueRaw=String(r[valueIndex]||"").trim().replace(",",".");
+      return {sourceRow:index+2,timestampRaw,valueRaw,timestamp:parseTimestamp(datePart,timePart),value:Number(valueRaw)};
+    });
   }
   function analyseCSV(text,options){
     const opts=options||{}, now=Number.isFinite(opts.now)?opts.now:Date.now();
@@ -85,7 +111,7 @@
   }
   function buildSeries(csvText){
     const rows=parseCSV(csvText),points=[],issues=[];
-    rows.forEach(r=>{const timestamp=Date.parse(r.timestampRaw),value=Number(r.valueRaw);
+    rows.forEach(r=>{const timestamp=Number.isFinite(r.timestamp)?r.timestamp:Date.parse(r.timestampRaw),value=Number.isFinite(r.value)?r.value:Number(r.valueRaw);
       if(!Number.isFinite(timestamp)||!r.valueRaw||!Number.isFinite(value)){issues.push({row:r.sourceRow,type:"INVALID_RECORD"});return;}
       points.push({timestamp,value,sourceRow:r.sourceRow});
     });
@@ -128,5 +154,5 @@
     return {count:pairs.length,correlation:correlation===null?null:Number(correlation.toFixed(4)),
       status:correlation===null?"NO_VARIATION":"DESCRIPTIVE_ZERO_LAG_CORRELATION",diagnostics,pairs};
   }
-  global.ThessalyStationQA={version:VERSION,parseCSV,analyseCSV,analyseTrend,buildSeries,compareRainfallLevel};
+  global.ThessalyStationQA={version:VERSION,parseCSV,detectDelimiter,analyseCSV,analyseTrend,buildSeries,compareRainfallLevel};
 })(window);
