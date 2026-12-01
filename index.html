@@ -915,7 +915,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px">
       <article class="mini-kpi" style="padding:12px;border-left:3px solid #22c55e">
         <b style="color:#4ade80">🟢 ΠΡΑΓΜΑΤΙΚΕΣ ΠΑΡΑΤΗΡΗΣΕΙΣ</b>
-        <div class="live-sub" style="margin-top:6px"><b>ΕΛΚΕΘΕ / HCMR:</b> πραγματική τηλεμετρική στάθμη, όταν η σύνδεση Grafana/Worker επιστρέφει μέτρηση και χρόνο τελευταίας καταγραφής.</div>
+        <div class="live-sub" style="margin-top:6px"><b>ΕΛΚΕΘΕ / HCMR:</b> επίσημες τηλεμετρικές παρατηρήσεις στάθμης, διαθέσιμες απευθείας στην πλατφόρμα του φορέα. Το HCML δεν τις ανακτά αυτόματα.</div>
         <div class="live-sub" style="margin-top:5px"><b>meteo.gr:</b> καταγραφή βροχής μόνο όταν εντοπίζεται σαφής εγγραφή σταθμού. Αν δεν είναι διαθέσιμη, δεν γίνεται fallback σε μοντέλο.</div>
       </article>
       <article class="mini-kpi" style="padding:12px;border-left:3px solid #facc15">
@@ -1468,11 +1468,11 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
         <thead><tr>
           <th class="left">Σταθμός HCMR</th><th>Στάθμη (m)</th><th title="Παροχή από καμπύλη Q–h (πρωτότυπο)">Q≈ (m³/s)</th><th>Δ~2h</th><th>Δ~6h</th><th>Δ~12h</th><th>Ρυθμός</th><th>Ώρα</th><th></th>
         </tr></thead>
-        <tbody id="hcmrLiveBody"><tr><td colspan="9" class="left">Φόρτωση πραγματικών μετρήσεων…</td></tr></tbody>
+        <tbody id="hcmrLiveBody"><tr><td colspan="9" class="left">Δεν γίνεται αυτόματη ανάκτηση. Άνοιξε την επίσημη πλατφόρμα ΕΛΚΕΘΕ για τις τρέχουσες μετρήσεις.</td></tr></tbody>
       </table>
     </div>
     <div class="note" id="hcmrLiveNote" style="margin-bottom:12px">
-      Πηγή: Grafana public «Water level change» του ΕΛΚΕΘΕ. Οι τιμές στάθμης (m), ο χρόνος τελευταίας μέτρησης και η ηλικία της εγγραφής είναι παρατηρήσεις τηλεμετρίας, εφόσον επιστραφούν επιτυχώς από την πηγή. Χωρίς proxy ο browser μπορεί να μπλοκάρει CORS· απαιτείται εξουσιοδοτημένος Worker ή άνοιγμα της επίσημης πλατφόρμας.
+      Η επίσημη πλατφόρμα ΕΛΚΕΘΕ εμφανίζει τις τηλεμετρικές παρατηρήσεις και τη χρονοσήμανσή τους. Το HCML δεν πραγματοποιεί αυτόματη λήψη, αποθήκευση ή αναδημοσίευση αυτών των μετρήσεων. Για την τρέχουσα τιμή και τον χρόνο καταγραφής, άνοιξε την επίσημη πηγή.
       <br><b>Προσοχή:</b> η στήλη Q≈ (m³/s) είναι εκτίμηση από καμπύλη στάθμης–παροχής (Q–h), όχι άμεση μέτρηση παροχής.
     </div>
     <div class="controls" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
@@ -1524,10 +1524,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <div class="controls" style="margin:10px 0">
       <a class="link-btn" href="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" target="_blank" rel="noopener noreferrer">Άνοιγμα επίσημου Grafana ΕΛΚΕΘΕ ↗</a>
     </div>
-    <h3 style="margin:14px 0 8px;font-size:13px">Grafana · Θεσσαλία realtime</h3>
-    <iframe class="hcmr-frame" id="hcmrFrame" data-src="https://grafana.ath.hcmr.gr/d/XUhqfszIk/water-level-real-time-thessaly?orgId=1&kiosk=tv" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    <div class="hcmr-fallback" id="hcmrFallback">Το HCMR δεν επιτρέπει embedding του dashboard εδώ. Πάτησε "Άνοιγμα σε νέα καρτέλα" παραπάνω για να δεις τους σταθμούς live.</div>
-    <div class="note" style="margin-top:10px">Πραγματικοί αισθητήρες στάθμης (όχι μοντέλο πρόγνωσης) από το δίκτυο <a class="link-btn" style="display:inline" href="https://hydro-stations.hcmr.gr/" target="_blank" rel="noopener">Hydro Stations ΕΛ.ΚΕ.Θ.Ε.</a>. Οι αριθμοί στον πίνακα πάνω προέρχονται από το δημόσιο Grafana panel· το GloFAS παραμένει μοντέλο για τάση/πρόγνωση.</div>
+    <div class="note" style="margin-top:10px">Οι τηλεμετρικές μετρήσεις και η χρονοσήμανσή τους ελέγχονται στην επίσημη πλατφόρμα του ΕΛΚΕΘΕ. Το HCML παρουσιάζει χωριστά τα μοντέλα GloFAS και τις χειροκίνητες αναλύσεις CSV.</div>
     </div><!-- /collapse-body hcmr -->
   </section>
 
@@ -1610,7 +1607,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     </div>
     <div class="collapse-body">
     <div class="note" style="margin-bottom:12px">
-      Το HCMR διαθέτει δημόσιο Grafana dashboard, το οποίο το HCML επιχειρεί να διαβάσει μέσω του ρυθμισμένου Worker/proxy. Αν η σύνδεση αποτύχει, χρησιμοποιείται μόνο η τελευταία γνωστή μέτρηση με εμφανή ηλικία cache. Για AGENSO οι τιμές εισάγονται χειροκίνητα από τον επίσημο σταθμό.
+      Οι παρατηρήσεις HCMR προβάλλονται αποκλειστικά στην επίσημη πλατφόρμα του ΕΛΚΕΘΕ. Το HCML δεν διατηρεί cache ούτε εισάγει αυτόματα τιμές HCMR. Για AGENSO, οι τιμές εισάγονται χειροκίνητα από την επίσημη πηγή.
       Εδώ: <b>ρυθμιζόμενα όρια (m)</b> + <b>τελευταία χρονοσημασμένη μέτρηση</b> → αν η στάθμη ≥ όριο εμφανίζεται
       banner <code>#stageAlertBanner</code> στην κορυφή (και προαιρετικά ειδοποίηση browser).
       Κάλυψη: <b>Λάρισα</b> (Πηνειός) · <b>Τρίκαλα</b> (AGENSO γέφυρες) · <b>Καρδίτσα</b> (Καλέντζης, Κεραμίδι, Ενιπέας, Πάμισος, Σοφάδες) · <b>Βόλος / Μαγνησία</b> (Ξηριάς, Αλιγαρρέμα, λεκάνη Βόλου, Αλμυρός).
@@ -11008,7 +11005,7 @@ function lazyLoadFrame(frameId, fallbackId){
   }, {rootMargin:'200px'});
   observer.observe(frame);
 }
-['hcmrFrame','hcmrWlChangeFrame','fireFrame','riskFrame','windyFrame','boFrame','fireweatherFrame','lfiFrame','piniosWrfFrame','gsmapFrame'].forEach(id=>{
+['fireFrame','riskFrame','windyFrame','boFrame','fireweatherFrame','lfiFrame','piniosWrfFrame','gsmapFrame'].forEach(id=>{
   lazyLoadFrame(id, id.replace('Frame','Fallback'));
 });
 
