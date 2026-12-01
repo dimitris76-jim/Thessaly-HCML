@@ -9,7 +9,7 @@ vm.runInNewContext(source, sandbox);
 const qa = sandbox.window.ThessalyStationQA;
 
 test("exposes offline QA module v0.7", () => {
-  assert.equal(qa.version, "0.8.0");
+  assert.equal(qa.version, "0.9.0");
 });
 
 test("parses quoted CSV fields and decimal comma values", () => {
@@ -116,4 +116,52 @@ test("requires at least five exact timestamp matches and rejects constant series
   const constantRain = ["timestamp,value", ...Array.from({length:5},(_,i)=>"2026-11-28T"+String(8+i).padStart(2,"0")+":00:00Z,2")].join("\n");
   const constantLevel = ["timestamp,value", ...Array.from({length:5},(_,i)=>"2026-11-28T"+String(8+i).padStart(2,"0")+":00:00Z,3")].join("\n");
   assert.equal(qa.compareRainfallLevel(constantRain, constantLevel).status, "NO_VARIATION");
+});
+
+test("excludes ambiguous duplicate timestamps from rainfall-level matching", () => {
+  const rain = [
+    "timestamp,value",
+    "2026-11-28T08:00:00Z,2",
+    "2026-11-28T09:00:00Z,4",
+    "2026-11-28T09:00:00Z,40",
+    "2026-11-28T10:00:00Z,6",
+    "2026-11-28T11:00:00Z,8",
+    "2026-11-28T12:00:00Z,10"
+  ].join("\n");
+  const level = [
+    "timestamp,value",
+    "2026-11-28T08:00:00Z,1",
+    "2026-11-28T09:00:00Z,2",
+    "2026-11-28T10:00:00Z,3",
+    "2026-11-28T11:00:00Z,4",
+    "2026-11-28T12:00:00Z,5"
+  ].join("\n");
+  const result = qa.compareRainfallLevel(rain, level);
+  assert.equal(result.count, 4);
+  assert.equal(result.diagnostics.rainDuplicateTimestampGroups, 1);
+  assert.equal(result.diagnostics.levelDuplicateTimestampGroups, 0);
+  assert.equal(result.diagnostics.matchedUniqueTimestamps, 4);
+  assert.equal(result.diagnostics.duplicatePolicy, "EXCLUDE_AMBIGUOUS_TIMESTAMPS");
+  assert.equal(result.status, "INSUFFICIENT_MATCHED_TIMESTAMPS");
+});
+
+test("reports the matching rate against unique rainfall timestamps", () => {
+  const rain = [
+    "timestamp,value",
+    "2026-11-28T08:00:00Z,2",
+    "2026-11-28T09:00:00Z,4",
+    "2026-11-28T10:00:00Z,6",
+    "2026-11-28T11:00:00Z,8",
+    "2026-11-28T12:00:00Z,10"
+  ].join("\n");
+  const level = [
+    "timestamp,value",
+    "2026-11-28T08:00:00Z,1",
+    "2026-11-28T09:00:00Z,2",
+    "2026-11-28T10:00:00Z,3",
+    "2026-11-28T11:00:00Z,4"
+  ].join("\n");
+  const result = qa.compareRainfallLevel(rain, level);
+  assert.equal(result.diagnostics.matchingRate, 0.8);
+  assert.equal(result.count, 4);
 });

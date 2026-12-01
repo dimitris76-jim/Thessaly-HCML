@@ -3095,7 +3095,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
     </div>
     <div class="note" style="margin-bottom:10px">
       Επιχειρησιακή εικόνα: <b>βρέχει τώρα;</b> · <b>πού</b> · <b>ραγδαιότητα</b> · <b>πόσο θα κρατήσει</b>
-      σε 17 σημεία Θεσσαλίας (Open-Meteo + διασταύρωση meteo.gr). Δεν αντικαθιστά ΕΜΥ / 112 / GloFAS.
+      με βάση πραγματικές καταγραφές μετεωρολογικών σταθμών του meteo.gr. Δεν αντικαθιστά ΕΜΥ / 112 / GloFAS.
     </div>
     <div id="rainOpsBrief" style="margin-bottom:12px;padding:14px 16px;border-radius:12px;border:1px solid rgba(56,189,248,0.45);background:rgba(8,24,40,0.9)">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
@@ -3109,7 +3109,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
     </div>
     <div id="isRainingNowBox" style="margin-bottom:12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(100,140,200,0.28);background:rgba(8,18,32,0.75)">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px">
-        <b style="font-size:13px">📡 Διασταύρωση · σταθμοί meteo.gr (πανελλαδικά)</b>
+        <b style="font-size:13px">📡 Πραγματικές καταγραφές · σταθμοί meteo.gr</b>
         <div>
           <span id="isRainingNowStamp" class="live-sub">Αναμονή…</span>
           <button type="button" onclick="fetchIsRainingNow()" style="margin-left:6px">🔄</button>
@@ -8005,198 +8005,94 @@ function initRgMap(){
   setTimeout(function(){ try{ rgMap.invalidateSize(); }catch(e){} }, 300);
 }
 
-/** Τώρα βρέχει; — parse meteo.gr πίνακα (υποστηρίζει <br/> mm/hr) + Open-Meteo fallback */
+/** Τώρα βρέχει; — ανάγνωση πραγματικών καταγραφών meteo.gr — χωρίς Open-Meteo fallback */
 async function fetchIsRainingNow(){
-  const statusEl = document.getElementById('isRainingNowStatus');
-  const detailEl = document.getElementById('isRainingNowDetail');
-  const stampEl = document.getElementById('isRainingNowStamp');
-  const boxEl = document.getElementById('isRainingNowBox');
-  if(statusEl) statusEl.textContent = 'Φόρτωση…';
-
-  function stripAccents(s){
-    try{ return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-    catch(e){ return s||''; }
-  }
-  function stripTags(s){ return String(s||'').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); }
-
-  const THESSALY_STATIONS = [
-    'ΠΕΡΤΟΥΛΙ','ΤΡΙΓΓΙΑ ΤΡΙΚΑΛΩΝ','ΤΡΙΓΓΙΑ','ΤΡΙΚΑΛΑ','ΤΡΙΚΑΛΩΝ','ΚΑΛΑΜΠΑΚΑ',
-    'ΛΑΡΙΣΑ','ΚΑΡΔΙΤΣΑ','ΒΟΛΟΣ','ΕΛΑΣΣΟΝΑ','ΦΑΡΣΑΛΑ','ΑΛΜΥΡΟΣ',
-    'ΜΟΥΖΑΚΙ','ΣΟΦΑΔΕΣ','ΤΥΡΝΑΒΟΣ','ΑΓΙΑ','ΠΗΛΙΟ','ΣΚΙΑΘΟΣ','ΣΚΟΠΕΛΟΣ','ΑΛΟΝΝΗΣΟΣ',
-    'ΛΙΜΝΗ ΠΛΑΣΤΗΡΑ','ΝΕΟΧΩΡΙ ΤΡΙΚΑΛΩΝ','ΠΑΛΑΜΑΣ','ΜΑΚΡΙΝΙΤΣΑ'
-  ];
-
+  const statusEl=document.getElementById('isRainingNowStatus');
+  const detailEl=document.getElementById('isRainingNowDetail');
+  const stampEl=document.getElementById('isRainingNowStamp');
+  const boxEl=document.getElementById('isRainingNowBox');
+  const sourceUrl='https://www.meteo.gr/israiningnow.cfm';
+  if(typeof updateTopRainBanner==='function') updateTopRainBanner(null);
+  if(statusEl) statusEl.textContent='Ανάκτηση πραγματικών καταγραφών meteo.gr…';
+  function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toUpperCase().trim();}
+  const stations=['ΠΕΡΤΟΥΛΙ','ΤΡΙΓΓΙΑ ΤΡΙΚΑΛΩΝ','ΤΡΙΓΓΙΑ','ΤΡΙΚΑΛΑ','ΤΡΙΚΑΛΩΝ','ΚΑΛΑΜΠΑΚΑ','ΛΑΡΙΣΑ','ΚΑΡΔΙΤΣΑ','ΒΟΛΟΣ','ΕΛΑΣΣΟΝΑ','ΦΑΡΣΑΛΑ','ΑΛΜΥΡΟΣ','ΜΟΥΖΑΚΙ','ΣΟΦΑΔΕΣ','ΤΥΡΝΑΒΟΣ','ΑΓΙΑ','ΠΗΛΙΟ','ΣΚΙΑΘΟΣ','ΣΚΟΠΕΛΟΣ','ΑΛΟΝΝΗΣΟΣ','ΛΙΜΝΗ ΠΛΑΣΤΗΡΑ','ΝΕΟΧΩΡΙ ΤΡΙΚΑΛΩΝ','ΠΑΛΑΜΑΣ','ΜΑΚΡΙΝΙΤΣΑ'].map(norm);
   try{
-    // Μην χρησιμοποιείς παλιά cache όταν ψάχνουμε live βροχή
-    try{ localStorage.removeItem('corscache:meteo-israiningnow'); }catch(e){}
-
-    const res = await fetchViaCorsProxies('https://www.meteo.gr/israiningnow.cfm', {
-      minLength: 80,
-      timeoutMs: 14000,
-      cacheKey: 'meteo-israiningnow'
+    const res=await fetchViaCorsProxies(sourceUrl,{minLength:80,timeoutMs:14000,cacheKey:'meteo-israiningnow'});
+    const html=res&&typeof res.text==='string'?res.text:'';
+    if(html.length<80) throw new Error('Empty meteo.gr response');
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    const pageText=norm(doc.body?doc.body.textContent:html);
+    if(!/ΤΩΡΑ ΒΡΕΧΕΙ|ISRainingNow|ΕΝΤΑΣΗ ΒΡΟΧΟΠΤΩΣΗΣ|ΡΥΘΜΟΣ ΒΡΟΧΟΠΤΩΣΗΣ|MM\/HR|MM\/H/.test(pageText)) throw new Error('Unrecognized meteo.gr page');
+    const noRain=/ΔΕΝ ΥΠΑΡΧΟΥΝ ΚΑΤΑΓΡΑΦΕΣ ΣΤΑΘΜΩΝ ΠΟΥ ΔΕΙΧΝΟΥΝ ΒΡΟΧΗ/.test(pageText);
+    const rows=Array.from(doc.querySelectorAll('tr,li,article,[class*="station" i],[id*="station" i]'));
+    const hits=[],seen=new Set();
+    rows.forEach(node=>{
+      const t=norm(node.textContent||'');
+      if(!t||t.length>700) return;
+      const station=stations.find(n=>t.includes(n));
+      if(!station) return;
+      const m=t.match(/(\d+(?:[.,]\d+)?)\s*MM\s*\/\s*H(?:R)?/);
+      const hasRain=/ΒΡΟΧΗ|ΒΡΟΧΗΣ|ΒΡΕΧΕΙ|ΥΕΤΟΣ|RAIN/.test(t);
+      if(!m&&!hasRain) return;
+      const rate=m?Number(m[1].replace(',','.')):null;
+      const key=station+'|'+String(rate);
+      if(seen.has(key)) return;
+      seen.add(key); hits.push({name:station,rate:rate});
     });
-    const txt = (res && res.text) ? res.text : '';
-    const normTxt = stripAccents(txt).toLowerCase();
-    const plain = stripTags(stripAccents(txt));
-    const plainUpper = plain.toUpperCase();
-
-    const looksLikeRealPage = txt.length > 500 && (
-      /τωρα βρεχει|israiningnow|ενταση βροχοπτωσης|ρυθμος βροχοπτωσης|station-name|mm\/hr/i.test(normTxt)
-      || /mm\/h/i.test(txt)
-    );
-
-    const noRainMsg = /δεν υπαρχουν καταγραφες σταθμων που δειχνουν βροχη/i.test(normTxt);
-    const rainMatch = normTxt.match(/(\d+)\s*σταθμ(?:οι|ος)\s*καταγραφ(?:ουν|ει)\s*βροχη/i);
-
-    // Parse rates — ΚΡΙΣΙΜΟ: "23.20<br/> mm/hr"
-    const rateRe = /(\d+[.,]\d+)\s*(?:<[^>]+>\s*)*mm\/h[rt]?/gi;
-    const rates = [];
-    let rm;
-    while((rm = rateRe.exec(txt)) !== null){
-      const v = parseFloat(String(rm[1]).replace(',', '.'));
-      if(isFinite(v) && v > 0) rates.push(v);
+    if(hits.length){
+      hits.sort((x,y)=>(y.rate||0)-(x.rate||0));
+      const rates=hits.map(x=>x.rate).filter(Number.isFinite);
+      const maxRate=rates.length?Math.max(...rates):0;
+      const L=rainRateLabel(maxRate);
+      const names=hits.map(x=>x.name+(x.rate!=null?' '+x.rate.toFixed(1)+' mm/h':' · καταγραφή υετού'));
+      if(statusEl){statusEl.textContent='ΝΑΙ — βροχή σε '+hits.length+' εγγραφές σταθμών Θεσσαλίας'+(maxRate>0?' · μέγ. '+maxRate.toFixed(1)+' mm/h':'');statusEl.style.color=L.color||'#38bdf8';}
+      if(detailEl) detailEl.innerHTML='<b>Πραγματικές καταγραφές meteo.gr:</b> '+names.slice(0,8).join(' · ')+' · <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Πηγή ↗</a>';
+      if(boxEl){boxEl.style.borderColor=(L.color||'#38bdf8')+'99';boxEl.style.background=maxRate>=10?'rgba(40,16,8,0.92)':'rgba(8,24,48,0.9)';}
+      window._isRainingNow=true;
+      const os=document.getElementById('rainOpsStatus'), ow=document.getElementById('rainOpsWhere'), od=document.getElementById('rainOpsDuration'), on=document.getElementById('rainOpsNext'), ot=document.getElementById('rainOpsStamp'), ob=document.getElementById('rainOpsBrief');
+      if(os){os.textContent='ΝΑΙ — επιβεβαιωμένη βροχή από meteo.gr'+(maxRate>0?' · μέγ. '+maxRate.toFixed(1)+' mm/h':'');os.style.color=L.color||'#38bdf8';}
+      if(ow) ow.innerHTML='<b>Πραγματικές καταγραφές:</b> '+names.slice(0,8).join(' · ');
+      if(od) od.textContent='Η διάρκεια δεν προκύπτει από τη συγκεκριμένη σελίδα καταγραφών.';
+      if(on) on.textContent='Πηγή πραγματικών καταγραφών: meteo.gr · '+sourceUrl;
+      if(ot) ot.textContent='meteo.gr · '+new Date().toLocaleTimeString('el-GR');
+      if(ob){ob.style.borderColor=(L.color||'#38bdf8')+'99';ob.style.background='rgba(8,24,40,0.9)';}
+      if(maxRate>0){const payload={maxRate:maxRate,maxName:hits[0].name,wetCount:hits.length,wetNames:names,simulated:false,label:L.text,color:L.color};if(typeof updateTopRainBanner==='function')updateTopRainBanner(payload);if(typeof maybeNotifyRain==='function')maybeNotifyRain(payload);}
+    }else if(noRain){
+      if(statusEl){statusEl.textContent='ΟΧΙ — το meteo.gr δεν εμφανίζει σταθμούς με βροχή';statusEl.style.color='#4ade80';}
+      if(detailEl) detailEl.innerHTML='Η σελίδα meteo.gr αναφέρει ότι δεν υπάρχουν καταγραφές σταθμών που δείχνουν βροχή. <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Έλεγχος πηγής ↗</a>';
+      if(boxEl){boxEl.style.borderColor='rgba(34,197,94,0.4)';boxEl.style.background='rgba(8,28,18,0.85)';}
+      window._isRainingNow=false;
+      const os=document.getElementById('rainOpsStatus'), ow=document.getElementById('rainOpsWhere'), od=document.getElementById('rainOpsDuration'), on=document.getElementById('rainOpsNext'), ot=document.getElementById('rainOpsStamp'), ob=document.getElementById('rainOpsBrief');
+      if(os){os.textContent='ΟΧΙ — το meteo.gr δεν εμφανίζει σταθμούς με βροχή';os.style.color='#4ade80';}
+      if(ow) ow.textContent='Δεν εμφανίζεται καταγραφή βροχής στη σελίδα meteo.gr.';
+      if(od) od.textContent='Δεν παρέχεται εκτίμηση διάρκειας από την πηγή πραγματικών καταγραφών.';
+      if(on) on.textContent='Πηγή: meteo.gr · '+sourceUrl;
+      if(ot) ot.textContent='meteo.gr · '+new Date().toLocaleTimeString('el-GR');
+      if(ob){ob.style.borderColor='rgba(34,197,94,0.4)';ob.style.background='rgba(8,28,18,0.85)';}
+    }else{
+      if(statusEl){statusEl.textContent='ΜΗ ΔΙΑΘΕΣΙΜΟ — δεν επιβεβαιώθηκαν εγγραφές σταθμών Θεσσαλίας';statusEl.style.color='#facc15';}
+      if(detailEl) detailEl.innerHTML='Δεν εντοπίστηκαν σαφείς εγγραφές σταθμών Θεσσαλίας με ένδειξη υετού. Δεν γίνεται αντιστοίχιση από γειτονικό κείμενο ούτε fallback στο Open-Meteo. <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Άνοιγμα meteo.gr ↗</a>';
+      if(boxEl){boxEl.style.borderColor='rgba(250,204,21,0.5)';boxEl.style.background='rgba(40,32,8,0.85)';}
+      window._isRainingNow=null;
     }
-    if(!rates.length){
-      const re2 = /(\d+[.,]\d+)\s*mm\/h[rt]?/gi;
-      let m2; const st = stripTags(txt);
-      while((m2 = re2.exec(st)) !== null){
-        const v = parseFloat(String(m2[1]).replace(',', '.'));
-        if(isFinite(v) && v > 0) rates.push(v);
-      }
-    }
-
-    const hasIntensityLabel = /ασθενη?ς?\s*βροχ|ψιχαλ|ραγδαι|πολυ\s*ισχυρ/.test(normTxt)
-      || (/\bβροχη\b/.test(normTxt) && rates.length > 0);
-    const hasTableRain = rates.length > 0;
-
-    // Θεσσαλία σταθμοί + ρυθμός
-    const thessHits = [];
-    THESSALY_STATIONS.forEach(function(name){
-      const idx = plainUpper.indexOf(name);
-      if(idx < 0) return;
-      const win = plainUpper.slice(idx, idx + 300);
-      const m = win.match(/(\d+[.,]\d+)\s*MM\/H/);
-      const rate = m ? parseFloat(m[1].replace(',', '.')) : null;
-      const label = /ΡΑΓΔΑΙ|ΠΟΛΥ\s*ΙΣΧΥΡ/.test(win) ? 'ραγδαία'
-        : /ΑΣΘΕΝ/.test(win) ? 'ασθενής'
-        : /ΨΙΧΑΛ/.test(win) ? 'ψιχάλες'
-        : /ΒΡΟΧ/.test(win) ? 'βροχή' : null;
-      if(rate != null || label){
-        thessHits.push({ name: name, rate: rate, label: label });
-      }
-    });
-    const seen = {};
-    const thessStations = [];
-    thessHits.forEach(function(h){
-      const key = h.name.slice(0, 8);
-      if(seen[key]) return;
-      seen[key] = true;
-      thessStations.push(h);
-    });
-    thessStations.sort(function(a,b){ return (b.rate||0)-(a.rate||0); });
-
-    // Open-Meteo fallback
-    let omWet = [];
-    try{
-      const rg = (typeof liveWarnings !== 'undefined' && liveWarnings.rainGauges) ? liveWarnings.rainGauges : null;
-      if(rg && rg.ok && Array.isArray(rg.cities)){
-        omWet = rg.cities.filter(function(c){ return !c.error && (c.rainingNow || (c.rate!=null && c.rate >= 0.05)); });
-      }
-    }catch(e){}
-
-    const confirmedRain = !!rainMatch || hasTableRain || thessStations.length > 0;
-    const noRain = noRainMsg && !confirmedRain && omWet.length === 0;
-    const unknown = !looksLikeRealPage && !confirmedRain && omWet.length === 0 && !noRainMsg;
-
-    if(stampEl) stampEl.textContent = ((res && res.fromCache) ? 'cache · ' : '') + new Date().toLocaleString('el-GR');
-
-    let maxRate = rates.length ? Math.max.apply(null, rates) : 0;
-    thessStations.forEach(function(s){ if(s.rate!=null && s.rate > maxRate) maxRate = s.rate; });
-
-    function paintYes(sourceLabel, wetNames){
-      const L = (typeof rainRateLabel === 'function') ? rainRateLabel(maxRate) : {text:'βροχή', color:'#38bdf8'};
-      if(statusEl){
-        statusEl.textContent = 'Ναι — βρέχει τώρα' + (maxRate>0 ? ' · μέγ. '+maxRate.toFixed(1)+' mm/h' : '');
-        statusEl.style.color = L.color || '#38bdf8';
-      }
-      if(detailEl){
-        detailEl.innerHTML = sourceLabel + (wetNames && wetNames.length ? ' · <b>'+wetNames.slice(0,6).join(' · ')+'</b>' : '')
-          + ' · <a class="link-btn" style="display:inline" href="https://www.meteo.gr/israiningnow.cfm" target="_blank" rel="noopener">meteo ↗</a>';
-      }
-      if(boxEl){
-        boxEl.style.borderColor = (L.color||'#38bdf8')+'99';
-        boxEl.style.background = maxRate>=10 ? 'rgba(40,16,8,0.92)' : 'rgba(8,24,48,0.9)';
-      }
-      window._isRainingNow = true;
-      try{
-        const payload = {
-          maxRate: maxRate || 0.5,
-          maxName: (wetNames && wetNames[0]) || 'Θεσσαλία',
-          wetCount: Math.max((wetNames&&wetNames.length)||0, rates.length, 1),
-          wetNames: wetNames || ['meteo.gr'],
-          simulated: false,
-          label: L.text,
-          color: L.color
-        };
-        if(typeof updateTopRainBanner === 'function') updateTopRainBanner(payload);
-        if(typeof maybeNotifyRain === 'function') maybeNotifyRain(payload);
-      }catch(e){}
-    }
-
-    if(unknown && omWet.length === 0){
-      if(statusEl){ statusEl.textContent = 'Άγνωστο — μη επιβεβαιωμένη ανάγνωση'; statusEl.style.color = '#facc15'; }
-      if(detailEl) detailEl.innerHTML = 'Proxy/encoding αβέβαιο. <a class="link-btn" style="display:inline" href="https://www.meteo.gr/israiningnow.cfm" target="_blank" rel="noopener">Επιβεβαίωση ↗</a>';
-      if(boxEl){ boxEl.style.borderColor = 'rgba(250,204,21,0.5)'; boxEl.style.background = 'rgba(40,32,8,0.85)'; }
-      window._isRainingNow = null;
-    } else if(noRain){
-      if(statusEl){ statusEl.textContent = 'Όχι — δεν βρέχει τώρα'; statusEl.style.color = '#4ade80'; }
-      if(detailEl) detailEl.innerHTML = 'Κανένας σταθμός meteo.gr δεν καταγράφει βροχή. <a class="link-btn" style="display:inline" href="https://www.meteo.gr/israiningnow.cfm" target="_blank" rel="noopener">Επιβεβαίωση ↗</a>';
-      if(boxEl){ boxEl.style.borderColor = 'rgba(34,197,94,0.4)'; boxEl.style.background = 'rgba(8,28,18,0.85)'; }
-      window._isRainingNow = false;
-      if(typeof updateTopRainBanner === 'function') updateTopRainBanner(null);
-    } else if(confirmedRain){
-      const wetNames = thessStations.length
-        ? thessStations.map(function(s){ return s.name + (s.rate!=null ? ' '+s.rate.toFixed(1)+' mm/h' : ''); })
-        : rates.slice(0,5).map(function(r){ return r.toFixed(1)+' mm/h'; });
-      const src = thessStations.length
-        ? ('meteo.gr Θεσσαλία · '+thessStations.length+' σταθμοί')
-        : ('meteo.gr · '+rates.length+' μετρήσεις mm/h');
-      paintYes(src, wetNames);
-    } else if(omWet.length){
-      omWet.sort(function(a,b){ return (b.rate||0)-(a.rate||0); });
-      maxRate = Math.max(maxRate, omWet[0].rate||0);
-      paintYes('Open-Meteo (meteo.gr χωρίς πίνακα)', omWet.map(function(c){ return c.name+' '+(c.rate||0).toFixed(1)+' mm/h'; }));
-    }
-
-    if(typeof updatePhenomenaTicker === 'function') try{ updatePhenomenaTicker(); }catch(e){}
+    if(stampEl) stampEl.textContent='meteo.gr · '+new Date().toLocaleString('el-GR');
+    if(typeof updatePhenomenaTicker==='function') try{updatePhenomenaTicker();}catch(e){}
   }catch(e){
-    // Fallback Open-Meteo
-    try{
-      const rg = (typeof liveWarnings !== 'undefined' && liveWarnings.rainGauges) ? liveWarnings.rainGauges : null;
-      const wet = (rg && rg.ok && rg.cities) ? rg.cities.filter(function(c){ return !c.error && (c.rainingNow || (c.rate!=null && c.rate>=0.05)); }) : [];
-      if(wet.length){
-        wet.sort(function(a,b){ return (b.rate||0)-(a.rate||0); });
-        const maxRate = wet[0].rate || 0;
-        const L = (typeof rainRateLabel === 'function') ? rainRateLabel(maxRate) : {text:'βροχή', color:'#38bdf8'};
-        if(statusEl){ statusEl.textContent = 'Ναι — βροχή (Open-Meteo)'; statusEl.style.color = L.color; }
-        if(detailEl) detailEl.innerHTML = 'meteo.gr μη διαθέσιμο · Open-Meteo: <b>'+wet.slice(0,5).map(function(c){ return c.name+' '+(c.rate||0).toFixed(1); }).join(' · ')+'</b> mm/h';
-        if(boxEl){ boxEl.style.borderColor = 'rgba(56,189,248,0.55)'; boxEl.style.background = 'rgba(8,24,48,0.9)'; }
-        window._isRainingNow = true;
-        if(typeof updateTopRainBanner === 'function') updateTopRainBanner({
-          maxRate: maxRate, maxName: wet[0].name, wetCount: wet.length,
-          wetNames: wet.map(function(c){ return c.name+' '+(c.rate||0).toFixed(1)+' mm/h'; }),
-          simulated: false, label: L.text, color: L.color
-        });
-        if(stampEl) stampEl.textContent = 'Open-Meteo · ' + new Date().toLocaleString('el-GR');
-        return;
-      }
-    }catch(e2){}
-    if(statusEl){ statusEl.textContent = 'Μη διαθέσιμο'; statusEl.style.color = '#facc15'; }
-    if(detailEl) detailEl.innerHTML = 'Αποτυχία · <a class="link-btn" style="display:inline" href="https://www.meteo.gr/israiningnow.cfm" target="_blank" rel="noopener">meteo ↗</a>';
-    if(stampEl) stampEl.textContent = 'σφάλμα · ' + new Date().toLocaleString('el-GR');
+    if(statusEl){statusEl.textContent='ΜΗ ΔΙΑΘΕΣΙΜΟ — meteo.gr';statusEl.style.color='#facc15';}
+    if(detailEl) detailEl.innerHTML='Δεν ήταν δυνατή η ασφαλής ανάκτηση/ανάλυση των πραγματικών καταγραφών meteo.gr. Δεν γίνεται fallback στο Open-Meteo. <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Άνοιγμα πηγής ↗</a>';
+    if(boxEl){boxEl.style.borderColor='rgba(250,204,21,0.5)';boxEl.style.background='rgba(40,32,8,0.85)';}
+    if(stampEl) stampEl.textContent='σφάλμα σύνδεσης · '+new Date().toLocaleString('el-GR');
+    window._isRainingNow=null;
+    const os=document.getElementById('rainOpsStatus'), ow=document.getElementById('rainOpsWhere'), od=document.getElementById('rainOpsDuration'), on=document.getElementById('rainOpsNext'), ot=document.getElementById('rainOpsStamp'), ob=document.getElementById('rainOpsBrief');
+    if(os){os.textContent='ΜΗ ΔΙΑΘΕΣΙΜΟ — δεν υπάρχει επιβεβαίωση από meteo.gr';os.style.color='#facc15';}
+    if(ow) ow.textContent='Δεν επιτρέπεται να χρησιμοποιηθεί η εκτίμηση Open-Meteo ως πραγματική καταγραφή.';
+    if(od) od.textContent='Η πραγματική διάρκεια δεν είναι διαθέσιμη.';
+    if(on) on.textContent='Ελέγξτε απευθείας την πηγή meteo.gr.';
+    if(ot) ot.textContent='meteo.gr · μη διαθέσιμο';
+    if(ob){ob.style.borderColor='rgba(250,204,21,0.5)';ob.style.background='rgba(40,32,8,0.85)';}
+    if(typeof updateTopRainBanner==='function') updateTopRainBanner(null);
   }
 }
-
 async function fetchRainGaugesThessaly(){
   const cardsEl = document.getElementById('rgCards');
   const rateEl = document.getElementById('rg-rate-value');
@@ -8308,30 +8204,13 @@ async function fetchRainGaugesThessaly(){
     if(precEl) precEl.textContent = maxNext6 > 0 ? maxNext6.toFixed(1) : '0';
     if(precSub) precSub.textContent = 'mm αθροιστικά · μέγ. σημείο · 6h';
     if(updEl) updEl.textContent = 'ενημέρωση '+new Date().toLocaleTimeString('el-GR');
-    if(opsStamp) opsStamp.textContent = new Date().toLocaleTimeString('el-GR');
-    if(wetNow.length){
-      if(opsStatus){ opsStatus.textContent = 'ΝΑΙ — βρέχει τώρα · '+RL.text+' (μέγ. '+maxRate.toFixed(1)+' mm/h)'; opsStatus.style.color = RL.color; }
-      if(opsWhere){
-        opsWhere.innerHTML = '<b>Πού:</b> '+wetNow.slice(0,8).map(function(r){
-          const L=rainRateLabel(r.rate);
-          return '<b>'+r.name+'</b> '+(r.rate||0).toFixed(1)+' mm/h ('+L.text+')'+(r.durationH?' · ~'+r.durationH+'h':'')+(r.next6h?' · +'+r.next6h.toFixed(1)+' mm/6h':'');
-        }).join(' · ');
-      }
-      if(opsDuration) opsDuration.innerHTML = '<b>Διάρκεια (εκτίμ.):</b> περίπου <b>'+(maxDur||1)+' ώρ'+(maxDur===1?'α':'ες')+'</b>'+(maxDurName?' ('+maxDurName+')':'')+'. Αθροιστικά 6h έως ~'+maxNext6.toFixed(1)+' mm.';
-      if(opsNext) opsNext.textContent = 'Διασταύρωση: meteo.gr · Windy · GloFAS/HCMR · 112 αν χρειαστεί.';
-      if(opsBrief){ opsBrief.style.borderColor = maxRate>=10?'rgba(249,115,22,0.55)':'rgba(56,189,248,0.55)'; opsBrief.style.background = maxRate>=10?'rgba(40,20,8,0.92)':'rgba(8,24,40,0.9)'; }
-    } else {
-      let soonest=null, soonestName='';
-      results.forEach(function(r){ if(r.nextRainInH!=null&&(soonest==null||r.nextRainInH<soonest)){ soonest=r.nextRainInH; soonestName=r.name; }});
-      if(opsStatus){ opsStatus.textContent = 'ΟΧΙ — δεν βρέχει τώρα στη Θεσσαλία (17 σημεία)'; opsStatus.style.color='#4ade80'; }
-      if(opsWhere) opsWhere.innerHTML = '<b>Πού:</b> όλα τα σημεία στεγνά (εκτίμηση Open-Meteo).';
-      if(opsDuration){
-        if(soonest!=null) opsDuration.innerHTML = '<b>Επόμενη βροχή (εκτίμ.):</b> σε περίπου <b>'+soonest+' ώρ'+(soonest===1?'α':'ες')+'</b>'+(soonestName?' · '+soonestName:'')+(maxNext6>0.2?' · έως ~'+maxNext6.toFixed(1)+' mm/6h':'');
-        else opsDuration.innerHTML = '<b>Επόμενες 12h:</b> χωρίς σημαντική βροχή στο πλέγμα Θεσσαλίας.';
-      }
-      if(opsNext) opsNext.textContent = 'Διασταύρωση με meteo.gr και Windy radar.';
-      if(opsBrief){ opsBrief.style.borderColor='rgba(34,197,94,0.4)'; opsBrief.style.background='rgba(8,28,18,0.88)'; }
-    }
+    // Open-Meteo is an estimate only: it must never write the operational "now" summary.
+    if(opsStatus){opsStatus.textContent='ΕΚΤΙΜΗΣΗ — όχι επιβεβαιωμένη πραγματική βροχή';opsStatus.style.color='#facc15';}
+    if(opsWhere) opsWhere.innerHTML='Τα παρακάτω σημεία και οι εντάσεις προέρχονται από το μοντέλο Open-Meteo και όχι από πραγματικές καταγραφές σταθμών.';
+    if(opsDuration) opsDuration.textContent='Οι προγνώσεις διάρκειας/υετού εμφανίζονται στις κάρτες εκτίμησης παρακάτω.';
+    if(opsNext) opsNext.textContent='Πραγματική ένδειξη: αποκλειστικά από meteo.gr στο πλαίσιο «Πραγματικές καταγραφές».';
+    if(opsStamp) opsStamp.textContent='Μοντέλο Open-Meteo · '+new Date().toLocaleTimeString('el-GR');
+    if(opsBrief){opsBrief.style.borderColor='rgba(250,204,21,0.5)';opsBrief.style.background='rgba(40,32,8,0.85)';}
     if(wetListEl){
       if(wetNow.length){
         wetListEl.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px">'+wetNow.map(function(r){
@@ -8446,37 +8325,25 @@ async function fetchRainfallComparison(){
 }
 
 function renderRainGaugeAlertUI(){
-  const el = document.getElementById('rainGaugeAlertBox');
+  const el=document.getElementById('rainGaugeAlertBox');
   if(!el) return;
-  const rg = liveWarnings.rainGauges;
-  const cities = (rg && rg.cities) || [];
-  let maxR = 0, maxName = '', wetCount = 0;
-  const wetNames = [];
-  cities.forEach(c => {
+  const rg=liveWarnings.rainGauges;
+  const cities=(rg&&rg.cities)||[];
+  let maxR=0,maxName='',wetCount=0;
+  const wetNames=[];
+  cities.forEach(c=>{
     if(c.error) return;
-    if(c.rate != null && c.rate > maxR){ maxR = c.rate; maxName = c.name; }
-    if(c.rainingNow || (c.rate != null && c.rate >= 0.05)){
-      wetCount++;
-      wetNames.push(c.name + (c.rate!=null ? ' '+Number(c.rate).toFixed(1)+' mm/h' : ''));
-    }
+    if(c.rate!=null&&c.rate>maxR){maxR=c.rate;maxName=c.name;}
+    if(c.rainingNow||(c.rate!=null&&c.rate>=0.05)){wetCount++;wetNames.push(c.name+(c.rate!=null?' '+Number(c.rate).toFixed(1)+' mm/h':''));}
   });
-  if(maxR < 0.05 && wetCount === 0){
-    el.style.display = 'none';
-    el.innerHTML = '';
-    if(typeof updateTopRainBanner === 'function') updateTopRainBanner(null);
-    return;
-  }
-  const L = rainRateLabel(maxR);
-  const simTag = (rg && rg.simulated) ? ' · <b style="color:#facc15">ΠΡΟΣΟΜΟΙΩΣΗ</b>' : '';
-  el.style.display = 'block';
-  el.style.borderColor = L.color;
-  const whereTxt = wetNames.slice(0,6).join(' · ') || (maxName||'Θεσσαλία');
-  el.innerHTML = `<b style="color:${L.color}">🌧️ LIVE ΒΡΟΧΗ</b> · ${L.text}${simTag}<br>
-    <span style="color:#eef4ff">ΑΦΟΡΑ: <b>${maxR.toFixed(1)} mm/h</b> · ΠΟΥ: <b>${whereTxt}</b> · ${wetCount} σημείο/α</span><br>
-    <span class="live-sub">ΤΙ: ${(rg&&rg.simulated)?'δοκιμαστικά δεδομένα':'εκτίμηση Open-Meteo'} · διασταύρωση meteo.gr / Windy / ΕΜΥ</span>`;
-  const payload = { maxRate: maxR, maxName: maxName, wetCount: wetCount, wetNames: wetNames, simulated: !!(rg&&rg.simulated), label: L.text, color: L.color };
-  if(typeof updateTopRainBanner === 'function') updateTopRainBanner(payload);
-  if(typeof maybeNotifyRain === 'function') maybeNotifyRain(payload);
+  if(maxR<0.05&&wetCount===0){el.style.display='none';el.innerHTML='';return;}
+  const L=rainRateLabel(maxR);
+  const simTag=(rg&&rg.simulated)?' · <b style="color:#facc15">ΠΡΟΣΟΜΟΙΩΣΗ</b>':'';
+  el.style.display='block';el.style.borderColor=L.color;
+  const whereTxt=wetNames.slice(0,6).join(' · ')||(maxName||'Θεσσαλία');
+  el.innerHTML='<b style="color:'+L.color+'">🌧️ ΕΚΤΙΜΗΣΗ ΒΡΟΧΗΣ</b> · '+L.text+simTag+'<br>'
+    +'<span style="color:#eef4ff">ΑΦΟΡΑ: <b>'+maxR.toFixed(1)+' mm/h</b> · ΠΟΥ: <b>'+whereTxt+'</b> · '+wetCount+' σημείο/α</span><br>'
+    +'<span class="live-sub">Πηγή: εκτίμηση Open-Meteo — δεν αποτελεί πραγματική καταγραφή σταθμού και δεν τροφοδοτεί το κεντρικό banner.</span>';
 }
 
 window._lastRainNotifyKey = window._lastRainNotifyKey || null;
@@ -8546,7 +8413,7 @@ function updateTopRainBanner(payload){
   banner.innerHTML = '<b>'+icon+' ΒΡΕΧΕΙ ΤΩΡΑ</b>'
     +(payload.simulated?' · <b style="color:#facc15">SIM</b>':'')
     +' · <b style="font-size:15px">'+rate.toFixed(1)+' mm/h</b> ('+L.text+') · '+places
-    +'<br><span style="opacity:.85;font-size:12px">meteo.gr / Open-Meteo · κλικ για λεπτομέρειες</span>';
+    +'<br><span style="opacity:.85;font-size:12px">Πραγματικές καταγραφές meteo.gr · κλικ για λεπτομέρειες</span>';
   const hint = document.getElementById('priorityAlertsHint'); if(hint) hint.style.display='block';
   window._rainWasActive = true;
 }
@@ -12331,11 +12198,18 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       run.disabled=true;out.textContent='';status.textContent='Τοπική σύγκριση…';
       try{
         var result=window.ThessalyStationQA.compareRainfallLevel(await rain.text(),await level.text());
+        var d=result.diagnostics||{};
+        var diagnosticsHtml='<div class="mini-kpi" style="margin-top:8px"><b>Έλεγχος αντιστοίχισης</b>'+
+          '<div class="live-sub">Εγγραφές βροχής: '+(d.rainRecordCount??'—')+' · Εγγραφές στάθμης: '+(d.levelRecordCount??'—')+'</div>'+
+          '<div class="live-sub">Διπλές χρονικές ομάδες — βροχή: '+(d.rainDuplicateTimestampGroups??'—')+' · στάθμη: '+(d.levelDuplicateTimestampGroups??'—')+'</div>'+
+          '<div class="live-sub">Μοναδικές κοινές χρονικές σημάνσεις: '+(d.matchedUniqueTimestamps??result.count)+' · Ποσοστό αντιστοίχισης βροχής: '+(d.matchingRate===null||d.matchingRate===undefined?'—':(d.matchingRate*100).toFixed(1)+'%')+'</div>'+
+          '<div class="live-sub">Πολιτική: αποκλεισμός χρονικών σημάνσεων με διπλές εγγραφές.</div></div>';
         if(result.correlation===null){
-          out.textContent='Δεν υπάρχουν τουλάχιστον πέντε κοινές χρονικές σημάνσεις με μεταβλητές τιμές. Κοινές εγγραφές: '+result.count+'.';
+          out.innerHTML='<div class="mini-kpi">Δεν υπάρχουν τουλάχιστον πέντε κοινές χρονικές σημάνσεις με μεταβλητές τιμές. Κοινές εγγραφές: '+result.count+'.</div>'+diagnosticsHtml;
         }else{
           var r=result.correlation,interpretation=Math.abs(r)<0.3?'ασθενής':Math.abs(r)<0.7?'μέτρια':'ισχυρή';
-          out.innerHTML='<div class="mini-kpi"><div class="live-sub">Κοινές χρονικές σημάνσεις</div><b>'+result.count+'</b><div class="live-sub">Pearson r = '+r+' · '+interpretation+' γραμμική συσχέτιση μηδενικής υστέρησης</div></div>';
+          out.innerHTML='<div class="mini-kpi"><div class="live-sub">Κοινές μοναδικές χρονικές σημάνσεις</div><b>'+result.count+'</b><div class="live-sub">Pearson r = '+r+' · '+interpretation+' περιγραφική γραμμική συσχέτιση μηδενικής υστέρησης</div></div>'+diagnosticsHtml+
+            '<div class="note" style="margin-top:8px">Η συσχέτιση είναι περιγραφική και δεν τεκμηριώνει αιτιότητα ή χρονική υστέρηση. Απαιτείται έλεγχος μονάδων, θέσης σταθμών και χρονικής αντιστοίχισης πριν από οποιαδήποτε υδρολογική ερμηνεία.</div>';
         }
         status.textContent='Ολοκληρώθηκε τοπικά. Τα αρχεία δεν αποστάλθηκαν.';
       }catch(error){status.textContent='Αποτυχία σύγκρισης: '+(error&&error.message?error.message:'Άγνωστο σφάλμα');}
@@ -12352,7 +12226,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       var file=fileInput.files&&fileInput.files[0];
       if(!file){status.textContent='Επίλεξε πρώτα αρχείο CSV.';return;}
       if(file.size>10*1024*1024){status.textContent='Το αρχείο υπερβαίνει τα 10 MB.';return;}
-      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ανάλυσης v0.8.';return;}
+      if(!window.ThessalyStationQA){status.textContent='Δεν φορτώθηκε το module ανάλυσης v0.9.';return;}
       run.disabled=true; status.textContent='Τοπικός έλεγχος αρχείου…'; output.textContent='';
       try{
         var csvText=await file.text();
@@ -12471,6 +12345,112 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
  <div class="note" style="margin-top:10px">Σημαντικό: Η πιλοτική υπηρεσία πρόγνωσης του ΕΛΚΕΘΕ είναι ερευνητικό εργαλείο. Οι χάρτες και οι μεταβολές στάθμης είναι εργαλεία παρακολούθησης. Δεν αποτελούν από μόνα τους επίσημη προειδοποίηση ή εντολή ενεργειών. Απαιτείται συνεκτίμηση των επίσημων προειδοποιήσεων, των τοπικών συνθηκών και των αρμόδιων αρχών.</div>
  <div class="live-sub" style="margin-top:8px">Πηγή: Ελληνικό Κέντρο Θαλασσίων Ερευνών – ΙΘΑΒΙΠΕΥ / Hydro Stations. Άδεια δεδομένων και αναφορά δημιουργού σύμφωνα με τους όρους του φορέα.</div>
 </section>
+
+
+<link rel="stylesheet" href="css/hcml-visual-dashboard.css">
+<section id="hcmlVisualDashboard" aria-labelledby="hcVisualTitle">
+ <header class="hc-head">
+  <div><div class="hc-eyebrow">THESSALY · HYDROLOGICAL INTELLIGENCE</div><h2 id="hcVisualTitle">RIVER NETWORK MONITORING</h2><div class="hc-sub">Ενοποιημένη οπτική παρακολούθηση υδρομετρικών σταθμών Θεσσαλίας</div></div>
+  <div class="hc-live"><span class="hc-dot"></span> ΕΠΙΣΗΜΗ ΠΗΓΗ · ΕΙΣΑΓΩΓΗ ΔΕΔΟΜΕΝΩΝ</div>
+ </header>
+ <div class="hc-kpis">
+  <div class="hc-kpi"><span>ΣΤΑΘΜΟΙ ΣΤΟΝ ΚΑΤΑΛΟΓΟ</span><strong id="hcVisualKpiStations">17</strong><small class="hc-sub">τρέχουσα καταχώριση HCML</small></div>
+  <div class="hc-kpi"><span>ΥΔΡΟΛΟΓΙΚΟΙ ΣΤΑΘΜΟΙ</span><strong>16</strong><small class="hc-sub">καταχωρισμένοι</small></div>
+  <div class="hc-kpi"><span>ΜΕΤΕΩΡΟΛΟΓΙΚΟΙ ΣΤΑΘΜΟΙ</span><strong>1</strong><small class="hc-sub">καταχωρισμένος</small></div>
+  <div class="hc-kpi"><span>ΣΤΑΘΜΟΙ ΜΕ ΕΙΣΑΓΩΓΗ CSV</span><strong id="hcVisualKpiImported">0</strong><small class="hc-sub">σταθμοί με δεδομένα στην τρέχουσα συνεδρία</small></div>
+ </div>
+ <div class="hc-layout">
+  <article class="hc-panel">
+   <div class="hc-panel-title">ΥΔΡΟΓΡΑΦΙΚΟ ΔΙΚΤΥΟ ΘΕΣΣΑΛΙΑΣ <span class="hc-tag">ΣΧΗΜΑΤΙΚΟ</span></div>
+   <svg class="hc-network" viewBox="0 0 760 390" role="img" aria-label="Σχηματική απεικόνιση ποτάμιων κλάδων, όχι γεωγραφικός χάρτης">
+    <defs><linearGradient id="hcRiverGlow" x1="0" x2="1"><stop offset="0" stop-color="#1b789e"/><stop offset="1" stop-color="#54c7e8"/></linearGradient></defs>
+    <path class="hc-river" d="M75 85 C160 110 175 165 260 170 S390 200 440 225 S590 255 690 320" stroke="url(#hcRiverGlow)"/>
+    <path class="hc-branch" d="M110 330 C180 290 205 240 260 170 M75 85 C95 140 110 200 110 330 M440 225 C470 165 545 125 660 90"/>
+    <g><circle class="hc-node" cx="105" cy="102" r="8"/><text class="hc-node-label" x="122" y="98">Κεφαλοπόταμος</text><text x="122" y="114" font-size="9">Gorgogiri</text></g>
+    <g><circle class="hc-node" cx="260" cy="170" r="8"/><text class="hc-node-label" x="276" y="165">Ληθαίος</text><text x="276" y="181" font-size="9">Flamouli · Lithaios · Theopetra</text></g>
+    <g><circle class="hc-node" cx="440" cy="225" r="8"/><text class="hc-node-label" x="456" y="218">Πηνειός</text><text x="456" y="235" font-size="9">Nomi · Enipeas · Tempi · λοιποί</text></g>
+    <g><circle class="hc-node" cx="110" cy="330" r="6"/><text x="126" y="334" font-size="10">Κλάδος Ληθαίου</text></g><g><circle class="hc-node" cx="660" cy="90" r="6"/><text x="645" y="70" text-anchor="end" font-size="10">Κλάδος Πηνειού</text></g>
+    <text x="24" y="365" font-size="10">Δεν απεικονίζονται πραγματικές συντεταγμένες ή αποστάσεις.</text>
+   </svg>
+   <div class="hc-map-note">Η γεωγραφική θέση κάθε σταθμού πρέπει να επιβεβαιωθεί από επίσημη συντεταγμένη πριν προστεθεί σε GIS.</div>
+   <div class="hc-source-policy" role="note" aria-label="Οδηγίες νόμιμης λήψης δεδομένων ΕΛΚΕΘΕ">
+   <b>ΕΠΙΣΗΜΗ ΔΙΑΔΙΚΑΣΙΑ ΛΗΨΗΣ ΔΕΔΟΜΕΝΩΝ</b>
+   <ol>
+    <li>Άνοιξε τη φόρμα λήψης δεδομένων του ΕΛΚΕΘΕ και συμπλήρωσε τα απαιτούμενα στοιχεία.</li>
+    <li>Επίλεξε τους σταθμούς Θεσσαλίας και τις διαθέσιμες μεταβλητές/χρονική περίοδο.</li>
+    <li>Κατέβασε το αρχείο που παράγει ο φορέας και εισήγαγέ το τοπικά στην ενότητα THESSALY FLOOD MONITOR.</li>
+   </ol>
+   <p>Το HCML δεν υποβάλλει αυτοματοποιημένα αιτήματα, δεν παρακάμπτει όρια πρόσβασης και δεν αντλεί δεδομένα στο παρασκήνιο. Σύμφωνα με τους όρους του ΕΛΚΕΘΕ, δεν επιτρέπεται αυτοματοποιημένη, μαζική ή συνεχής υποβολή αιτημάτων μέσω scripts ή bots.</p>
+   <p><b>Άδεια:</b> CC BY-NC 4.0. Για εμπορική χρήση απαιτείται προηγούμενη γραπτή άδεια από το ΕΛΚΕΘΕ. Τα δεδομένα μπορεί να μην έχουν πλήρη ποιοτικό έλεγχο.</p>
+  </div>
+  <div class="hc-actions"><a class="hc-action" href="https://hydro-stations.hcmr.gr/" target="_blank" rel="noopener noreferrer">Επίσημος χάρτης ΕΛΚΕΘΕ ↗</a><a class="hc-action secondary" href="https://hydro-stations.hcmr.gr/ληψη-δεδομενων-σταθμων/" target="_blank" rel="noopener noreferrer">Αίτημα λήψης δεδομένων ↗</a><a class="hc-action secondary" href="https://hydro-stations.hcmr.gr/λήψη-ειδοποιήσεων-alerts/" target="_blank" rel="noopener noreferrer">Επίσημες ειδοποιήσεις ↗</a></div>
+  </article>
+  <article class="hc-panel">
+   <div class="hc-panel-title">ΣΤΑΘΜΟΙ ΠΑΡΑΚΟΛΟΥΘΗΣΗΣ <span class="hc-tag" id="hcVisualStationCount">17 / 17</span></div>
+   <input class="hc-search" id="hcVisualSearch" type="search" placeholder="Αναζήτηση σταθμού ή ποταμού…" aria-label="Αναζήτηση σταθμού">
+   <div class="hc-tabs" role="group" aria-label="Φίλτρο σταθμών">
+    <button class="hc-tab" type="button" data-filter="all" aria-pressed="true">Όλοι</button><button class="hc-tab" type="button" data-filter="pineios" aria-pressed="false">Πηνειός</button><button class="hc-tab" type="button" data-filter="lithaios" aria-pressed="false">Ληθαίος</button><button class="hc-tab" type="button" data-filter="kefalopotamos" aria-pressed="false">Κεφαλοπόταμος</button><button class="hc-tab" type="button" data-filter="meteo" aria-pressed="false">Μετεωρολογικοί</button>
+   </div>
+   <div class="hc-station-list" id="hcVisualStations"></div>
+  </article>
+ </div>
+ <div class="hc-visual-grid">
+  <article class="hc-panel"><div class="hc-panel-title">ΥΔΡΟΜΕΤΡΙΚΟ ΠΡΟΦΙΛ ΠΟΤΑΜΟΥ <span class="hc-tag">ΕΝΔΕΙΚΤΙΚΟ ΣΧΗΜΑ</span></div>
+   <svg class="hc-profile" viewBox="0 0 760 230" role="img" aria-label="Ενδεικτική τομή κοίτης ποταμού χωρίς μετρημένη στάθμη">
+    <defs><linearGradient id="hcWaterFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2aa9d3" stop-opacity=".85"/><stop offset="1" stop-color="#126083" stop-opacity=".55"/></linearGradient></defs>
+    <g stroke="#24465c" stroke-width="1"><path d="M45 35H725M45 80H725M45 125H725M45 170H725M45 205H725"/></g>
+    <path d="M45 65 L150 68 Q190 75 225 145 Q280 183 380 188 Q480 183 535 145 Q570 75 610 68 L725 65 L725 205 L45 205Z" fill="#6d6653" stroke="#b3a17a" stroke-width="2"/>
+    <path d="M45 105H725 L610 105 Q570 105 535 145 Q480 183 380 188 Q280 183 225 145 Q190 105 150 105Z" fill="url(#hcWaterFill)" opacity=".92"/>
+    <path d="M45 105H725" stroke="#68d5f1" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="55" y="95" font-size="11" fill="#8fe5fa">Γραμμή νερού – ενδεικτική</text><text x="380" y="222" font-size="11" text-anchor="middle" fill="#9bb2c2">Σχηματική διατομή – όχι αποτύπωση πραγματικής κοίτης</text>
+   </svg>
+   <div class="hc-section-note">Η πραγματική στάθμη, η γεωμετρία διατομής και τα όρια πλημμύρας θα προστεθούν μόνο από μετρήσεις και τεκμηριωμένες υδραυλικές μελέτες.</div>
+  </article>
+  <article class="hc-panel"><div class="hc-panel-title">ΟΡΓΑΝΑ / ΚΑΤΑΣΤΑΣΗ ΣΥΣΤΗΜΑΤΟΣ <span class="hc-tag">ΧΩΡΙΣ LIVE ΤΙΜΕΣ</span></div>
+   <div class="hc-gauges">
+    <div class="hc-gauge"><svg viewBox="0 0 160 100" role="img" aria-label="Ενδεικτικό όργανο στάθμης χωρίς τιμή"><path d="M20 82 A60 60 0 0 1 140 82" fill="none" stroke="#29485b" stroke-width="12"/><path d="M20 82 A60 60 0 0 1 80 22" fill="none" stroke="#35b8d7" stroke-width="12"/><path d="M80 22 A60 60 0 0 1 140 82" fill="none" stroke="#f0ad43" stroke-width="12"/><path d="M80 80L104 43" stroke="#e8f3f8" stroke-width="3"/><circle cx="80" cy="80" r="6" fill="#e8f3f8"/><text x="80" y="98" text-anchor="middle" font-size="9" fill="#9bb2c2">—</text></svg><strong>Στάθμη νερού</strong><small>Αναμονή δεδομένων</small></div>
+    <div class="hc-gauge"><svg viewBox="0 0 160 100" role="img" aria-label="Ενδεικτικό όργανο παροχής χωρίς τιμή"><path d="M20 82 A60 60 0 0 1 140 82" fill="none" stroke="#29485b" stroke-width="12"/><path d="M20 82 A60 60 0 0 1 80 22" fill="none" stroke="#35b8d7" stroke-width="12"/><path d="M80 22 A60 60 0 0 1 140 82" fill="none" stroke="#f0ad43" stroke-width="12"/><path d="M80 80L58 42" stroke="#e8f3f8" stroke-width="3"/><circle cx="80" cy="80" r="6" fill="#e8f3f8"/><text x="80" y="98" text-anchor="middle" font-size="9" fill="#9bb2c2">—</text></svg><strong>Παροχή νερού</strong><small>Αναμονή δεδομένων</small></div>
+   </div>
+   <div class="hc-section-note">Τα όργανα είναι γραφικά στοιχεία διεπαφής. Δεν υποδηλώνουν κανονική, αυξημένη ή επικίνδυνη κατάσταση.</div>
+  </article>
+ </div>
+ <div class="hc-bottom">
+  <article class="hc-panel"><div class="hc-panel-title">ΥΔΡΟΓΡΑΦΗΜΑ / ΧΡΟΝΟΣΕΙΡΑ <span class="hc-tag" id="hcVisualChartStatus">ΕΠΙΣΗΜΟ GRAFANA</span></div><div class="hc-live-source" id="hcmlStationLive">
+    <div class="hc-live-source-head"><div><b>ΕΠΙΣΗΜΗ ΠΗΓΗ ΕΛΚΕΘΕ · ΘΕΣΣΑΛΙΑ</b><small>Επιλογή σταθμού και προβολή της επίσημης σελίδας πραγματικού χρόνου</small></div>
+     <label class="hc-station-select-label" for="hcmlLiveStationSelect">Σταθμός</label>
+     <select id="hcmlLiveStationSelect" class="hc-live-select">
+      <option value="https://hydro-stations.hcmr.gr/station/gorgogyrh-trikalon/realtime/">Gorgogiri · Κεφαλοπόταμος</option>
+      <option value="https://hydro-stations.hcmr.gr/station/flamouli/realtime/">Flamouli · Ληθαίος</option>
+      <option value="https://hydro-stations.hcmr.gr/station/lithaios/realtime/">Lithaios · Ληθαίος</option>
+      <option value="https://hydro-stations.hcmr.gr/station/theopetra/realtime/">Theopetra · Ληθαίος</option>
+      <option value="https://hydro-stations.hcmr.gr/station/dialexto/realtime/">Dialexto · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/enipeas/realtime/">Enipeas · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/farsal/realtime/">Farsaliotis · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/kalentzisbiol/realtime/">Kalentzis_biol · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/karla-lake/realtime/">Karla Lake · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/koutsochero/realtime/">Koutsochero · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/nomh/realtime/" selected>Nomi · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/parapotamos/realtime/">Parapotamos · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/pineios-diver/realtime/">Pineios_diver · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/tafroskar/realtime/">Tafros_karlas · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/temph/realtime/">Tempi · Πηνειός</option>
+      <option value="https://hydro-stations.hcmr.gr/station/vasili/realtime/">Vasili · Πηνειός</option>
+     </select>
+     <a class="hc-link" id="hcmlLiveStationOpen" href="https://hydro-stations.hcmr.gr/station/nomh/realtime/" target="_blank" rel="noopener noreferrer">Άνοιγμα επίσημης πηγής ↗</a>
+    </div>
+    <iframe class="hc-grafana-frame" id="hcmlLiveStationFrame" src="https://hydro-stations.hcmr.gr/station/nomh/realtime/" title="Επίσημη σελίδα πραγματικού χρόνου σταθμού Nomi – ΕΛΚΕΘΕ" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="hc-section-note">Η προβολή φορτώνει την επίσημη σελίδα του επιλεγμένου σταθμού. Αν ο εξωτερικός ιστότοπος δεν επιτρέπει ενσωμάτωση, χρησιμοποίησε το κουμπί «Άνοιγμα επίσημης πηγής». Δεν γίνεται αντιγραφή ή επεξεργασία μετρήσεων.</div>
+   </div>
+   <div id="hcVisualObservationSummary" class="hc-chart-empty">Δεν έχουν εισαχθεί ακόμη τοπικά αρχεία CSV. Η ζωντανή προβολή του Nomi εμφανίζεται παραπάνω από την επίσημη πηγή.</div><div id="hcVisualChart" class="hc-data-chart" aria-live="polite"></div><div class="hc-actions"><a class="hc-action" href="#thessalyFloodMonitor">Εισαγωγή αρχείου CSV</a></div></article>
+  <article class="hc-panel"><div class="hc-panel-title">ΕΙΔΟΠΟΙΗΣΕΙΣ &amp; ΕΠΙΠΤΩΣΕΙΣ ΚΑΙΡΟΥ <span class="hc-tag">ΜΗ ΣΥΝΔΕΔΕΜΕΝΟ</span></div>
+   <div class="hc-alert"><span class="hc-alert-icon">ⓘ</span><div><b>Δεν υπάρχουν ενεργές ειδοποιήσεις HCML</b><small>Δεν έχει συνδεθεί ακόμη επιχειρησιακή ροή ειδοποιήσεων ή βαθμονομημένα όρια συναγερμού.</small></div></div>
+   <svg class="hc-map-mini" viewBox="0 0 420 150" role="img" aria-label="Σχηματική μικροαπεικόνιση ποτάμιου τοπίου"><path d="M0 25L110 0 170 45 260 15 420 35V150H0Z" fill="#173c36"/><path d="M-10 110C70 60 100 120 175 85S285 35 430 95" fill="none" stroke="#3b9bc0" stroke-width="19"/><path d="M-10 110C70 60 100 120 175 85S285 35 430 95" fill="none" stroke="#82d8ed" stroke-width="2" stroke-dasharray="7 7"/><g fill="#55d69a" stroke="#d9fff0" stroke-width="2"><circle cx="85" cy="83" r="5"/><circle cx="205" cy="72" r="5"/><circle cx="330" cy="72" r="5"/></g><text x="12" y="18" fill="#dceef6" font-size="10">ΣΧΗΜΑΤΙΚΗ ΑΠΕΙΚΟΝΙΣΗ</text></svg>
+   <div class="hc-section-note">Η απεικόνιση καιρού είναι διακοσμητική και όχι πρόγνωση ή πραγματικός χάρτης επιπτώσεων.</div>
+  </article>
+ </div>
+ <footer class="hc-foot">Πηγή: Ελληνικό Κέντρο Θαλάσσιων Ερευνών, ΙΘΑΒΙΠΕΥ (2025), Δεδομένα υδάτων από το αυτόματο δίκτυο παρακολούθησης εσωτερικών υδάτων. https://hydro-stations.hcmr.gr/ · Άδεια CC BY-NC 4.0. Τα αρχεία που εισάγονται στο HCML πρέπει να λαμβάνονται νόμιμα από τον φορέα. Το HCML δεν αποτελεί επίσημο σύστημα ΕΛΚΕΘΕ, δεν διαθέτει ακόμη απευθείας API/τηλεμετρία και δεν εκδίδει επιχειρησιακές προειδοποιήσεις.</footer>
+</section>
+<script src="js/hcml-visual-dashboard.js"></script>
 
 </body>
 </html>
