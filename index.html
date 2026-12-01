@@ -1622,8 +1622,8 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     </div>
     <div class="collapse-body">
     <div class="note" style="margin-bottom:12px">
-      Το HCMR / AGENSO <b>δεν παρέχουν δημόσιο JSON API</b> χωρίς λογαριασμό για αυτόματη ανάγνωση στάθμης από τον browser.
-      Εδώ: <b>ρυθμιζόμενα όρια (m)</b> + <b>τελευταία μέτρηση</b> που καταχωρείς από τον επίσημο σταθμό → αν η στάθμη ≥ όριο εμφανίζεται
+      Το HCMR διαθέτει δημόσιο Grafana dashboard, το οποίο το HCML επιχειρεί να διαβάσει μέσω του ρυθμισμένου Worker/proxy. Αν η σύνδεση αποτύχει, χρησιμοποιείται μόνο η τελευταία γνωστή μέτρηση με εμφανή ηλικία cache. Για AGENSO οι τιμές εισάγονται χειροκίνητα από τον επίσημο σταθμό.
+      Εδώ: <b>ρυθμιζόμενα όρια (m)</b> + <b>τελευταία χρονοσημασμένη μέτρηση</b> → αν η στάθμη ≥ όριο εμφανίζεται
       banner <code>#stageAlertBanner</code> στην κορυφή (και προαιρετικά ειδοποίηση browser).
       Κάλυψη: <b>Λάρισα</b> (Πηνειός) · <b>Τρίκαλα</b> (AGENSO γέφυρες) · <b>Καρδίτσα</b> (Καλέντζης, Κεραμίδι, Ενιπέας, Πάμισος, Σοφάδες) · <b>Βόλος / Μαγνησία</b> (Ξηριάς, Αλιγαρρέμα, λεκάνη Βόλου, Αλμυρός).
       Σημείωση Μαγνησίας: κυρίως <b>χείμαρροι / flash flood</b> — όχι κλασική ποτάμια στάθμη.
@@ -5651,6 +5651,9 @@ const floodPoints = {
 let lastFloodForecast = {}; // n -> {max5d, max5dDay, vals}
 
 async function fetchFlood(){
+  // Never retain previous model values when a new point fetch fails.
+  lastFloodValues = {};
+  lastFloodTrends = {};
   const body = document.getElementById('glofasTable');
   let rows='', total=0, count=0, cacheUsed=0;
   const th = typeof getThresholds === 'function' ? getThresholds() : {dry:[5,30,80], wet:[20,80,200]};
@@ -5723,6 +5726,9 @@ async function fetchFlood(){
     critForecast: glofasCritForecast,
     warnForecast: glofasWarnForecast,
     t2, t3,
+    successfulPointCount: count,
+    totalPointCount: Object.keys(floodPoints).length,
+    cacheUsed: cacheUsed,
     updatedAt: Date.now()
   };
 
@@ -5767,7 +5773,7 @@ function renderDailyFloodBrief(){
   } else if(nWarnT > 0 || nWarnF > 0){
     levelHtml = '🟡 <span style="color:#facc15">ΜΕΤΡΙΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ</span> — έλεγχος τιμών μοντέλου';
   } else if(Object.keys(lastFloodValues||{}).length){
-    levelHtml = '🟢 <span style="color:#4ade80">ΧΑΜΗΛΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ</span> — δεν προκύπτει απουσία κινδύνου';
+    levelHtml = '🟢 <span style="color:#4ade80">ΧΩΡΙΣ ΥΠΕΡΒΑΣΗ ΣΤΟ ΔΙΑΘΕΣΙΜΟ ΜΟΝΤΕΛΟ</span> — δεν συνάγεται απουσία κινδύνου';
   } else {
     levelHtml = '— Δεν υπάρχουν διαθέσιμα δεδομένα μοντέλου';
   }
@@ -5807,8 +5813,12 @@ function renderDailyFloodBrief(){
     ? 'Όρια υγρής περιόδου: t2=' + t2 + ' · t3=' + t3 + ' m³/s'
     : 'Όρια ξηρής περιόδου: t2=' + t2 + ' · t3=' + t3 + ' m³/s';
 
+  const coverageNote = gf
+    ? 'Διαθέσιμα σημεία μοντέλου: ' + Number(gf.successfulPointCount||0) + ' / ' + Number(gf.totalPointCount||0)
+      + (gf.cacheUsed ? ' · σημεία από cache: ' + gf.cacheUsed : '')
+    : 'Δεν υπάρχει επιβεβαιωμένη κάλυψη μοντέλου για την παρούσα ανάκτηση.';
   bodyEl.innerHTML = bodyHtml
-    + '<div class="live-sub" style="margin-top:10px">' + seasonNote
+    + '<div class="live-sub" style="margin-top:10px">' + coverageNote + '<br>' + seasonNote
     + ' · <a class="link-btn" style="display:inline" href="#hcmrSection">HCMR →</a>'
     + ' · <a class="link-btn" style="display:inline" href="#agensoSection">AGENSO →</a>'
     + ' · <a class="link-btn" style="display:inline" href="#stageAlertSection">Alerts στάθμης →</a>'
