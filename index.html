@@ -8394,7 +8394,6 @@ async function refreshFastLive(opts){
       typeof fetchAirThessStations === 'function' ? fetchAirThessStations() : Promise.resolve(),
       typeof fetchCamsThessaly === 'function' ? fetchCamsThessaly() : Promise.resolve(),
       (typeof fetchRainGaugesThessaly === 'function' && !simActive) ? fetchRainGaugesThessaly() : Promise.resolve(),
-      typeof fetchRainfallComparison === 'function' ? fetchRainfallComparison() : Promise.resolve(),
       typeof fetchIsRainingNow === 'function' ? fetchIsRainingNow() : Promise.resolve()
     ]);
     if(typeof checkRiverAlerts === 'function') checkRiverAlerts();
