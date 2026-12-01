@@ -210,11 +210,11 @@ test("HCMR automated Grafana/API ingestion is disabled pending source authorizat
   assert.doesNotMatch(html, /id="hcmrWlChangeFrame"/);
   assert.doesNotMatch(html, /id="hcmlLiveStationFrame"/);
   assert.doesNotMatch(html, /id="hcmrFrame"/);
-  assert.doesNotMatch(html, /ρυθμισμένου Worker\\/proxy/);
+  assert.ok(!html.includes('ρυθμισμένου Worker/proxy'));
   assert.match(html, /ΕΞΩΤΕΡΙΚΗ ΠΗΓΗ/);
-  assert.match(html, /ΑΠΕΝΕΡΓΟΠΟΙΗΜΕΝΗ.*Δεν εκτελούνται αιτήματα Grafana\\/API ή proxy/);
+  assert.ok(html.includes('ΑΠΕΝΕΡΓΟΠΟΙΗΜΕΝΗ</span> Δεν εκτελούνται αιτήματα Grafana/API ή proxy'));
   assert.match(html, /ΑΝΕΝΕΡΓΗ.*Δεν αποθηκεύονται μετρήσεις HCMR/);
-  assert.match(html, /https:\\/\\/grafana\\.ath\\.hcmr\\.gr\\/d\\/XUhqfszIk/);
+  assert.ok(html.includes('https://grafana.ath.hcmr.gr/d/XUhqfszIk'));
   assert.match(html, /Άνοιγμα επίσημης πηγής ΕΛΚΕΘΕ/);
 });
 
