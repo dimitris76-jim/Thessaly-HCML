@@ -8063,6 +8063,8 @@ async function fetchIsRainingNow(){
       if(ops.stamp) ops.stamp.textContent='meteo.gr · '+new Date().toLocaleTimeString('el-GR');
       if(ops.brief){ops.brief.style.borderColor=(L.color||'#38bdf8')+'99';ops.brief.style.background='rgba(8,24,48,0.9)';}
       window._isRainingNow=true;
+      // Οι ειδοποιήσεις έντασης ενεργοποιούνται μόνο όταν υπάρχει αριθμητική μέτρηση.
+      if(maxRate!==null && typeof maybeNotifyRain==='function') maybeNotifyRain({maxRate,maxName:unique[0].station,wetCount:unique.length,wetNames:names,confirmed:true,simulated:false});
       if(typeof updateTopRainBanner==='function') updateTopRainBanner({maxRate,maxName:unique[0].station,wetCount:unique.length,wetNames:names,confirmed:true,simulated:false,label:L.text,color:L.color});
     }else if(noRain){
       if(statusEl){statusEl.textContent='ΟΧΙ — το meteo.gr δεν εμφανίζει σταθμούς με βροχή';statusEl.style.color='#4ade80';}
@@ -8433,7 +8435,7 @@ function updateTopRainBanner(payload){
   banner.innerHTML = '<b>'+icon+' ΒΡΕΧΕΙ ΤΩΡΑ</b>'
     +(payload.simulated?' · <b style="color:#facc15">SIM</b>':'')
     +rateText+' · '+places
-    +'<br><span style="opacity:.85;font-size:12px">Πηγή: meteo.gr · πραγματικές καταγραφές σταθμών</span>';
+    +'<br><span style="opacity:.85;font-size:12px">'+(payload.simulated?'Προσομοίωση δοκιμής — όχι πραγματικά δεδομένα':'Πηγή: meteo.gr · πραγματικές καταγραφές σταθμών')+'</span>';
   const hint = document.getElementById('priorityAlertsHint'); if(hint) hint.style.display='block';
   window._rainWasActive = true;
 }
