@@ -2160,7 +2160,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <div id="readinessBox" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:#0d1626">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div>
-          <div class="small">Ενδεικτική ετοιμότητα πλημμύρας (βάσει GloFAS + εποχής)</div>
+          <div class="small">Μοντελικό σήμα παροχής (GloFAS + εποχικά ενδεικτικά όρια)</div>
           <div id="readinessLevel" style="font-size:22px;font-weight:bold;margin:4px 0">—</div>
           <div id="readinessDetail" class="live-sub">Υπολογισμός μετά την ανανέωση GloFAS…</div>
         </div>
@@ -2171,7 +2171,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
           <span class="risk r4" style="padding:6px 10px">Κόκκινο · Υψηλή</span>
         </div>
       </div>
-      <div class="note" style="margin-top:10px;margin-bottom:0">Κλίμακα ενδεικτική (καλοκαίρι/ξηρή περίοδος vs φθινόπωρο-χειμώνας). Δεν είναι επίσημος συναγερμός.</div>
+      <div class="note" style="margin-top:10px;margin-bottom:0">Τα όρια είναι ενδεικτικά και μη βαθμονομημένα για επιχειρησιακή χρήση. Το χρώμα περιγράφει μόνο το μοντελικό σήμα GloFAS· δεν επιβεβαιώνει πραγματική στάθμη, πλημμύρα ή απουσία κινδύνου.</div>
     </div>
 
     <div class="kpis">
@@ -7058,19 +7058,19 @@ function updateReadiness(avgQ, tableHtml){
   let level, label, color, detail;
   if(avgQ == null && maxQ === 0){
     level = 0; label = 'Μη διαθέσιμο'; color = '#263550';
-    detail = 'Δεν υπάρχουν δεδομένα GloFAS αυτή τη στιγμή.';
+    detail = 'Δεν υπάρχουν διαθέσιμα δεδομένα μοντέλου GloFAS. Δεν συνάγεται απουσία πλημμυρικού κινδύνου.';
   } else if(!wetSeason){
     const [t1,t2,t3] = th.dry;
-    if(maxQ < t1){ level=1; label='Πράσινο · Χαμηλή ετοιμότητα'; color='#193f29'; detail=`Μέγ. παροχή GloFAS ~${maxQ.toFixed(1)} m³/s · ξηρή περίοδος · χωρίς ένδειξη πλημμύρας.`; }
-    else if(maxQ < t2){ level=2; label='Κίτρινο · Μέτρια ετοιμότητα'; color='#514719'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · παρακολούθηση σταθμών HCMR.`; }
-    else if(maxQ < t3){ level=3; label='Πορτοκαλί · Αυξημένη ετοιμότητα'; color='#633c20'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · έλεγχος EFAS/HCMR και γεφυρών.`; }
-    else { level=4; label='Κόκκινο · Υψηλή ετοιμότητα'; color='#5b2525'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · διασταύρωση με επίσημα συστήματα άμεσα.`; }
+    if(maxQ < t1){ level=1; label='Πράσινο · Χαμηλό μοντελικό σήμα'; color='#193f29'; detail=`Μέγ. μοντελική παροχή GloFAS ~${maxQ.toFixed(1)} m³/s · ξηρή περίοδος. Δεν αποτελεί παρατήρηση ή επιβεβαίωση απουσίας πλημμύρας.`; }
+    else if(maxQ < t2){ level=2; label='Κίτρινο · Μέτριο μοντελικό σήμα'; color='#514719'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · παρακολούθηση σταθμών HCMR.`; }
+    else if(maxQ < t3){ level=3; label='Πορτοκαλί · Αυξημένο μοντελικό σήμα'; color='#633c20'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · έλεγχος EFAS/HCMR και γεφυρών.`; }
+    else { level=4; label='Κόκκινο · Ισχυρό μοντελικό σήμα'; color='#5b2525'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · διασταύρωση με επίσημα συστήματα άμεσα.`; }
   } else {
     const [t1,t2,t3] = th.wet;
-    if(maxQ < t1){ level=1; label='Πράσινο · Χαμηλή ετοιμότητα'; color='#193f29'; detail=`Μέγ. παροχή GloFAS ~${maxQ.toFixed(1)} m³/s · υγρή περίοδος αλλά χαμηλά επίπεδα.`; }
-    else if(maxQ < t2){ level=2; label='Κίτρινο · Μέτρια ετοιμότητα'; color='#514719'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · αυξημένη επαγρύπνηση (φθινόπωρο/χειμώνας).`; }
-    else if(maxQ < t3){ level=3; label='Πορτοκαλί · Αυξημένη ετοιμότητα'; color='#633c20'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · παρακολούθηση Πηνειού/Ενιπέα & αναχωμάτων.`; }
-    else { level=4; label='Κόκκινο · Υψηλή ετοιμότητα'; color='#5b2525'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · ενεργοποίηση επίσημης αλυσίδας προειδοποίησης.`; }
+    if(maxQ < t1){ level=1; label='Πράσινο · Χαμηλό μοντελικό σήμα'; color='#193f29'; detail=`Μέγ. μοντελική παροχή GloFAS ~${maxQ.toFixed(1)} m³/s · υγρή περίοδος. Δεν αποτελεί παρατήρηση ή επιβεβαίωση απουσίας πλημμύρας.`; }
+    else if(maxQ < t2){ level=2; label='Κίτρινο · Μέτριο μοντελικό σήμα'; color='#514719'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · αυξημένη επαγρύπνηση (φθινόπωρο/χειμώνας).`; }
+    else if(maxQ < t3){ level=3; label='Πορτοκαλί · Αυξημένο μοντελικό σήμα'; color='#633c20'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · παρακολούθηση Πηνειού/Ενιπέα & αναχωμάτων.`; }
+    else { level=4; label='Κόκκινο · Ισχυρό μοντελικό σήμα'; color='#5b2525'; detail=`Μέγ. παροχή ~${maxQ.toFixed(1)} m³/s · ενεργοποίηση επίσημης αλυσίδας προειδοποίησης.`; }
   }
 
   el.textContent = label;
@@ -8077,7 +8077,7 @@ async function fetchIsRainingNow(){
   const boxEl=document.getElementById('isRainingNowBox');
   const sourceUrl='https://www.meteo.gr/israiningnow.cfm';
   if(typeof updateTopRainBanner==='function') updateTopRainBanner(null);
-  if(statusEl) statusEl.textContent='Ανάκτηση πραγματικών καταγραφών meteo.gr…';
+  if(statusEl) statusEl.textContent='Έλεγχος σελίδας παρατηρήσεων meteo.gr…';
   function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toUpperCase().trim();}
   const stations=['ΠΕΡΤΟΥΛΙ','ΤΡΙΓΓΙΑ ΤΡΙΚΑΛΩΝ','ΤΡΙΓΓΙΑ','ΤΡΙΚΑΛΑ','ΤΡΙΚΑΛΩΝ','ΚΑΛΑΜΠΑΚΑ','ΛΑΡΙΣΑ','ΚΑΡΔΙΤΣΑ','ΒΟΛΟΣ','ΕΛΑΣΣΟΝΑ','ΦΑΡΣΑΛΑ','ΑΛΜΥΡΟΣ','ΜΟΥΖΑΚΙ','ΣΟΦΑΔΕΣ','ΤΥΡΝΑΒΟΣ','ΑΓΙΑ','ΠΗΛΙΟ','ΣΚΙΑΘΟΣ','ΣΚΟΠΕΛΟΣ','ΑΛΟΝΝΗΣΟΣ','ΛΙΜΝΗ ΠΛΑΣΤΗΡΑ','ΝΕΟΧΩΡΙ ΤΡΙΚΑΛΩΝ','ΠΑΛΑΜΑΣ','ΜΑΚΡΙΝΙΤΣΑ'].map(norm);
   try{
@@ -8109,29 +8109,29 @@ async function fetchIsRainingNow(){
       const maxRate=rates.length?Math.max(...rates):0;
       const L=rainRateLabel(maxRate);
       const names=hits.map(x=>x.name+(x.rate!=null?' '+x.rate.toFixed(1)+' mm/h':' · καταγραφή υετού'));
-      if(statusEl){statusEl.textContent='ΝΑΙ — βροχή σε '+hits.length+' εγγραφές σταθμών Θεσσαλίας'+(maxRate>0?' · μέγ. '+maxRate.toFixed(1)+' mm/h':'');statusEl.style.color=L.color||'#38bdf8';}
-      if(detailEl) detailEl.innerHTML='<b>Πραγματικές καταγραφές meteo.gr:</b> '+names.slice(0,8).join(' · ')+' · <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Πηγή ↗</a>';
+      if(statusEl){statusEl.textContent='ΠΑΡΑΤΗΡΗΣΗ — ένδειξη υετού σε '+hits.length+' εγγραφές σταθμών Θεσσαλίας'+(maxRate>0?' · μέγ. καταγεγραμμένη ένδειξη '+maxRate.toFixed(1)+' mm/h':'');statusEl.style.color=L.color||'#38bdf8';}
+      if(detailEl) detailEl.innerHTML='<b>Εγγραφές σταθμών meteo.gr:</b> '+names.slice(0,8).join(' · ')+' · <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Πηγή ↗</a>';
       if(boxEl){boxEl.style.borderColor=(L.color||'#38bdf8')+'99';boxEl.style.background=maxRate>=10?'rgba(40,16,8,0.92)':'rgba(8,24,48,0.9)';}
       window._isRainingNow=true;
       const os=document.getElementById('rainOpsStatus'), ow=document.getElementById('rainOpsWhere'), od=document.getElementById('rainOpsDuration'), on=document.getElementById('rainOpsNext'), ot=document.getElementById('rainOpsStamp'), ob=document.getElementById('rainOpsBrief');
-      if(os){os.textContent='ΝΑΙ — επιβεβαιωμένη βροχή από meteo.gr'+(maxRate>0?' · μέγ. '+maxRate.toFixed(1)+' mm/h':'');os.style.color=L.color||'#38bdf8';}
-      if(ow) ow.innerHTML='<b>Πραγματικές καταγραφές:</b> '+names.slice(0,8).join(' · ');
+      if(os){os.textContent='ΠΑΡΑΤΗΡΗΣΗ meteo.gr — ένδειξη υετού σε σταθμούς'+(maxRate>0?' · μέγ. '+maxRate.toFixed(1)+' mm/h':'');os.style.color=L.color||'#38bdf8';}
+      if(ow) ow.innerHTML='<b>Παρατηρήσεις σταθμών:</b> '+names.slice(0,8).join(' · ');
       if(od) od.textContent='Η διάρκεια δεν προκύπτει από τη συγκεκριμένη σελίδα καταγραφών.';
       if(on) on.textContent='Πηγή πραγματικών καταγραφών: meteo.gr · '+sourceUrl;
-      if(ot) ot.textContent='meteo.gr · '+new Date().toLocaleTimeString('el-GR');
+      if(ot) ot.textContent='Έλεγχος meteo.gr · '+new Date().toLocaleTimeString('el-GR');
       if(ob){ob.style.borderColor=(L.color||'#38bdf8')+'99';ob.style.background='rgba(8,24,40,0.9)';}
       if(maxRate>0){const payload={maxRate:maxRate,maxName:hits[0].name,wetCount:hits.length,wetNames:names,simulated:false,label:L.text,color:L.color};if(typeof updateTopRainBanner==='function')updateTopRainBanner(payload);if(typeof maybeNotifyRain==='function')maybeNotifyRain(payload);}
     }else if(noRain){
       if(statusEl){statusEl.textContent='ΟΧΙ — το meteo.gr δεν εμφανίζει σταθμούς με βροχή';statusEl.style.color='#4ade80';}
-      if(detailEl) detailEl.innerHTML='Η σελίδα meteo.gr αναφέρει ότι δεν υπάρχουν καταγραφές σταθμών που δείχνουν βροχή. <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Έλεγχος πηγής ↗</a>';
+      if(detailEl) detailEl.innerHTML='Η σελίδα meteo.gr αναφέρει ότι δεν υπάρχουν καταγραφές σταθμών που δείχνουν βροχή κατά τον έλεγχο. Αυτό δεν τεκμηριώνει απουσία βροχής σε όλη τη Θεσσαλία. <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Έλεγχος πηγής ↗</a>';
       if(boxEl){boxEl.style.borderColor='rgba(34,197,94,0.4)';boxEl.style.background='rgba(8,28,18,0.85)';}
       window._isRainingNow=false;
       const os=document.getElementById('rainOpsStatus'), ow=document.getElementById('rainOpsWhere'), od=document.getElementById('rainOpsDuration'), on=document.getElementById('rainOpsNext'), ot=document.getElementById('rainOpsStamp'), ob=document.getElementById('rainOpsBrief');
-      if(os){os.textContent='ΟΧΙ — το meteo.gr δεν εμφανίζει σταθμούς με βροχή';os.style.color='#4ade80';}
-      if(ow) ow.textContent='Δεν εμφανίζεται καταγραφή βροχής στη σελίδα meteo.gr.';
+      if(os){os.textContent='ΧΩΡΙΣ ΕΝΔΕΙΞΗ — δεν εμφανίζονται σταθμοί με βροχή';os.style.color='#4ade80';}
+      if(ow) ow.textContent='Δεν εμφανίζεται καταγραφή βροχής στη σελίδα meteo.gr κατά τον έλεγχο. Αυτό δεν αποκλείει βροχή σε μη καλυπτόμενες περιοχές ή σταθμούς.';
       if(od) od.textContent='Δεν παρέχεται εκτίμηση διάρκειας από την πηγή πραγματικών καταγραφών.';
       if(on) on.textContent='Πηγή: meteo.gr · '+sourceUrl;
-      if(ot) ot.textContent='meteo.gr · '+new Date().toLocaleTimeString('el-GR');
+      if(ot) ot.textContent='Έλεγχος meteo.gr · '+new Date().toLocaleTimeString('el-GR');
       if(ob){ob.style.borderColor='rgba(34,197,94,0.4)';ob.style.background='rgba(8,28,18,0.85)';}
     }else{
       if(statusEl){statusEl.textContent='ΜΗ ΔΙΑΘΕΣΙΜΟ — δεν επιβεβαιώθηκαν εγγραφές σταθμών Θεσσαλίας';statusEl.style.color='#facc15';}
@@ -8254,9 +8254,9 @@ async function fetchRainGaugesThessaly(){
     wetNow.sort(function(a,b){ return (b.rate||0)-(a.rate||0); });
     const RL = rainRateLabel(maxRate);
     if(rateEl){ rateEl.textContent = maxRate > 0 ? maxRate.toFixed(1)+' mm/h' : '0'; rateEl.style.color = RL.color; }
-    if(rateSub) rateSub.textContent = maxRate > 0 ? (RL.text+(maxName?' · '+maxName:'')) : 'χωρίς βροχή τώρα';
+    if(rateSub) rateSub.textContent = maxRate > 0 ? (RL.text+(maxName?' · '+maxName:'')+' · μοντελικό Open-Meteo') : 'χωρίς σημαντικό μοντελικό υετό';
     if(wetCountEl){ wetCountEl.textContent = String(wetNow.length); wetCountEl.style.color = wetNow.length ? '#38bdf8' : '#4ade80'; }
-    if(wetSubEl) wetSubEl.textContent = 'από '+results.length+(wetNow.length?' · βρέχει':' · στεγνά');
+    if(wetSubEl) wetSubEl.textContent = 'μοντελικά σημεία: '+results.length+(wetNow.length?' · εκτίμηση υετού':' · χωρίς σημαντικό μοντελικό υετό');
     if(durEl){
       if(wetNow.length && maxDur > 0){ durEl.textContent = '~'+maxDur+' h'; durEl.style.color = maxDur>=6?'#f97316':'#38bdf8'; }
       else {
@@ -8264,10 +8264,10 @@ async function fetchRainGaugesThessaly(){
         durEl.textContent = soonest!=null?('σε ~'+soonest+' h'):'—'; durEl.style.color='#8fa3c0';
       }
     }
-    if(durSubEl) durSubEl.textContent = wetNow.length ? ('συνεχόμενες ώρες · '+(maxDurName||'μέγ.')) : 'επόμενη βροχή (εκτίμ.)';
+    if(durSubEl) durSubEl.textContent = wetNow.length ? ('διάρκεια μοντέλου · '+(maxDurName||'μέγ.')) : 'έναρξη υετού κατά μοντέλο (εκτίμηση)';
     if(precEl) precEl.textContent = maxNext6 > 0 ? maxNext6.toFixed(1) : '0';
-    if(precSub) precSub.textContent = 'mm αθροιστικά · μέγ. σημείο · 6h';
-    if(updEl) updEl.textContent = 'ενημέρωση '+new Date().toLocaleTimeString('el-GR');
+    if(precSub) precSub.textContent = 'Open-Meteo · mm αθροιστικά πρόγνωσης · 6h';
+    if(updEl) updEl.textContent = 'ανάκτηση μοντέλου '+new Date().toLocaleTimeString('el-GR');
     // Open-Meteo is an estimate only: it must never write the operational "now" summary.
     if(opsStatus){opsStatus.textContent='ΕΚΤΙΜΗΣΗ — όχι επιβεβαιωμένη πραγματική βροχή';opsStatus.style.color='#facc15';}
     if(opsWhere) opsWhere.innerHTML='Τα παρακάτω σημεία και οι εντάσεις προέρχονται από το μοντέλο Open-Meteo και όχι από πραγματικές καταγραφές σταθμών.';
@@ -11959,9 +11959,9 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       const d12 = h.d12!=null ? ((h.d12>0?'+':'')+h.d12+' cm') : '—';
       const bf = curve.hBankfull!=null ? (h.wl/curve.hBankfull) : null;
       const bfTxt = bf!=null ? (' · κοίτη '+(100*bf).toFixed(0)+'%') : '';
-      const tag = 'HCMR '+r.hcmrStation;
+      const tag = 'HCMR παρατήρηση '+r.hcmrStation;
       if(st.innerHTML.indexOf(tag) < 0){
-        st.innerHTML = (st.innerHTML||'') + ' · <b>'+tag+': '+Number(h.wl).toFixed(3)+' m → Q≈'+qEst.toFixed(0)+' m³/s</b> (Δ12h '+d12+bfTxt+')';
+        st.innerHTML = (st.innerHTML||'') + ' · <b>'+tag+': στάθμη '+Number(h.wl).toFixed(3)+' m → Q≈'+qEst.toFixed(0)+' m³/s</b> (εκτίμηση από Q–h καμπύλη · Δ12h '+d12+bfTxt+')';
       }
     }
     try{ calc(); }catch(e){}
@@ -12003,7 +12003,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     n('ffRainLabel').textContent = "Βροχή λεκάνης, τελευταίες 3h (mm)";
     n('ffBaseQLabel').textContent = "Αρχική παροχή "+r.label.split(':')[0].split('→')[0].trim()+" (m³/s)";
     if(!isLiveMode()){ calc(); return; }
-    n('ffLiveStatus').textContent = "⏳ Ανάκτηση ζωντανής βροχής (Open-Meteo) και παροχής (GloFAS)…";
+    n('ffLiveStatus').textContent = "⏳ Ανάκτηση μοντελικής βροχής (Open-Meteo) και ημερήσιας παροχής (GloFAS)…";
     try{
       const rain = await fetchLiveRainForRiver(r);
       const liveQ = (typeof lastFloodValues!=='undefined' && lastFloodValues && lastFloodValues[r.floodPointKey]!=null)
@@ -12012,9 +12012,9 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       n('ffDuration').value = 3;
       n('ffWetness').value = nearestWetnessOption(autoWetness());
       n('ffBaseQ').value = (liveQ!=null ? liveQ : r.baseQDefault).toFixed(1);
-      const rainingNow = rain.past3 > 0.3 ? "🌧️ βρέχει τώρα" : (rain.next3>0.5 ? "⛅ αναμένεται βροχή" : "☀️ δεν βρέχει");
+      const rainingNow = rain.past3 > 0.3 ? "🌧️ μοντέλο: υετός προηγούμενων ωρών" : (rain.next3>0.5 ? "⛅ μοντέλο: αναμένεται βροχή" : "☀️ μοντέλο: χαμηλός υετός");
       const wetLab = {0.20:'Ξηρό',0.35:'Μέτριο',0.50:'Υγρό',0.65:'Πολύ υγρό'}[nearestWetnessOption(autoWetness())] || '—';
-      n('ffLiveStatus').innerHTML = `✅ ${rainingNow} · βροχή 3h: <b>${fmt(rain.past3,1)} mm</b> · πρόγνωση 3h: ${fmt(rain.next3,1)} mm · έδαφος: ${wetLab} · παροχή${liveQ!=null?' (GloFAS live)':' (default)'}: <b>${fmt(liveQ!=null?liveQ:r.baseQDefault,1)} m³/s</b> · ${new Date().toLocaleTimeString('el-GR')}`;
+      n('ffLiveStatus').innerHTML = `🟡 ${rainingNow} · Open-Meteo 3h: <b>${fmt(rain.past3,1)} mm (μοντέλο)</b> · επόμενες 3h: ${fmt(rain.next3,1)} mm (πρόγνωση) · υγρασία εδάφους: ${wetLab} (μοντέλο) · παροχή${liveQ!=null?' GloFAS ημερήσια (μοντέλο)':' προεπιλεγμένη τιμή'}: <b>${fmt(liveQ!=null?liveQ:r.baseQDefault,1)} m³/s</b> · ανάκτηση ${new Date().toLocaleTimeString('el-GR')}`;
       try{ if(typeof ffApplyHcmrBaseQ==='function') ffApplyHcmrBaseQ(); }catch(_e){}
     }catch(e){
       n('ffLiveStatus').textContent = "⚠️ Δεν ήταν δυνατή η ανάκτηση ζωντανής βροχής τώρα — χρησιμοποιήστε χειροκίνητο σενάριο ή δοκιμάστε ξανά.";
