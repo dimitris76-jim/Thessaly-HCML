@@ -8154,7 +8154,7 @@ async function fetchIsRainingNow(){
       if(ob){ob.style.borderColor='rgba(34,197,94,0.4)';ob.style.background='rgba(8,28,18,0.85)';}
     }else{
       if(statusEl){statusEl.textContent='ΜΗ ΔΙΑΘΕΣΙΜΟ — δεν επιβεβαιώθηκαν εγγραφές σταθμών Θεσσαλίας';statusEl.style.color='#facc15';}
-      if(detailEl) detailEl.innerHTML='Δεν εντοπίστηκαν σαφείς εγγραφές σταθμών Θεσσαλίας με ένδειξη υετού. Δεν γίνεται αντιστοίχιση από γειτονικό κείμενο ούτε fallback στο Open-Meteo. <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Άνοιγμα meteo.gr ↗</a>';
+      if(detailEl) detailEl.innerHTML='Δεν εντοπίστηκαν σαφείς εγγραφές σταθμών Θεσσαλίας με ένδειξη υετού. Η κατάσταση είναι μη διαθέσιμη — όχι «δεν βρέχει». Δεν γίνεται αντιστοίχιση από γειτονικό κείμενο ούτε fallback στο Open-Meteo. <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Άνοιγμα meteo.gr ↗</a>';
       if(boxEl){boxEl.style.borderColor='rgba(250,204,21,0.5)';boxEl.style.background='rgba(40,32,8,0.85)';}
       window._isRainingNow=null;
     }
