@@ -219,3 +219,11 @@ test("HCMR automatic readings and cache are cleared and cannot populate stage al
   assert.ok(html.includes("reading:null, readingTs:null, autoHcmr:false"));
   assert.match(html, /Δεν γίνεται αυτόματη συμπλήρωση ειδοποιήσεων ή υπολογισμών Q–h από HCMR/);
 });
+
+
+test("HCMR station selector updates the official external link without embedding station data", () => {
+  assert.match(html, /id="hcmlLiveStationSelect" class="hc-live-select" onchange="document\.getElementById\('hcmlLiveStationOpen'\)\.href=this\.value"/);
+  assert.match(html, /id="hcmlLiveStationOpen" href="https:\/\/hydro-stations\.hcmr\.gr\/station\/nomh\/realtime\//);
+  assert.doesNotMatch(html, /Η ζωντανή προβολή του Nomi εμφανίζεται παραπάνω/);
+  assert.doesNotMatch(html, /Η προβολή φορτώνει την επίσημη σελίδα του επιλεγμένου σταθμού/);
+});
