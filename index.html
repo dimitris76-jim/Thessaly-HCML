@@ -1308,8 +1308,8 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
         </select>
       </label>
       <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px" title="Ηχητική ειδοποίηση όταν ≥ L2">
-        <input type="checkbox" id="ffSoundAlert" checked style="accent-color:#f97316">
-        🔔 Ήχος ≥ L2
+        <input type="checkbox" id="ffSoundAlert" disabled style="accent-color:#f97316">
+        🔕 Ηχητικές ειδοποιήσεις απενεργοποιημένες
       </label>
       <span id="ffAutoStamp" class="live-sub" style="font-size:11px">—</span>
     </div>
@@ -1348,13 +1348,13 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       </div>
 
       <div style="margin-top:13px">
-        <div class="small">Εκτιμώμενος κίνδυνος</div>
+        <div class="small">Πειραματικός δείκτης σεναρίου · όχι επιχειρησιακό επίπεδο</div>
         <div id="ffLevel" class="ff-level">—</div>
         <div class="ff-meter"><span id="ffMeter"></span></div>
       </div>
 
       <div style="margin-top:14px">
-        <div class="small" style="margin-bottom:5px">Επιχειρησιακή αλυσίδα</div>
+        <div class="small" style="margin-bottom:5px">Απεικόνιση υποθετικού σεναρίου</div>
         <div id="ffNodes"></div>
       </div>
 
@@ -1389,7 +1389,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
 
     <div>
       <div class="ff-kpi" style="height:100%">
-        <div class="small">🎯 Πιλοτική εκτίμηση</div>
+        <div class="small">🎯 Πειραματικό υδρολογικό σενάριο</div>
         <div style="font-size:26px;font-weight:800;margin:8px 0" id="ffArrival">—</div>
         <div class="small" id="ffArrivalLabel">εκτιμώμενος χρόνος μέχρι το κατάντη σημείο</div>
 
@@ -1397,7 +1397,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
 
         <div class="ff-kpis">
           <div class="ff-kpi"><div class="ff-label">Λεκάνη αναφοράς</div><div class="ff-value" style="font-size:16px" id="ffAreaKm2">—</div></div>
-          <div class="ff-kpi"><div class="ff-label">Confidence</div><div class="ff-value" id="ffConfidence" style="font-size:16px">—</div></div>
+          <div class="ff-kpi"><div class="ff-label">Εγκυρότητα / βαθμονόμηση</div><div class="ff-value" id="ffConfidence" style="font-size:16px">—</div></div>
         </div>
 
         <div class="ff-warning">
@@ -11666,9 +11666,9 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     n('ffIntensity').textContent=fmt(intensity,1)+" mm/h";
     n('ffEffectiveRain').textContent=fmt(Pe,1)+" mm";
     n('ffPeakQ').textContent=fmt(peakQ,0)+" m³/s";
-    n('ffArrival').textContent = P<=0.5 ? "— (δεν βρέχει)" : fmt(arrivalH*60,0)+" λεπτά";
+    n('ffArrival').textContent = P<=0.5 ? "— (χωρίς σημαντικό μοντελικό υετό)" : fmt(arrivalH*60,0)+" λεπτά · εκτίμηση";
     n('ffArrivalLabel').textContent = "εκτιμώμενος χρόνος μέχρι: "+r.nodes[r.nodes.length-1].name;
-    n('ffConfidence').textContent=fmt(confidence,0)+"%";
+    n('ffConfidence').textContent="ΜΗ ΕΠΙΚΥΡΩΜΕΝΟ";
     n('ffAreaKm2').textContent=fmt(r.areaKm2,1)+" km²*";
     n('ffLevel').textContent=level;
     n('ffLevel').style.color=getComputedStyle(document.documentElement).getPropertyValue(
@@ -12029,8 +12029,8 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 
   window.ffRefreshLive = async function(){
     const r=currentRiver();
-    n('ffRainLabel').textContent = "Βροχή λεκάνης, τελευταίες 3h (mm)";
-    n('ffBaseQLabel').textContent = "Αρχική παροχή "+r.label.split(':')[0].split('→')[0].trim()+" (m³/s)";
+    n('ffRainLabel').textContent = "Μοντελική βροχόπτωση σημείου αναφοράς, προηγούμενες 3h (mm)";
+    n('ffBaseQLabel').textContent = "Αρχική παροχή — GloFAS (μοντέλο) / HCMR Q–h (εκτίμηση) (m³/s)";
     if(!isLiveMode()){ calc(); return; }
     n('ffLiveStatus').textContent = "⏳ Ανάκτηση μοντελικής βροχής (Open-Meteo) και ημερήσιας παροχής (GloFAS)…";
     try{
@@ -12041,7 +12041,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       n('ffDuration').value = 3;
       n('ffWetness').value = nearestWetnessOption(autoWetness());
       n('ffBaseQ').value = (liveQ!=null ? liveQ : r.baseQDefault).toFixed(1);
-      const rainingNow = rain.past3 > 0.3 ? "🌧️ μοντέλο: υετός προηγούμενων ωρών" : (rain.next3>0.5 ? "⛅ μοντέλο: αναμένεται βροχή" : "☀️ μοντέλο: χαμηλός υετός");
+      const rainingNow = rain.past3 > 0.3 ? "🌧️ μοντέλο: υετός προηγούμενων ωρών" : (rain.next3>0.5 ? "⛅ μοντέλο: αναμένεται βροχή" : "☀️ μοντέλο: χαμηλός εκτιμώμενος υετός (δεν τεκμηριώνει απουσία βροχής)");
       const wetLab = {0.20:'Ξηρό',0.35:'Μέτριο',0.50:'Υγρό',0.65:'Πολύ υγρό'}[nearestWetnessOption(autoWetness())] || '—';
       n('ffLiveStatus').innerHTML = `🟡 ${rainingNow} · Open-Meteo 3h: <b>${fmt(rain.past3,1)} mm (μοντέλο)</b> · επόμενες 3h: ${fmt(rain.next3,1)} mm (πρόγνωση) · υγρασία εδάφους: ${wetLab} (μοντέλο) · παροχή${liveQ!=null?' GloFAS ημερήσια (μοντέλο)':' προεπιλεγμένη τιμή'}: <b>${fmt(liveQ!=null?liveQ:r.baseQDefault,1)} m³/s</b> · ανάκτηση ${new Date().toLocaleTimeString('el-GR')}`;
       try{ if(typeof ffApplyHcmrBaseQ==='function') ffApplyHcmrBaseQ(); }catch(_e){}
@@ -12109,7 +12109,10 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     else if(txt.indexOf('L3') >= 0 || txt.indexOf('ALERT') >= 0) sevKey = 'L3';
     else if(txt.indexOf('L2') >= 0 || txt.indexOf('WARNING') >= 0) sevKey = 'L2';
     if(!sevKey){ ffLastAlertLevel = null; return; }
-    // Only beep when level rises or first time
+    // The L0–L4 values are experimental scenario classes, not operational alerts.
+    // Sound and title notifications are intentionally disabled until calibration/validation.
+    ffLastAlertLevel = sevKey;
+    return;
     const rank = {L2:2, L3:3, L4:4};
     const prevRank = ffLastAlertLevel ? rank[ffLastAlertLevel] : 0;
     if(rank[sevKey] > prevRank || ffLastAlertLevel === null){
