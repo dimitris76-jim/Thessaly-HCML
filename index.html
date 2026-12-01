@@ -1156,9 +1156,9 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
         <a class="link-btn" href="https://civilprotection.gov.gr/arxeio-imerision-xartwn" target="_blank" rel="noopener">Αρχείο χαρτών ΠΠ ↗</a>
       </div>
       <div class="kpi">
-        <b>🌧️ Υετός (Θεσσαλία)</b><span class="badge badge-live">live</span>
+        <b>🌧️ Καταγεγραμμένη βροχή (Θεσσαλία)</b><span class="badge badge-live">live</span>
         <div class="live-value" id="precip-value">—</div>
-        <div class="live-sub" id="precip-sub">24h / 48h · συνδυασμός με GloFAS</div>
+        <div class="live-sub" id="precip-sub">meteo.gr · πραγματικές καταγραφές σταθμών</div>
         <a class="link-btn" href="https://www.meteo.gr/" target="_blank" rel="noopener">meteo.gr ↗</a>
         <a class="link-btn" href="https://hydro-stations.hcmr.gr/" target="_blank" rel="noopener">HCMR hydro ↗</a>
       </div>
@@ -8106,6 +8106,8 @@ function renderMeteoRainGaugeObservations(){
   const precSub=document.getElementById('rg-precip-sub');
   const updEl=document.getElementById('rg-updated');
   const wetListEl=document.getElementById('rgWetList');
+  const overviewRainEl=document.getElementById('precip-value');
+  const overviewRainSub=document.getElementById('precip-sub');
   const cities=typeof getRainGaugeStations==='function'?getRainGaugeStations():[];
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').toUpperCase().trim();
   const results=hits.map(hit=>{
@@ -8125,6 +8127,8 @@ function renderMeteoRainGaugeObservations(){
   if(precEl) precEl.textContent='—';
   if(precSub) precSub.textContent='Δεν παρέχεται πρόγνωση υετού';
   if(updEl) updEl.textContent='meteo.gr · '+(state.updatedAt?new Date(state.updatedAt).toLocaleTimeString('el-GR'):'—');
+  if(overviewRainEl) overviewRainEl.textContent=state.status==='unavailable'?'—':(maxRate!==null?maxRate.toFixed(1)+' mm/h':'0 mm/h');
+  if(overviewRainSub) overviewRainSub.textContent=state.status==='unavailable'?'meteo.gr · μη διαθέσιμη πραγματική καταγραφή':(maxRate!==null?'meteo.gr · '+maxName+' · μέγιστη καταγεγραμμένη ένταση':'meteo.gr · δεν καταγράφεται βροχή');
   if(wetListEl){
     if(state.status==='unavailable') wetListEl.innerHTML='<div class="note">Δεν είναι διαθέσιμες νέες πραγματικές καταγραφές meteo.gr. Δεν εμφανίζονται εκτιμήσεις μοντέλου.</div>';
     else if(results.length) wetListEl.innerHTML='<div class="note"><b>Επιβεβαιωμένες καταγραφές:</b> '+results.map(x=>x.name+(x.rate!==null?' '+x.rate.toFixed(1)+' mm/h':'')).join(' · ')+'</div>';
@@ -10696,7 +10700,6 @@ async function refreshLiveData(opts){
       run(fetchFlood),
       run(fetchMeteoalarm),
       run(fetchShortTermWeather).then(function(){ return run(fetchApproachingStorms); }),
-      run(fetchPrecipThessaly),
       run(fetchIsRainingNow)
     ]);
     if(typeof updatePhenomenaTicker === 'function') updatePhenomenaTicker();
