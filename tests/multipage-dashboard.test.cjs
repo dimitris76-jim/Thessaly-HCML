@@ -204,3 +204,11 @@ test("saving stage alert thresholds preserves HCMR provenance and original measu
   assert.match(html, /autoHcmr: keepAutoHcmr/);
   assert.match(html, /data-auto-hcmr=/);
 });
+
+
+test("HCMR refresh reports fresh and stale station counts separately", () => {
+  assert.match(html, /const freshCount = thessalyRows\.filter/);
+  assert.match(html, /const staleCount = thessalyRows\.length - freshCount/);
+  assert.match(html, /πρόσφατες ≤180′:/);
+  assert.match(html, /παλιές\/χωρίς χρόνο:/);
+});
