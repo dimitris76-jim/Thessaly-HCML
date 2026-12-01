@@ -66,3 +66,9 @@ test("uses the multi-hazard dashboard title and mobile browser metadata", () => 
   assert.match(html, /name="description"/);
   assert.match(html, /name="theme-color" content="#07101c"/);
 });
+
+test("styles the operational page and its quick-navigation category", () => {
+  assert.match(html, /--cat-ops:\\s*#94a3b8/);
+  assert.match(html, /section\\.card\\[data-cat="ops"\\]/);
+  assert.match(html, /qn-group\\[data-cat="ops"\\] \\.qn-label/);
+});
