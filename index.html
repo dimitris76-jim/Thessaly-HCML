@@ -12389,7 +12389,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
   <article class="hc-panel"><div class="hc-panel-title">ΥΔΡΟΓΡΑΦΗΜΑ / ΧΡΟΝΟΣΕΙΡΑ <span class="hc-tag" id="hcVisualChartStatus">ΕΠΙΣΗΜΟ GRAFANA</span></div><div class="hc-live-source" id="hcmlStationLive">
     <div class="hc-live-source-head"><div><b>ΕΠΙΣΗΜΗ ΠΗΓΗ ΕΛΚΕΘΕ · ΘΕΣΣΑΛΙΑ</b><small>Επιλογή σταθμού και προβολή της επίσημης σελίδας πραγματικού χρόνου</small></div>
      <label class="hc-station-select-label" for="hcmlLiveStationSelect">Σταθμός</label>
-     <select id="hcmlLiveStationSelect" class="hc-live-select">
+     <select id="hcmlLiveStationSelect" class="hc-live-select" onchange="document.getElementById('hcmlLiveStationOpen').href=this.value">
       <option value="https://hydro-stations.hcmr.gr/station/gorgogyrh-trikalon/realtime/">Gorgogiri · Κεφαλοπόταμος</option>
       <option value="https://hydro-stations.hcmr.gr/station/flamouli/realtime/">Flamouli · Ληθαίος</option>
       <option value="https://hydro-stations.hcmr.gr/station/lithaios/realtime/">Lithaios · Ληθαίος</option>
@@ -12410,9 +12410,8 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
      <a class="hc-link" id="hcmlLiveStationOpen" href="https://hydro-stations.hcmr.gr/station/nomh/realtime/" target="_blank" rel="noopener noreferrer">Άνοιγμα επίσημης πηγής ↗</a>
     </div>
     <div class="hc-section-note">Η ζωντανή προβολή ανοίγει απευθείας στον ιστότοπο του ΕΛΚΕΘΕ. Το HCML δεν ενσωματώνει ούτε αντιγράφει αυτόματα το περιεχόμενο της πηγής.</div>
-    <div class="hc-section-note">Η προβολή φορτώνει την επίσημη σελίδα του επιλεγμένου σταθμού. Αν ο εξωτερικός ιστότοπος δεν επιτρέπει ενσωμάτωση, χρησιμοποίησε το κουμπί «Άνοιγμα επίσημης πηγής». Δεν γίνεται αντιγραφή ή επεξεργασία μετρήσεων.</div>
    </div>
-   <div id="hcVisualObservationSummary" class="hc-chart-empty">Δεν έχουν εισαχθεί ακόμη τοπικά αρχεία CSV. Η ζωντανή προβολή του Nomi εμφανίζεται παραπάνω από την επίσημη πηγή.</div><div id="hcVisualChart" class="hc-data-chart" aria-live="polite"></div><div class="hc-actions"><a class="hc-action" href="#thessalyFloodMonitor">Εισαγωγή αρχείου CSV</a></div></article>
+   <div id="hcVisualObservationSummary" class="hc-chart-empty">Δεν έχει ενσωματωθεί ζωντανή ροή μετρήσεων. Επίλεξε σταθμό και άνοιξε την επίσημη σελίδα του ΕΛΚΕΘΕ. Για ανάλυση στο HCML, εισήγαγε εξουσιοδοτημένο αρχείο CSV.</div><div id="hcVisualChart" class="hc-data-chart" aria-live="polite"></div><div class="hc-actions"><a class="hc-action" href="#thessalyFloodMonitor">Εισαγωγή αρχείου CSV</a></div></article>
   <article class="hc-panel"><div class="hc-panel-title">ΕΙΔΟΠΟΙΗΣΕΙΣ &amp; ΕΠΙΠΤΩΣΕΙΣ ΚΑΙΡΟΥ <span class="hc-tag">ΜΗ ΣΥΝΔΕΔΕΜΕΝΟ</span></div>
    <div class="hc-alert"><span class="hc-alert-icon">ⓘ</span><div><b>Δεν υπάρχουν ενεργές ειδοποιήσεις HCML</b><small>Δεν έχει συνδεθεί ακόμη επιχειρησιακή ροή ειδοποιήσεων ή βαθμονομημένα όρια συναγερμού.</small></div></div>
    <svg class="hc-map-mini" viewBox="0 0 420 150" role="img" aria-label="Σχηματική μικροαπεικόνιση ποτάμιου τοπίου"><path d="M0 25L110 0 170 45 260 15 420 35V150H0Z" fill="#173c36"/><path d="M-10 110C70 60 100 120 175 85S285 35 430 95" fill="none" stroke="#3b9bc0" stroke-width="19"/><path d="M-10 110C70 60 100 120 175 85S285 35 430 95" fill="none" stroke="#82d8ed" stroke-width="2" stroke-dasharray="7 7"/><g fill="#55d69a" stroke="#d9fff0" stroke-width="2"><circle cx="85" cy="83" r="5"/><circle cx="205" cy="72" r="5"/><circle cx="330" cy="72" r="5"/></g><text x="12" y="18" fill="#dceef6" font-size="10">ΣΧΗΜΑΤΙΚΗ ΑΠΕΙΚΟΝΙΣΗ</text></svg>
