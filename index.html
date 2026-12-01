@@ -3133,10 +3133,10 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
 
 <section class="card" style="margin-top:14px;border-color:rgba(56,189,248,0.4);box-shadow:0 0 20px rgba(56,189,248,0.08)" id="rainGaugesSection" data-cat="flood">
     <div class="refresh-row">
-      <h2 style="margin:0">🌧️ Υετός Θεσσαλίας — μοντελική εκτίμηση & πραγματικές καταγραφές</h2>
+      <h2 style="margin:0">🌧️ LIVE Βροχή — Θεσσαλία · πραγματικές καταγραφές</h2>
       <div>
-        <span class="badge badge-manual">OPEN-METEO · 17 ΣΗΜΕΙΑ ΑΝΑΦΟΡΑΣ</span>
-        <button type="button" onclick="typeof fetchRainGaugesThessaly==='function'&&fetchRainGaugesThessaly();typeof fetchIsRainingNow==='function'&&fetchIsRainingNow()">🔄 Ανανέωση</button>
+        <span class="badge badge-manual">meteo.gr · ΠΡΑΓΜΑΤΙΚΕΣ ΚΑΤΑΓΡΑΦΕΣ</span>
+        <button type="button" onclick="typeof fetchRainGaugesThessaly==='function'&&fetchRainGaugesThessaly()">🔄 Ανανέωση</button>
         <a class="link-btn" href="https://www.meteo.gr/israiningnow.cfm" target="_blank" rel="noopener">meteo Τώρα βρέχει ↗</a>
         <a class="link-btn" href="https://www.meteo.gr/Gmap.cfm" target="_blank" rel="noopener">meteo σταθμοί ↗</a>
         <a class="link-btn" href="https://www.windy.com/-Rain-rain?rain,39.55,22.15,8" target="_blank" rel="noopener">Windy radar ↗</a>
@@ -3144,7 +3144,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       </div>
     </div>
     <div class="note" style="margin-bottom:10px">
-      Διαχωρισμός δύο πηγών: <b>meteo.gr</b> για πραγματικές καταγραφές σταθμών (μόνο όταν επιβεβαιώνονται από τη σελίδα πηγής) και <b>Open-Meteo</b> για μοντελική εκτίμηση τρέχουσας κατάστασης / ωριαίου υετού στα σημεία αναφοράς. Τα σημεία Open-Meteo δεν είναι βροχόμετρα. Δεν αντικαθιστά ΕΜΥ / 112.
+      Η ενότητα εμφανίζει αποκλειστικά πραγματικές καταγραφές σταθμών από το meteo.gr. Οι προγνώσεις και οι μοντελικές εκτιμήσεις δεν χρησιμοποιούνται στις κάρτες, στη σύνοψη ή στον χάρτη LIVE βροχής.
     </div>
     <div id="rainOpsBrief" style="margin-bottom:12px;padding:14px 16px;border-radius:12px;border:1px solid rgba(56,189,248,0.45);background:rgba(8,24,40,0.9)">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
@@ -3171,24 +3171,24 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <div id="rainSimBanner" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:8px;border:1px dashed #facc15;background:rgba(250,204,21,0.08);font-size:13px;color:#fde68a"></div>
     <div class="kpis" style="margin-bottom:12px">
       <div class="kpi">
-        <b>Μέγ. μοντελικός υετός ώρας</b>
+        <b>Μέγιστη καταγεγραμμένη ένταση</b>
         <div class="live-value" id="rg-rate-value">—</div>
-        <div class="live-sub" id="rg-rate-sub">Open-Meteo · mm ανά ώρα (μοντελικό)</div>
+        <div class="live-sub" id="rg-rate-sub">meteo.gr · πραγματική καταγραφή</div>
       </div>
       <div class="kpi">
-        <b>Σημεία με μοντελική εκτίμηση υετού</b>
+        <b>Σταθμοί με καταγεγραμμένη βροχή</b>
         <div class="live-value" id="rg-wet-count">—</div>
-        <div class="live-sub" id="rg-wet-sub">μοντελικά σημεία αναφοράς</div>
+        <div class="live-sub" id="rg-wet-sub">πραγματικές καταγραφές meteo.gr</div>
       </div>
       <div class="kpi">
-        <b>Διάρκεια (εκτίμ.)</b>
+        <b>Διάρκεια καταγραφής</b>
         <div class="live-value" id="rg-duration-value">—</div>
-        <div class="live-sub" id="rg-duration-sub">συνεχόμενες ώρες με βροχή</div>
+        <div class="live-sub" id="rg-duration-sub">Δεν παρέχεται από το meteo.gr</div>
       </div>
       <div class="kpi">
-        <b>Υετός επόμενες 6h</b>
+        <b>Πρόγνωση υετού 6h</b>
         <div class="live-value" id="rg-precip-value">—</div>
-        <div class="live-sub" id="rg-precip-sub">mm · μέγ. σημείο</div>
+        <div class="live-sub" id="rg-precip-sub">Δεν παρέχεται από τις πραγματικές καταγραφές</div>
       </div>
     </div>
     <div id="rainGaugeAlertBox" role="button" tabindex="0"
@@ -3204,7 +3204,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       <span style="color:#f87171">■</span> &gt;30 ραγδαία
     </div>
     <div class="refresh-row" style="margin-bottom:8px">
-      <h3 style="margin:0">Χάρτης &amp; κάρτες μοντελικών σημείων</h3>
+      <h3 style="margin:0">Χάρτης &amp; κάρτες πραγματικών καταγραφών</h3>
       <div>
         <button type="button" onclick="fetchRainGaugesThessaly()">🔄 Ανανέωση</button>
         <button type="button" onclick="simulateIntenseRainfall('moderate')">🧪 Μέτρια</button>
@@ -3224,7 +3224,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <div id="rgDetailsBody" class="collapse-body open" style="display:block">
       <div id="rgCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px"></div>
       <div class="note" style="margin-top:12px">
-        Εκτίμηση Open-Meteo · ωριαίο υετό + πρόγνωση έως 12h. Διασταύρωση με meteo.gr / Windy / ΕΜΥ / 112.
+        Πηγή: meteo.gr · οι ενδείξεις αφορούν καταγραφές σταθμών και όχι πρόγνωση.
       </div>
     </div>
   </section>
@@ -8045,6 +8045,7 @@ async function fetchIsRainingNow(){
     if(ob){ob.style.borderColor='rgba(250,204,21,0.5)';ob.style.background='rgba(40,32,8,0.85)';}
     if(typeof updateTopRainBanner==='function') updateTopRainBanner(null);
   }
+  if(typeof renderRainGaugeAlertUI==='function') renderRainGaugeAlertUI();
 }
 async function fetchRainGaugesThessaly(){
   // Η ενότητα LIVE εμφανίζει μόνο πραγματικές καταγραφές σταθμών meteo.gr.
