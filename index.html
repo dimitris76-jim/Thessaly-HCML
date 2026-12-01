@@ -1342,9 +1342,9 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       </div>
 
       <div style="margin-top:13px" class="ff-kpis">
-        <div class="ff-kpi"><div class="ff-label">Ένταση</div><div class="ff-value" id="ffIntensity">—</div></div>
-        <div class="ff-kpi"><div class="ff-label">Ενεργός βροχή</div><div class="ff-value" id="ffEffectiveRain">—</div></div>
-        <div class="ff-kpi"><div class="ff-label">Εκτιμώμενη αιχμή</div><div class="ff-value" id="ffPeakQ">—</div></div>
+        <div class="ff-kpi"><div class="ff-label">Ένταση μοντελικής εισόδου</div><div class="ff-value" id="ffIntensity">—</div></div>
+        <div class="ff-kpi"><div class="ff-label">Ενεργός βροχή σεναρίου</div><div class="ff-value" id="ffEffectiveRain">—</div></div>
+        <div class="ff-kpi"><div class="ff-label">Υπολογιστική αιχμή σεναρίου</div><div class="ff-value" id="ffPeakQ">—</div></div>
       </div>
 
       <div style="margin-top:13px">
@@ -11648,11 +11648,11 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     );
 
     let level, cls;
-    if(severity<.20){level="🟢 L0 — NORMAL";cls="green";}
-    else if(severity<.40){level="🟡 L1 — WATCH";cls="yellow";}
-    else if(severity<.62){level="🟠 L2 — WARNING";cls="orange";}
-    else if(severity<.82){level="🔴 L3 — ALERT";cls="red";}
-    else {level="🚨 L4 — CRITICAL";cls="red";}
+    if(severity<.20){level="🟢 S0 — ΧΑΜΗΛΟ ΣΕΝΑΡΙΟ";cls="green";}
+    else if(severity<.40){level="🟡 S1 — ΠΑΡΑΚΟΛΟΥΘΗΣΗ ΣΕΝΑΡΙΟΥ";cls="yellow";}
+    else if(severity<.62){level="🟠 S2 — ΑΥΞΗΜΕΝΟ ΣΕΝΑΡΙΟ";cls="orange";}
+    else if(severity<.82){level="🔴 S3 — ΥΨΗΛΟ ΣΕΝΑΡΙΟ";cls="red";}
+    else {level="🚨 S4 — ΠΟΛΥ ΥΨΗΛΟ ΣΕΝΑΡΙΟ";cls="red";}
 
     // Confidence: based on data quality factors (prototype weights)
     let conf = 38;
@@ -11667,7 +11667,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     n('ffEffectiveRain').textContent=fmt(Pe,1)+" mm";
     n('ffPeakQ').textContent=fmt(peakQ,0)+" m³/s";
     n('ffArrival').textContent = P<=0.5 ? "— (χωρίς σημαντικό μοντελικό υετό)" : fmt(arrivalH*60,0)+" λεπτά · εκτίμηση";
-    n('ffArrivalLabel').textContent = "εκτιμώμενος χρόνος μέχρι: "+r.nodes[r.nodes.length-1].name;
+    n('ffArrivalLabel').textContent = "πειραματική χρονική εκτίμηση μέχρι: "+r.nodes[r.nodes.length-1].name;
     n('ffConfidence').textContent="ΜΗ ΕΠΙΚΥΡΩΜΕΝΟ";
     n('ffAreaKm2').textContent=fmt(r.areaKm2,1)+" km²*";
     n('ffLevel').textContent=level;
@@ -11676,7 +11676,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     );
     n('ffMeter').style.width=(severity*100).toFixed(0)+"%";
     n('ffMeter').style.background=`var(--${cls})`;
-    // Prominent strip when L2+
+    // Scenario information strip only; this is not an operational alert.
     let strip = n('ffAlertStrip');
     if(!strip){
       strip = document.createElement('div');
@@ -11692,7 +11692,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       strip.style.border = '1px solid ' + (severity>=0.82?'rgba(239,68,68,.5)':severity>=0.62?'rgba(239,68,68,.35)':'rgba(249,115,22,.4)');
       strip.style.background = severity>=0.82?'rgba(239,68,68,.15)':severity>=0.62?'rgba(239,68,68,.10)':'rgba(249,115,22,.10)';
       strip.style.color = severity>=0.62?'#fca5a5':'#fdba74';
-      strip.innerHTML = `🔴 <b>${level}</b> · Confidence ${fmt(confidence,0)}% · εκτιμώμενη άφιξη σε <b>${dest}</b> σε ~${eta}′ · παροχή αιχμής ~${fmt(peakQ,0)} m³/s`;
+      strip.innerHTML = `🧪 <b>${level}</b> · Μη επικυρωμένο σενάριο · ενδεικτικός χρόνος στο <b>${dest}</b>: ~${eta}′ · υπολογιστική αιχμή ~${fmt(peakQ,0)} m³/s`;
     } else {
       strip.style.display = 'none';
     }
