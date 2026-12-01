@@ -72,3 +72,71 @@ test("styles the operational page and its quick-navigation category", () => {
   assert.match(html, /section\.card\[data-cat="ops"\]/);
   assert.match(html, /qn-group\[data-cat="ops"\] \.qn-label/);
 });
+
+
+test("flood page explains the difference between observations, model estimates and scenarios", () => {
+  assert.match(html, /id="floodDataProvenance" data-cat="flood"/);
+  assert.match(html, /ΠΡΑΓΜΑΤΙΚΕΣ ΠΑΡΑΤΗΡΗΣΕΙΣ/);
+  assert.match(html, /ΜΟΝΤΕΛΑ \/ ΠΡΟΓΝΩΣΕΙΣ/);
+  assert.match(html, /ΧΕΙΡΟΚΙΝΗΤΕΣ ΠΑΡΑΤΗΡΗΣΕΙΣ/);
+  assert.match(html, /Η ώρα ανάκτησης από το dashboard δεν είναι κατ’ ανάγκη η ώρα της μέτρησης/);
+});
+
+test("Open-Meteo rainfall points are clearly model estimates on the flood page", () => {
+  assert.match(html, /id="rainGaugesSection" data-cat="flood"/);
+  assert.doesNotMatch(html, /id="rainGaugesSection" data-cat="weather"/);
+  assert.match(html, /OPEN-METEO · 17 ΣΗΜΕΙΑ ΑΝΑΦΟΡΑΣ/);
+  assert.match(html, /Μέγ\. μοντελικός υετός ώρας/);
+  assert.match(html, /μοντελικά σημεία αναφοράς/);
+  assert.match(html, /if\(rateSub\) rateSub\.textContent[\s\S]*μοντελικό Open-Meteo/);
+  assert.match(html, /if\(opsStatus\)\{opsStatus\.textContent='ΕΚΤΙΜΗΣΗ — όχι επιβεβαιωμένη πραγματική βροχή'/);
+});
+
+test("meteo.gr observation parser distinguishes no report from unavailable data", () => {
+  assert.match(html, /Έλεγχος σελίδας παρατηρήσεων meteo\.gr/);
+  assert.match(html, /ΠΑΡΑΤΗΡΗΣΗ — ένδειξη υετού σε/);
+  assert.match(html, /ΧΩΡΙΣ ΕΝΔΕΙΞΗ — δεν εμφανίζονται σταθμοί με βροχή/);
+  assert.match(html, /Αυτό δεν τεκμηριώνει απουσία βροχής σε όλη τη Θεσσαλία/);
+  assert.match(html, /Η κατάσταση είναι μη διαθέσιμη — όχι «δεν βρέχει»/);
+});
+
+test("GloFAS tables and warning labels identify model output rather than measurements", () => {
+  assert.match(html, /GloFAS \/ ECMWF ποτάμια<\/b><span class="badge badge-manual">ΜΟΝΤΕΛΟ/);
+  assert.match(html, /Μοντελική ημερήσια παροχή · όχι μετρημένη στάθμη ή παροχή/);
+  assert.match(html, /Ημερήσια παροχή μοντέλου \(m³\/s\)/);
+  assert.match(html, /ΙΣΧΥΡΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ GloFAS/);
+  assert.match(html, /Δεν αποδεικνύει απουσία πλημμυρικού κινδύνου/);
+});
+
+test("forecast engine labels Open-Meteo and GloFAS inputs as modelled data", () => {
+  assert.match(html, /Αυτόματη ανάκτηση μοντελικών δεδομένων \(GloFAS \+ Open-Meteo\)/);
+  assert.match(html, /μοντέλο: υετός προηγούμενων ωρών/);
+  assert.match(html, /Open-Meteo 3h:[\s\S]*mm \(μοντέλο\)/);
+  assert.match(html, /GloFAS ημερήσια \(μοντέλο\)/);
+});
+
+test("HCMR table never substitutes stations from other river basins for Thessaly", () => {
+  assert.match(html, /const list = thess;/);
+  assert.doesNotMatch(html, /const list = thess\.length \? thess : rows\.slice/);
+  assert.match(html, /Δεν εμφανίζονται σταθμοί άλλων περιοχών ως υποκατάστατο/);
+  assert.match(html, /const thessalyRows = renderHcmrLiveTable\(rows\)/);
+});
+
+test("HCMR measurement age and stage alerts use station measurement timestamps", () => {
+  assert.match(html, /const ts = value\.ts \? Date\.parse\(value\.ts\) : NaN/);
+  assert.match(html, /ηλικία μέτρησης:/);
+  assert.match(html, /const measuredAt = r\.ts \? Date\.parse\(r\.ts\) : NaN/);
+  assert.match(html, /readingTs: measuredAt, autoHcmr: true/);
+  assert.match(html, /Date\.now\(\)-ts > 180\*60\*1000/);
+});
+
+test("HCMR observed water level is distinguished from Q-h derived discharge", () => {
+  assert.match(html, /στάθμη \(m\)/);
+  assert.match(html, /εκτίμηση από καμπύλη στάθμης–παροχής \(Q–h\), όχι άμεση μέτρηση παροχής/);
+  assert.match(html, /στάθμη .* → Q≈[\s\S]*εκτίμηση από Q–h καμπύλη/);
+});
+
+test("manual CSV observations are explicitly session-only and not automatic telemetry", () => {
+  assert.match(html, /χειροκίνητα εισαγόμενων παρατηρήσεων/);
+  assert.match(html, /δεν αποτελούν αυτόματη τηλεμετρία/);
+});
