@@ -209,6 +209,12 @@ test("HCMR automated Grafana/API ingestion is disabled pending source authorizat
   assert.doesNotMatch(html, /hcmr-proxy\.tsaknaki8\.workers\.dev/);
   assert.doesNotMatch(html, /id="hcmrWlChangeFrame"/);
   assert.doesNotMatch(html, /id="hcmlLiveStationFrame"/);
+  assert.doesNotMatch(html, /id="hcmrFrame"/);
+  assert.doesNotMatch(html, /ρυθμισμένου Worker\\/proxy/);
+  assert.match(html, /ΕΞΩΤΕΡΙΚΗ ΠΗΓΗ/);
+  assert.match(html, /ΑΠΕΝΕΡΓΟΠΟΙΗΜΕΝΗ.*Δεν εκτελούνται αιτήματα Grafana\\/API ή proxy/);
+  assert.match(html, /ΑΝΕΝΕΡΓΗ.*Δεν αποθηκεύονται μετρήσεις HCMR/);
+  assert.match(html, /https:\\/\\/grafana\\.ath\\.hcmr\\.gr\\/d\\/XUhqfszIk/);
   assert.match(html, /Άνοιγμα επίσημης πηγής ΕΛΚΕΘΕ/);
 });
 
@@ -226,4 +232,12 @@ test("HCMR station selector updates the official external link without embedding
   assert.match(html, /id="hcmlLiveStationOpen" href="https:\/\/hydro-stations\.hcmr\.gr\/station\/nomh\/realtime\//);
   assert.doesNotMatch(html, /Η ζωντανή προβολή του Nomi εμφανίζεται παραπάνω/);
   assert.doesNotMatch(html, /Η προβολή φορτώνει την επίσημη σελίδα του επιλεγμένου σταθμού/);
+});
+
+
+test("HCMR Floods section has no misleading live-data or embedded Grafana placeholder", () => {
+  assert.match(html, /Δεν γίνεται αυτόματη ανάκτηση\\. Άνοιξε την επίσημη πλατφόρμα ΕΛΚΕΘΕ/);
+  assert.match(html, /Το HCML δεν πραγματοποιεί αυτόματη λήψη, αποθήκευση ή αναδημοσίευση/);
+  assert.doesNotMatch(html, /Φόρτωση πραγματικών μετρήσεων…/);
+  assert.doesNotMatch(html, /Οι αριθμοί στον πίνακα πάνω προέρχονται από το δημόσιο Grafana panel/);
 });
