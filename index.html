@@ -8127,7 +8127,7 @@ function renderMeteoRainGaugeObservations(){
   if(precEl) precEl.textContent='—';
   if(precSub) precSub.textContent='Δεν παρέχεται πρόγνωση υετού';
   if(updEl) updEl.textContent='meteo.gr · '+(state.updatedAt?new Date(state.updatedAt).toLocaleTimeString('el-GR'):'—');
-  if(overviewRainEl) overviewRainEl.textContent=state.status==='unavailable'?'—':(maxRate!==null?maxRate.toFixed(1)+' mm/h':'0 mm/h');
+  if(overviewRainEl) overviewRainEl.textContent=state.status==='unavailable'?'—':(maxRate!==null?maxRate.toFixed(1)+' mm/h':(state.status==='rain'?'Επιβεβαιωμένη βροχή':'0 mm/h'));
   if(overviewRainSub) overviewRainSub.textContent=state.status==='unavailable'?'meteo.gr · μη διαθέσιμη πραγματική καταγραφή':(maxRate!==null?'meteo.gr · '+maxName+' · μέγιστη καταγεγραμμένη ένταση':'meteo.gr · δεν καταγράφεται βροχή');
   if(wetListEl){
     if(state.status==='unavailable') wetListEl.innerHTML='<div class="note">Δεν είναι διαθέσιμες νέες πραγματικές καταγραφές meteo.gr. Δεν εμφανίζονται εκτιμήσεις μοντέλου.</div>';
