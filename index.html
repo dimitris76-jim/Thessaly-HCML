@@ -6356,17 +6356,20 @@ function parseHcmrGrafanaPayload(j){
   const values = (frames[0].data||{}).values || [];
   const idx = {};
   fields.forEach(function(f,i){ idx[f.name] = i; });
-  const n = values[0] ? values[0].length : 0;
+  const stationValues = values[idx['Station']];
+  if(!Array.isArray(stationValues)) throw new Error('missing Station field');
+  const n = stationValues.length;
   const rows = [];
   for(let i=0;i<n;i++){
-    const station = values[idx['Station']][i];
+    const station = stationValues[i];
+    if(!station) continue;
     const basin = values[idx['River basin']] ? values[idx['River basin']][i] : '';
     rows.push({
       station: station,
       basin: basin,
       status: values[idx['Status']] ? values[idx['Status']][i] : '',
       ts: values[idx['Last measurement (Athens)']] ? values[idx['Last measurement (Athens)']][i] : '',
-      age: values[idx['Age (min)']] ? values[idx['Age (min)']][i] : null,
+      age: values[idx['Age (min)']] ? Number(values[idx['Age (min)']][i]) : null,
       wl: values[idx['Latest WL (m)']] ? values[idx['Latest WL (m)']][i] : null,
       d2: values[idx['Change ~2h (cm)']] ? values[idx['Change ~2h (cm)']][i] : null,
       d3: values[idx['Change ~3h (cm)']] ? values[idx['Change ~3h (cm)']][i] : null,
@@ -6419,7 +6422,7 @@ function renderHcmrLiveTable(rows){
   list.forEach(function(r){
     window.lastHcmrLevels[r.station] = {
       wl: r.wl, d2: r.d2, d3: r.d3, d6: r.d6, d12: r.d12, rate: r.rate,
-      ts: r.ts, lat: r.lat, lon: r.lon, url: r.url, basin: r.basin
+      ts: r.ts, age: r.age, status: r.status, lat: r.lat, lon: r.lon, url: r.url, basin: r.basin
     };
   });
   function fmt(x,d){ return (x==null||!isFinite(x))?'—':Number(x).toLocaleString('el-GR',{maximumFractionDigits:d,minimumFractionDigits:d}); }
@@ -6436,15 +6439,18 @@ function renderHcmrLiveTable(rows){
   tbody.innerHTML = list.map(function(r){
     const href = r.url || ('https://hydro-stations.hcmr.gr/');
     const curve = (window.QH_RATING_CURVES||{})[r.station];
+    const measuredAt = r.ts ? Date.parse(r.ts) : NaN;
+    const ageMin = Number.isFinite(measuredAt) ? (Date.now()-measuredAt)/60000 : Infinity;
+    const fresh = Number.isFinite(measuredAt) && ageMin >= -5 && ageMin <= 180;
     let qTxt = '—';
-    if(curve && r.wl!=null && typeof window.qhDischarge==='function'){
+    if(fresh && curve && r.wl!=null && typeof window.qhDischarge==='function'){
       const q = window.qhDischarge(curve, r.wl);
       if(q!=null && isFinite(q)) qTxt = Math.round(q).toLocaleString('el-GR');
     }
     return '<tr>'
-      + '<td class="left"><b>'+r.station+'</b><br><span class="live-sub">'+ (r.basin||'') +'</span></td>'
+      + '<td class="left"><b>'+r.station+'</b><br><span class="live-sub">'+ (r.basin||'') +'</span><br><span class="live-sub" style="color:'+(fresh?'#fbbf24':'#f87171')+'">'+(fresh?'εντός ορίου ηλικίας · ποιότητα μη ελεγμένη':'παλιά/χωρίς έγκυρο χρόνο · δεν χρησιμοποιείται για Q–h')+'</span></td>'
       + '<td style="font-family:JetBrains Mono,monospace;font-weight:700">'+fmt(r.wl,3)+'</td>'
-      + '<td style="font-family:JetBrains Mono,monospace" title="Q από καμπύλη Q–h (πρωτότυπο)">'+qTxt+'</td>'
+      + '<td style="font-family:JetBrains Mono,monospace" title="Εκτίμηση Q–h μόνο όταν η παρατήρηση είναι έως 180 λεπτών">'+qTxt+'</td>'
       + '<td>'+deltaCell(r.d2)+'</td>'
       + '<td>'+deltaCell(r.d6)+'</td>'
       + '<td>'+deltaCell(r.d12)+'</td>'
@@ -6475,7 +6481,7 @@ window.refreshHcmrLive = async function(force){
       if(typeof refreshReliabilityPanel==='function') refreshReliabilityPanel();
     }catch(e){}
     if(stamp) stamp.textContent = '✅ HCMR · ανάκτηση '+new Date().toLocaleString('el-GR')+' · '+Object.keys(window.lastHcmrLevels||{}).length+' σταθμοί Θεσσαλίας';
-    if(note) note.innerHTML = 'Πραγματικές μετρήσεις από Grafana public API ΕΛΚΕΘΕ. Αυτόματη συμπλήρωση στα <a class="link-btn" style="display:inline" href="#stageAlertSection">Alerts στάθμης</a> και (όπου υπάρχει αντιστοίχιση) στο Flood Forecast Engine.';
+    if(note) note.innerHTML = 'Παρατηρήσεις τηλεμετρίας από Grafana public API ΕΛΚΕΘΕ. <b>Δεν έχει πραγματοποιηθεί έλεγχος ποιότητας των πρωτογενών δεδομένων.</b> Η ηλικία κάθε μέτρησης ελέγχεται χωριστά· εγγραφές άνω των 180 λεπτών δεν χρησιμοποιούνται για αυτόματη συμπλήρωση ορίων ή Q–h. Η παροχή Q–h παραμένει εκτίμηση. <a class="link-btn" style="display:inline" href="#stageAlertSection">Alerts στάθμης</a>.';
   }catch(e){
     console.warn('HCMR live', e);
     // Backup: τελευταία γνωστή τηλεμετρία
@@ -11943,6 +11949,13 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     if(!r || !r.hcmrStation) return;
     const h = (window.lastHcmrLevels||{})[r.hcmrStation];
     if(!h || h.wl==null || !isFinite(h.wl)) return;
+    const measuredAt = h.ts ? Date.parse(h.ts) : NaN;
+    const ageMs = Date.now() - measuredAt;
+    if(!Number.isFinite(measuredAt) || ageMs < -5*60*1000 || ageMs > 180*60*1000){
+      const staleStatus = n('ffLiveStatus');
+      if(staleStatus) staleStatus.textContent = 'Η τελευταία στάθμη HCMR είναι παλαιότερη των 180 λεπτών ή δεν έχει έγκυρη χρονοσήμανση. Δεν χρησιμοποιείται για υπολογισμό Q–h.';
+      return;
+    }
     const curve = (window.QH_RATING_CURVES||window.HCMR_STAGE_TO_FF||{})[r.hcmrStation];
     if(!curve || typeof window.qhDischarge !== 'function') return;
     const qEst = window.qhDischarge(curve, h.wl);
