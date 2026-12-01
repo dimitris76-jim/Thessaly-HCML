@@ -1216,9 +1216,9 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
         <a class="link-btn" href="https://civilprotection.gov.gr/arxeio-imerision-xartwn" target="_blank" rel="noopener">Αρχείο χαρτών ΠΠ ↗</a>
       </div>
       <div class="kpi">
-        <b>🌧️ Υετός (Θεσσαλία)</b><span class="badge badge-live">live</span>
+        <b>🌧️ Καταγεγραμμένη βροχή (Θεσσαλία)</b><span class="badge badge-live">live</span>
         <div class="live-value" id="precip-value">—</div>
-        <div class="live-sub" id="precip-sub">24h / 48h · συνδυασμός με GloFAS</div>
+        <div class="live-sub" id="precip-sub">meteo.gr · πραγματικές καταγραφές σταθμών</div>
         <a class="link-btn" href="https://www.meteo.gr/" target="_blank" rel="noopener">meteo.gr ↗</a>
         <a class="link-btn" href="https://hydro-stations.hcmr.gr/" target="_blank" rel="noopener">HCMR hydro ↗</a>
       </div>
@@ -8068,6 +8068,8 @@ function renderRainGaugeAlertUI(){
   const precipEl=document.getElementById('rg-precip-value');
   const precipSub=document.getElementById('rg-precip-sub');
   const updatedEl=document.getElementById('rg-updated');
+  const overviewRainEl=document.getElementById('precip-value');
+  const overviewRainSub=document.getElementById('precip-sub');
   const stations=typeof getRainGaugeStations==='function'?getRainGaugeStations():[];
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').toUpperCase().trim();
   const results=hits.map(hit=>{
@@ -8088,6 +8090,8 @@ function renderRainGaugeAlertUI(){
   if(precipEl) precipEl.textContent='—';
   if(precipSub) precipSub.textContent='Δεν εμφανίζεται πρόγνωση σε αυτή την ενότητα';
   if(updatedEl) updatedEl.textContent='meteo.gr · '+(state.updatedAt?new Date(state.updatedAt).toLocaleTimeString('el-GR'):'—');
+  if(overviewRainEl) overviewRainEl.textContent=unavailable?'—':(maxRate!==null?maxRate.toFixed(1)+' mm/h':(wet?'Καταγραφή':'0 mm/h'));
+  if(overviewRainSub) overviewRainSub.textContent=unavailable?'meteo.gr · μη διαθέσιμη πραγματική καταγραφή':(maxName?'meteo.gr · '+maxName+' · μέγιστη καταγεγραμμένη ένταση':'meteo.gr · δεν καταγράφεται βροχή');
   if(wetListEl) wetListEl.innerHTML=unavailable
     ? '<div class="note">Δεν είναι διαθέσιμη επιβεβαιωμένη καταγραφή meteo.gr. Δεν εμφανίζονται τιμές μοντέλου.</div>'
     : (results.length?'<div class="note"><b>Πραγματικές καταγραφές:</b> '+results.map(x=>x.name+(x.rate!==null?' '+Number(x.rate).toFixed(1)+' mm/h':'')).join(' · ')+'</div>'
@@ -10232,102 +10236,6 @@ function renderQuakeAlertUI(){
   if(hint) hint.style.display = 'block';
 }
 
-/** Υετός 24h/48h στα σημεία Θεσσαλίας + συνδυασμός με GloFAS */
-async function fetchPrecipThessaly(){
-  const pts = WINDY_ALERT_POINTS || [
-    {name:'Τρίκαλα', lat:39.555, lon:21.768},
-    {name:'Καρδίτσα', lat:39.365, lon:21.922},
-    {name:'Λάρισα', lat:39.639, lon:22.419},
-    {name:'Βόλος', lat:39.362, lon:22.942},
-    {name:'Σποράδες', lat:39.165, lon:23.490}
-  ];
-  const lats = pts.map(p=>p.lat).join(',');
-  const lons = pts.map(p=>p.lon).join(',');
-  try{
-    const {data:j, fromCache} = await fetchJsonResilient(
-      `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=precipitation&past_days=1&forecast_days=2&timezone=Europe%2FAthens`,
-      'precip-thessaly5',
-      {timeoutMs:12000, retries:1}
-    );
-    const list = Array.isArray(j) ? j : (j.hourly ? [j] : []);
-    if(!list.length) throw new Error('no precip');
-
-    const now = new Date();
-    const points = [];
-    let max24 = 0, max48 = 0, maxHourly = 0;
-
-    list.forEach((loc, idx)=>{
-      const name = pts[idx]?.name || ('σημείο '+(idx+1));
-      const h = loc.hourly;
-      if(!h || !h.time) return;
-      let rain24 = 0, rain48 = 0, peakH = 0;
-      // past_days=1 + forecast: ώρες με timestamp
-      h.time.forEach((t, i)=>{
-        const p = h.precipitation[i] || 0;
-        if(p > peakH) peakH = p;
-        const dt = new Date(t);
-        const hoursAgo = (now - dt) / 3600000;
-        // επόμενες 24h από τώρα + παρελθόν 24h ≈ «παράθυρο υετού»
-        if(hoursAgo <= 24 && hoursAgo >= -24) rain24 += p;
-        if(hoursAgo <= 48 && hoursAgo >= -24) rain48 += p;
-      });
-      // απλούστερα: άθροισμα όλων των διαθέσιμων ωρών στο 24h παράθυρο γύρω από τώρα
-      // Επαναϋπολογισμός: τελευταίες 24 ώρες στο παρελθόν + επόμενες 24
-      rain24 = 0; rain48 = 0; peakH = 0;
-      h.time.forEach((t, i)=>{
-        const p = h.precipitation[i] || 0;
-        if(p > peakH) peakH = p;
-        const dt = new Date(t);
-        const diffH = (dt - now) / 3600000;
-        if(diffH >= -24 && diffH <= 0) rain24 += p;
-        if(diffH > 0 && diffH <= 24) rain24 += p; // σήμερα+αύριο πρωί στο 24h fwd/back mix
-        if(diffH >= -24 && diffH <= 48) rain48 += p;
-      });
-      // καθαρότερο: past 24h only + next 24h separately
-      let past24 = 0, next24 = 0, next48 = 0;
-      h.time.forEach((t, i)=>{
-        const p = h.precipitation[i] || 0;
-        const diffH = (new Date(t) - now) / 3600000;
-        if(diffH >= -24 && diffH < 0) past24 += p;
-        if(diffH >= 0 && diffH < 24) next24 += p;
-        if(diffH >= 0 && diffH < 48) next48 += p;
-        if(p > peakH) peakH = p;
-      });
-      // Για operational warning χρησιμοποιούμε καθαρά forecast windows:
-      // next24 = επόμενες 24h, next48 = επόμενες 48h.
-      // Το past24 παραμένει διαθέσιμο για μελλοντική ένδειξη observed rainfall.
-      const r24 = next24;
-      const r48 = next48;
-      if(r24 > max24) max24 = r24;
-      if(r48 > max48) max48 = r48;
-      if(peakH > maxHourly) maxHourly = peakH;
-      points.push({name, past24, next24, rain24: r24, rain48: r48, maxHourly: peakH});
-    });
-
-    liveWarnings.precip = {points, max24, max48, maxHourly, fromCache: !!fromCache, updatedAt: Date.now()};
-
-    const el = document.getElementById('precip-value');
-    const sub = document.getElementById('precip-sub');
-    if(el){
-      el.textContent = max24 >= 0.1 ? max24.toFixed(1) + ' mm' : '—';
-      if(max24 >= 40 || maxHourly >= 15) el.style.color = '#f08080';
-      else if(max24 >= 20 || maxHourly >= 8) el.style.color = '#f0a060';
-      else el.style.color = '';
-    }
-    if(sub){
-      const top = points.slice().sort((a,b)=>b.rain24-a.rain24)[0];
-      sub.textContent = top
-        ? `24h έως ${max24.toFixed(1)} mm · αιχμή ${top.name} · 48h έως ${max48.toFixed(1)} mm · ωριαία έως ${maxHourly.toFixed(1)}`
-        : 'Υετός Open-Meteo · συνδυασμός με GloFAS';
-    }
-  }catch(e){
-    liveWarnings.precip = null;
-    const el = document.getElementById('precip-value');
-    if(el) el.textContent = '—';
-  }
-}
-
-
 /** ============================================================
  *  Επερχόμενα Έντονα Καιρικά Φαινόμενα — 72ωρο
  *  Συνθέτει (χωρίς νέα κλήση API) τα ήδη φορτωμένα δεδομένα:
@@ -10570,7 +10478,6 @@ async function refreshLiveData(opts){
       run(fetchFlood),
       run(fetchMeteoalarm),
       run(fetchShortTermWeather).then(function(){ return run(fetchApproachingStorms); }),
-      run(fetchPrecipThessaly),
       run(fetchIsRainingNow)
     ]);
     if(typeof updatePhenomenaTicker === 'function') updatePhenomenaTicker();
