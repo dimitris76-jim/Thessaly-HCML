@@ -6584,12 +6584,16 @@ function saveStageAlertConfig(){
     const rEl = document.getElementById('stage-rd-'+def.id);
     const prev = (cfg.stations||[]).find(function(x){ return x.id===def.id; }) || {};
     const reading = rEl && rEl.value !== '' ? parseFloat(String(rEl.value).replace(',','.')) : prev.reading;
+    const keepAutoHcmr = !!(prev.autoHcmr && rEl && rEl.dataset.autoHcmr === '1'
+      && Number.isFinite(reading) && Number.isFinite(Number(prev.reading))
+      && Number(reading) === Number(prev.reading));
     return {
       id: def.id,
       threshold: thEl && thEl.value !== '' ? parseFloat(String(thEl.value).replace(',','.')) : null,
       warn: wEl && wEl.value !== '' ? parseFloat(String(wEl.value).replace(',','.')) : null,
       reading: (reading != null && !isNaN(reading)) ? reading : null,
-      readingTs: (rEl && rEl.value !== '') ? Date.now() : (prev.readingTs || null)
+      readingTs: keepAutoHcmr ? prev.readingTs : ((rEl && rEl.value !== '') ? Date.now() : (prev.readingTs || null)),
+      autoHcmr: keepAutoHcmr
     };
   });
   const payload = {stations: stations, notify: !!(cfg.notify)};
@@ -6622,8 +6626,8 @@ function renderStageAlertCards(){
       + '<label>Όριο προσοχής<br><input id="stage-warn-'+def.id+'" type="number" step="0.01" value="'+(wn!==''&&wn!=null?wn:'')+'" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0d1626;color:#eef4ff"></label>'
       + '</div>'
       + '<label style="display:block;margin-top:8px;font-size:12px">Τελευταία στάθμη ('+def.unit+') — από HCMR/AGENSO/ΠΠ<br>'
-      + '<input id="stage-rd-'+def.id+'" type="number" step="0.01" value="'+(rd!==''&&rd!=null?rd:'')+'" placeholder="π.χ. 3.20" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0d1626;color:#eef4ff"></label>'
-      + '<div class="live-sub" style="margin-top:6px">Καταχώριση: '+ts+'</div>'
+      + '<input id="stage-rd-'+def.id+'" type="number" step="0.01" data-auto-hcmr="'+(s.autoHcmr?'1':'0')+'" value="'+(rd!==''&&rd!=null?rd:'')+'" placeholder="π.χ. 3.20" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0d1626;color:#eef4ff"></label>'
+      + '<div class="live-sub" style="margin-top:6px">Καταχώριση: '+ts+(s.autoHcmr?' · αυτόματη HCMR':' · τοπική / χειροκίνητη')+'</div>'
       + '</div>';
   }).join('');
   const st = document.getElementById('stageAlertStatus');
