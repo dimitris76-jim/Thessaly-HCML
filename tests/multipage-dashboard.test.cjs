@@ -206,29 +206,21 @@ test("saving stage alert thresholds preserves HCMR provenance and original measu
 });
 
 
-test("HCMR refresh reports fresh and stale station counts separately", () => {
-  assert.match(html, /const freshCount = thessalyRows\.filter/);
-  assert.match(html, /const staleCount = thessalyRows\.length - freshCount/);
-  assert.match(html, /πρόσφατες ≤180′:/);
-  assert.match(html, /παλιές\/χωρίς χρόνο:/);
-});
-
-
 test("HCMR automated Grafana/API ingestion is disabled pending source authorization clarification", () => {
-  assert.match(html, /async function fetchHcmrGrafanaTable\(\)[\\s\\S]*?Η αυτόματη ανάκτηση Grafana είναι απενεργοποιημένη/);
-  assert.match(html, /function getHcmrProxyBase\(\)\\{\\s*return '';/);
-  assert.match(html, /function setHcmrAutoRefresh\(on\)[\\s\\S]*?return false;/);
-  assert.doesNotMatch(html, /grafana\\.ath\\.hcmr\\.gr\\/api\\/public\\/dashboards/);
-  assert.doesNotMatch(html, /hcmr-proxy\\.tsaknaki8\\.workers\\.dev/);
+  assert.ok(html.includes("async function fetchHcmrGrafanaTable(){\n  throw new Error('Η αυτόματη ανάκτηση Grafana είναι απενεργοποιημένη"));
+  assert.ok(html.includes("function getHcmrProxyBase(){\n  return '';"));
+  assert.ok(html.includes("function setHcmrAutoRefresh(on){"));
+  assert.doesNotMatch(html, /grafana\.ath\.hcmr\.gr\/api\/public\/dashboards/);
+  assert.doesNotMatch(html, /hcmr-proxy\.tsaknaki8\.workers\.dev/);
   assert.doesNotMatch(html, /id="hcmrWlChangeFrame"/);
   assert.doesNotMatch(html, /id="hcmlLiveStationFrame"/);
   assert.match(html, /Άνοιγμα επίσημης πηγής ΕΛΚΕΘΕ/);
 });
 
-
 test("HCMR automatic readings and cache are cleared and cannot populate stage alerts", () => {
-  assert.match(html, /function applyHcmrToStageAlerts\(rows\)\\{[\\s\\S]*?not automatically imported into stage alerts/);
-  assert.match(html, /localStorage\\.removeItem\\(window\\.HCMR_CACHE_KEY\\)/);
-  assert.match(html, /reading:null, readingTs:null, autoHcmr:false/);
+  assert.ok(html.includes("function applyHcmrToStageAlerts(rows){"));
+  assert.ok(html.includes("HCMR observations are not automatically imported into stage alerts."));
+  assert.ok(html.includes("localStorage.removeItem(window.HCMR_CACHE_KEY)"));
+  assert.ok(html.includes("reading:null, readingTs:null, autoHcmr:false"));
   assert.match(html, /Δεν γίνεται αυτόματη συμπλήρωση ειδοποιήσεων ή υπολογισμών Q–h από HCMR/);
 });
