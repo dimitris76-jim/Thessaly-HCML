@@ -846,6 +846,9 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <a href="#floodRiskAssessSection">🌊 Κατάλογος εργαλείων εκτίμησης κινδύνου</a>
     <a href="#urbanFloodPrevSection">🏙️ Πρόληψη αστικών πλημμυρών</a>
     <a href="#ewsSection">🚨 Σκορ ετοιμότητας</a>
+    <a href="#rainGaugesSection">🌧️ Υετός: μετρήσεις &amp; μοντέλο</a>
+    <a href="#thessalyStationDirectory">📍 Κατάλογος σταθμών ΕΛΚΕΘΕ</a>
+    <a href="#thessalyFloodMonitor">📥 Εισαγωγή μετρήσεων CSV</a>
   </div>
   <div class="qn-group" data-cat="fire">
     <div class="qn-label">Παρακολούθηση πυρκαγιών</div>
@@ -863,8 +866,6 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <a href="#camsSection">🛰️ CAMS Atmosphere</a>
     <a href="#snowForecastSection">❄️ Χιόνι Θεσσαλία · ορεινά</a>
     <a href="#cmemsMarineSection">🌊 CMEMS / Θάλασσα Σποράδων</a>
-    <a href="#rainGaugesSection">🌧️ Βροχόμετρα</a>
-    <a href="#rainGaugesSection">🌧️ Τώρα βρέχει (meteo.gr)</a>
     <a href="#gsmapSection">🛰️ GSMaP_NOW (JAXA)</a>
     <a href="#piniosWrfSection">🌦️ WRF Πηνειού (HCMR)</a>
     <a href="#windySection">🌧️⚡ Windy</a>
@@ -905,6 +906,35 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
   <div id="priorityAlertsHint" class="note" style="margin-bottom:12px;display:none">Προτεραιότητα ειδοποιήσεων: <b>🌧️ βροχή / πλημμύρα</b> · <b>🔥 πυρκαγιές</b> · <b>🌡️ θερμοκρασία</b> · <b>🌍 σεισμός</b> · <b>🌫️ αέρας</b>. <button type="button" onclick="requestRainNotifyPermission()" style="margin-left:8px;padding:4px 10px;font-size:11px">🔔 Ειδοποιήσεις βροχής</button> <label style="margin-left:10px;font-size:11px;cursor:pointer"><input type="checkbox" id="rainSoundToggle" checked onchange="setRainSoundEnabled(this.checked)"> 🔊 Ήχος</label></div>
 
   <!-- Καθημερινή σύνοψη πλημμυρικού κινδύνου -->
+  <section class="card" id="floodDataProvenance" data-cat="flood" style="margin-bottom:14px;border-color:rgba(56,189,248,.42)">
+    <div class="refresh-row" style="align-items:center;gap:8px;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:16px">🧭 Προέλευση δεδομένων — τι είναι μέτρηση και τι είναι πρόγνωση</h2>
+      <span class="badge badge-manual">ΔΙΑΧΩΡΙΣΜΟΣ ΠΗΓΩΝ</span>
+    </div>
+    <div class="note" style="margin:10px 0 12px">Οι παρακάτω κατηγορίες δεν είναι ισοδύναμες. Η ώρα ανάκτησης από το dashboard δεν είναι κατ’ ανάγκη η ώρα της μέτρησης. Κάθε τιμή πρέπει να συνοδεύεται από πηγή, χρονοσήμανση, μονάδα και ένδειξη ποιότητας.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px">
+      <article class="mini-kpi" style="padding:12px;border-left:3px solid #22c55e">
+        <b style="color:#4ade80">🟢 ΠΡΑΓΜΑΤΙΚΕΣ ΠΑΡΑΤΗΡΗΣΕΙΣ</b>
+        <div class="live-sub" style="margin-top:6px"><b>ΕΛΚΕΘΕ / HCMR:</b> πραγματική τηλεμετρική στάθμη, όταν η σύνδεση Grafana/Worker επιστρέφει μέτρηση και χρόνο τελευταίας καταγραφής.</div>
+        <div class="live-sub" style="margin-top:5px"><b>meteo.gr:</b> καταγραφή βροχής μόνο όταν εντοπίζεται σαφής εγγραφή σταθμού. Αν δεν είναι διαθέσιμη, δεν γίνεται fallback σε μοντέλο.</div>
+      </article>
+      <article class="mini-kpi" style="padding:12px;border-left:3px solid #facc15">
+        <b style="color:#facc15">🟡 ΜΟΝΤΕΛΑ / ΠΡΟΓΝΩΣΕΙΣ</b>
+        <div class="live-sub" style="margin-top:6px"><b>Open-Meteo:</b> μοντελική εκτίμηση τρέχουσας κατάστασης και ωριαίος/μελλοντικός υετός στα επιλεγμένα σημεία.</div>
+        <div class="live-sub" style="margin-top:5px"><b>GloFAS / ECMWF:</b> μοντελική ημερήσια παροχή και ensemble πρόγνωση, όχι παρατηρημένη παροχή ποταμού.</div>
+      </article>
+      <article class="mini-kpi" style="padding:12px;border-left:3px solid #38bdf8">
+        <b style="color:#7dd3fc">🔵 ΧΕΙΡΟΚΙΝΗΤΕΣ ΠΑΡΑΤΗΡΗΣΕΙΣ</b>
+        <div class="live-sub" style="margin-top:6px">CSV που εισάγει ο χρήστης από εξουσιοδοτημένη πηγή. Ελέγχεται η ποιότητα και η ηλικία εγγραφών, αλλά τα δεδομένα ισχύουν μόνο στην τρέχουσα συνεδρία.</div>
+      </article>
+      <article class="mini-kpi" style="padding:12px;border-left:3px solid #a78bfa">
+        <b style="color:#c4b5fd">🟣 ΣΕΝΑΡΙΑ / ΣΤΑΤΙΚΟΙ ΧΑΡΤΕΣ</b>
+        <div class="live-sub" style="margin-top:6px">Υπολογισμοί απορροής, Q–h καμπύλες, FloodHub και χάρτες κινδύνου έχουν διαφορετικό ρόλο. Δεν είναι αυτόματα μετρήσεις ούτε επίσημες προειδοποιήσεις.</div>
+      </article>
+    </div>
+    <div class="note" style="margin-top:10px;margin-bottom:0"><b>Κανόνας ανάγνωσης:</b> «Ενημερώθηκε τώρα» σημαίνει ότι έγινε ανάκτηση τώρα· δεν σημαίνει ότι η υποκείμενη μέτρηση είναι τώρα. Άγνωστη ή παλιά χρονοσήμανση δεν χαρακτηρίζεται διαθέσιμη/ασφαλής.</div>
+  </section>
+
   <section class="card" id="dailyFloodBriefSection" data-cat="flood" style="margin-bottom:14px;border-color:rgba(56,189,248,0.4)">
     <div class="refresh-row" style="margin-bottom:8px">
       <h2 style="margin:0;font-size:16px">🌊 Καθημερινός έλεγχος πλημμυρικού κινδύνου</h2>
@@ -1174,9 +1204,9 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
         <a class="link-btn" href="https://forest-fire.emergency.copernicus.eu/" target="_blank" rel="noopener">Copernicus EMS Fire ↗</a>
       </div>
       <div class="kpi">
-        <b>GloFAS / ECMWF ποτάμια</b><span class="badge badge-live">2′</span>
+        <b>GloFAS / ECMWF ποτάμια</b><span class="badge badge-manual">ΜΟΝΤΕΛΟ</span>
         <div class="live-value" id="glofas-value">—</div>
-        <div class="live-sub" id="glofas-sub">Παροχή (στάθμη-proxy) · ανανέωση 2′</div>
+        <div class="live-sub" id="glofas-sub">Μοντελική ημερήσια παροχή · όχι μετρημένη στάθμη ή παροχή</div>
         <a class="link-btn" href="https://www.globalfloods.eu" target="_blank" rel="noopener">GloFAS map ↗</a>
         <a class="link-btn" href="https://www.efas.eu" target="_blank" rel="noopener">EFAS ↗</a>
         <a class="link-btn" href="https://charts.ecmwf.int/" target="_blank" rel="noopener">ECMWF charts ↗</a>
@@ -1199,7 +1229,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     </div>
     <div class="note" style="margin-bottom:6px"><b>Πίνακας GloFAS:</b> ημερήσια παροχή ποταμού (m³/s) από το μοντέλο GloFAS μέσω Open-Meteo, σε επιλεγμένα σημεία Πηνειού, παραποτάμων και ζωνών A–E. Ανάλυση πλέγματος ~5–10 km — <b>όχι</b> πραγματική μέτρηση στη γέφυρα. Η στήλη «Πραγματικός μετρητής» ανοίγει Google FloodHub για σύγκριση.</div>
     <table class="mini-table">
-      <thead><tr><th class="left">Σημείο (Πηνειός + παραπόταμοι, GloFAS ~5–10km)</th><th>Παροχή σήμερα (m³/s)</th><th>Τάση 7 ημερών</th><th>Πραγματικός μετρητής</th></tr></thead>
+      <thead><tr><th class="left">Σημείο (Πηνειός + παραπόταμοι, GloFAS ~5–10km)</th><th>Ημερήσια παροχή μοντέλου (m³/s)</th><th>Τάση 7 ημερών μοντέλου</th><th>FloodHub / χάρτης</th></tr></thead>
       <tbody id="glofasTable"><tr><td colspan="4">Φόρτωση...</td></tr></tbody>
     </table>
     <div class="note" style="margin-top:10px">⚠️ Τα live δεδομένα έρχονται απευθείας στον browser από τα δημόσια APIs Open-Meteo (GloFAS/ECMWF SEAS5, χωρίς κλειδί) και τον WMS server του EFFIS/Copernicus — δεν περνούν από κανέναν server μεσολάβησης. Είναι raw model output, όχι επίσημη πρόγνωση, και πρέπει πάντα να διασταυρώνονται με ΕΜΥ / Πολιτική Προστασία.</div>
@@ -1429,12 +1459,12 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
 
 <section class="card" style="margin-top:14px" id="hcmrSection" data-cat="flood">
     <div class="refresh-row">
-      <h2 class="collapse-toggle" style="margin:0" onclick="toggleCollapse(this)" title="Άνοιγμα / κλείσιμο">🌊 ΕΛ.ΚΕ.Θ.Ε. — Πραγματικοί σταθμοί στάθμης ποταμών Θεσσαλίας <span class="collapse-hint">ΑΝΟΙΓΜΑ</span><span class="chev">▼</span></h2>
+      <h2 class="collapse-toggle" style="margin:0" onclick="toggleCollapse(this)" title="Άνοιγμα / κλείσιμο">🌊 ΕΛ.ΚΕ.Θ.Ε. — Τηλεμετρικές παρατηρήσεις στάθμης ποταμών Θεσσαλίας <span class="collapse-hint">ΑΝΟΙΓΜΑ</span><span class="chev">▼</span></h2>
       <a class="link-btn" href="https://grafana.ath.hcmr.gr/d/XUhqfszIk/water-level-real-time-thessaly?orgId=1&kiosk=tv" target="_blank" rel="noopener" onclick="event.stopPropagation()">Άνοιγμα σε νέα καρτέλα ↗</a>
     </div>
     <div class="collapse-body">
     <div class="refresh-row" style="margin-bottom:10px">
-      <div class="live-sub" id="hcmrLiveStamp">Πραγματική στάθμη HCMR · αναμονή…</div>
+      <div class="live-sub" id="hcmrLiveStamp">Παρατήρηση στάθμης HCMR · αναμονή…</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button type="button" onclick="typeof refreshHcmrLive==='function'&&refreshHcmrLive(true)">🔄 Ανανέωση HCMR live</button>
         <label class="live-sub" style="display:flex;align-items:center;gap:6px" title="URL Cloudflare Worker / proxy που προωθεί το Grafana public API (βλ. hcmr-proxy-worker.js)">
@@ -1454,8 +1484,8 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       </table>
     </div>
     <div class="note" id="hcmrLiveNote" style="margin-bottom:12px">
-      Πηγή: Grafana public «Water level change» του ΕΛΚΕΘΕ. Χωρίς proxy ο browser μπλοκάρει CORS· βάλε το URL του Worker (αρχείο <code>hcmr-proxy-worker.js</code>) για αυτόματους αριθμούς.
-      Εναλλακτικά άνοιξε τον πίνακα / το Grafana σε νέα καρτέλα.
+      Πηγή: Grafana public «Water level change» του ΕΛΚΕΘΕ. Οι τιμές στάθμης (m), ο χρόνος τελευταίας μέτρησης και η ηλικία της εγγραφής είναι παρατηρήσεις τηλεμετρίας, εφόσον επιστραφούν επιτυχώς από την πηγή. Χωρίς proxy ο browser μπορεί να μπλοκάρει CORS· απαιτείται εξουσιοδοτημένος Worker ή άνοιγμα της επίσημης πλατφόρμας.
+      <br><b>Προσοχή:</b> η στήλη Q≈ (m³/s) είναι εκτίμηση από καμπύλη στάθμης–παροχής (Q–h), όχι άμεση μέτρηση παροχής.
     </div>
     <div class="controls" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
       <a class="link-btn" href="https://hydro-stations.hcmr.gr/water-level-change/" target="_blank" rel="noopener">📊 Πίνακας μεταβολής στάθμης ↗</a>
@@ -3116,11 +3146,11 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     </div>
   </section>
 
-<section class="card" style="margin-top:14px;border-color:rgba(56,189,248,0.4);box-shadow:0 0 20px rgba(56,189,248,0.08)" id="rainGaugesSection" data-cat="weather">
+<section class="card" style="margin-top:14px;border-color:rgba(56,189,248,0.4);box-shadow:0 0 20px rgba(56,189,248,0.08)" id="rainGaugesSection" data-cat="flood">
     <div class="refresh-row">
-      <h2 style="margin:0">🌧️ LIVE Βροχή — Θεσσαλία (επιχειρησιακό)</h2>
+      <h2 style="margin:0">🌧️ Υετός Θεσσαλίας — μοντελική εκτίμηση & πραγματικές καταγραφές</h2>
       <div>
-        <span class="badge badge-live">2′ · 17 σημεία</span>
+        <span class="badge badge-manual">OPEN-METEO · 17 ΣΗΜΕΙΑ ΑΝΑΦΟΡΑΣ</span>
         <button type="button" onclick="typeof fetchRainGaugesThessaly==='function'&&fetchRainGaugesThessaly();typeof fetchIsRainingNow==='function'&&fetchIsRainingNow()">🔄 Ανανέωση</button>
         <a class="link-btn" href="https://www.meteo.gr/israiningnow.cfm" target="_blank" rel="noopener">meteo Τώρα βρέχει ↗</a>
         <a class="link-btn" href="https://www.meteo.gr/Gmap.cfm" target="_blank" rel="noopener">meteo σταθμοί ↗</a>
@@ -3129,8 +3159,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       </div>
     </div>
     <div class="note" style="margin-bottom:10px">
-      Επιχειρησιακή εικόνα: <b>βρέχει τώρα;</b> · <b>πού</b> · <b>ραγδαιότητα</b> · <b>πόσο θα κρατήσει</b>
-      με βάση πραγματικές καταγραφές μετεωρολογικών σταθμών του meteo.gr. Δεν αντικαθιστά ΕΜΥ / 112 / GloFAS.
+      Διαχωρισμός δύο πηγών: <b>meteo.gr</b> για πραγματικές καταγραφές σταθμών (μόνο όταν επιβεβαιώνονται από τη σελίδα πηγής) και <b>Open-Meteo</b> για μοντελική εκτίμηση τρέχουσας κατάστασης / ωριαίου υετού στα σημεία αναφοράς. Τα σημεία Open-Meteo δεν είναι βροχόμετρα. Δεν αντικαθιστά ΕΜΥ / 112.
     </div>
     <div id="rainOpsBrief" style="margin-bottom:12px;padding:14px 16px;border-radius:12px;border:1px solid rgba(56,189,248,0.45);background:rgba(8,24,40,0.9)">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
@@ -3157,14 +3186,14 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <div id="rainSimBanner" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:8px;border:1px dashed #facc15;background:rgba(250,204,21,0.08);font-size:13px;color:#fde68a"></div>
     <div class="kpis" style="margin-bottom:12px">
       <div class="kpi">
-        <b>Μέγ. ραγδαιότητα</b>
+        <b>Μέγ. μοντελικός υετός ώρας</b>
         <div class="live-value" id="rg-rate-value">—</div>
-        <div class="live-sub" id="rg-rate-sub">mm/h · τώρα</div>
+        <div class="live-sub" id="rg-rate-sub">Open-Meteo · mm ανά ώρα (μοντελικό)</div>
       </div>
       <div class="kpi">
-        <b>Σημεία που βρέχει</b>
+        <b>Σημεία με μοντελική εκτίμηση υετού</b>
         <div class="live-value" id="rg-wet-count">—</div>
-        <div class="live-sub" id="rg-wet-sub">από 17</div>
+        <div class="live-sub" id="rg-wet-sub">μοντελικά σημεία αναφοράς</div>
       </div>
       <div class="kpi">
         <b>Διάρκεια (εκτίμ.)</b>
@@ -3190,7 +3219,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       <span style="color:#f87171">■</span> &gt;30 ραγδαία
     </div>
     <div class="refresh-row" style="margin-bottom:8px">
-      <h3 style="margin:0">Χάρτης &amp; κάρτες ανά σημείο</h3>
+      <h3 style="margin:0">Χάρτης &amp; κάρτες μοντελικών σημείων</h3>
       <div>
         <button type="button" onclick="fetchRainGaugesThessaly()">🔄 Ανανέωση</button>
         <button type="button" onclick="simulateIntenseRainfall('moderate')">🧪 Μέτρια</button>
@@ -12332,7 +12361,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 
 <section id="thessalyFloodMonitor" data-cat="flood" class="ff-kpi" style="margin:18px 0">
  <h2 style="margin:0 0 8px">THESSALY FLOOD MONITOR · v1.2</h2>
- <p class="live-sub">Τοπικός πίνακας παρατηρήσεων ανά σταθμό. Εισάγεις χειροκίνητα CSV που έχεις δικαίωμα να χρησιμοποιήσεις· οι μετρήσεις αναλύονται στον browser και δεν αποστέλλονται ή αποθηκεύονται.</p>
+ <p class="live-sub">Τοπικός πίνακας χειροκίνητα εισαγόμενων παρατηρήσεων. Εισάγεις CSV από εξουσιοδοτημένη πηγή· τα δεδομένα αναλύονται στον browser, δεν αποστέλλονται ή αποθηκεύονται και δεν αποτελούν αυτόματη τηλεμετρία.</p>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0">
   <div class="mini-kpi"><div class="live-sub">Σταθμοί που προστέθηκαν</div><b id="floodMonitorCount">0</b></div>
   <div class="mini-kpi"><div class="live-sub">Πρόσφατες παρατηρήσεις</div><b id="floodMonitorRecent">0</b></div>
