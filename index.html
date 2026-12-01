@@ -6700,6 +6700,10 @@ window.evaluateFloodWarnings = function(forceNotify){
   Object.keys(hcmr).forEach(function(stName){
     const h = hcmr[stName];
     if(!h || h.wl==null || !isFinite(h.wl)) return;
+    const measuredAt = h.ts ? Date.parse(h.ts) : NaN;
+    const ageMs = Date.now() - measuredAt;
+    // Μόνο πρόσφατη, χρονοσημασμένη τηλεμετρία μπορεί να παράγει ενδεικτικό σήμα παρατήρησης.
+    if(!Number.isFinite(measuredAt) || ageMs < -5*60*1000 || ageMs > 180*60*1000) return;
     const curve = (window.QH_RATING_CURVES||{})[stName] || {};
     const def = (typeof STAGE_ALERT_DEFAULTS!=='undefined' ? STAGE_ALERT_DEFAULTS : []).find(function(d){ return d.hcmrKey === stName; });
     const th = def && def.threshold != null ? def.threshold : (curve.hBankfull != null ? curve.hBankfull * 0.95 : null);
@@ -6762,6 +6766,10 @@ window.evaluateFloodWarnings = function(forceNotify){
     (typeof STAGE_ALERT_DEFAULTS!=='undefined' ? STAGE_ALERT_DEFAULTS : []).forEach(function(def){
       if(def.hcmrKey && hcmr[def.hcmrKey]) return; // already from HCMR live
       const s = byId[def.id] || {};
+      if(s.autoHcmr){
+        const readingTs = Number(s.readingTs);
+        if(!Number.isFinite(readingTs) || readingTs > Date.now()+5*60*1000 || Date.now()-readingTs > 180*60*1000) return;
+      }
       const reading = s.reading;
       if(reading==null || isNaN(reading)) return;
       const th = s.threshold != null ? s.threshold : def.threshold;
@@ -6786,15 +6794,15 @@ window.evaluateFloodWarnings = function(forceNotify){
       Object.keys(lastFloodValues).forEach(function(n){
         const q = lastFloodValues[n];
         if(q==null || !isFinite(q)) return;
-        let lvl = 0;
+        let modelBand = 0;
         const reasons = [];
-        if(q >= 400){ lvl = 3; reasons.push('GloFAS Q≈'+Math.round(q)+' m³/s'); }
-        else if(q >= 200){ lvl = 2; reasons.push('GloFAS Q≈'+Math.round(q)+' m³/s'); }
-        else if(q >= 120){ lvl = 1; reasons.push('GloFAS Q≈'+Math.round(q)+' m³/s'); }
-        if(lvl === 0) return;
-        levels.push(lvl);
+        if(q >= 400){ modelBand = 3; reasons.push('μοντελική ημερήσια παροχή ≈'+Math.round(q)+' m³/s'); }
+        else if(q >= 200){ modelBand = 2; reasons.push('μοντελική ημερήσια παροχή ≈'+Math.round(q)+' m³/s'); }
+        else if(q >= 120){ modelBand = 1; reasons.push('μοντελική ημερήσια παροχή ≈'+Math.round(q)+' m³/s'); }
+        if(modelBand === 0) return;
+        // Το GloFAS παραμένει χωριστό μοντελικό σήμα και δεν ανεβάζει τη βαθμίδα παρατηρήσεων.
         items.push({
-          level: lvl, source: 'GloFAS', station: n, name: 'GloFAS · '+n,
+          level: 0, modelBand: modelBand, source: 'GloFAS · ΜΟΝΤΕΛΟ', station: n, name: 'GloFAS · '+n,
           wl: null, q: q, rate: null, d12: null, bf: null,
           reasons: reasons, url: 'https://www.globalfloods.eu', pe: ''
         });
@@ -6832,8 +6840,9 @@ window.evaluateFloodWarnings = function(forceNotify){
       listEl.innerHTML = '<div class="note" style="padding:10px;border:1px solid var(--glass-border);border-radius:10px">Δεν υπάρχουν ενεργές προειδοποιήσεις από HCMR / όρια στάθμης / GloFAS.</div>';
     } else {
       listEl.innerHTML = items.map(function(it){
-        const chip = 'l'+Math.min(it.level,4);
-        const lvlTxt = ['','L1 · ενδεικτικό','L2 · αυξημένο','L3 · ισχυρό','L4 · πολλαπλό'][it.level] || ('L'+it.level);
+        const isModel = it.source === 'GloFAS · ΜΟΝΤΕΛΟ';
+        const chip = isModel ? 'l1' : 'l'+Math.min(it.level,4);
+        const lvlTxt = isModel ? ('ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ · βαθμίδα '+it.modelBand) : (['','L1 · ενδεικτικό','L2 · αυξημένο','L3 · ισχυρό','L4 · πολλαπλό'][it.level] || ('L'+it.level));
         const meta = [];
         if(it.wl!=null) meta.push('h='+Number(it.wl).toFixed(3)+' m');
         if(it.q!=null) meta.push('Q≈'+Math.round(it.q)+' m³/s');
