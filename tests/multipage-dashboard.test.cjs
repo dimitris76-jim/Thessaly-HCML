@@ -203,7 +203,10 @@ test("saving stage alert thresholds preserves HCMR provenance and original measu
 
 test("HCMR automated Grafana/API ingestion is disabled pending source authorization clarification", () => {
   assert.ok(html.includes("async function fetchHcmrGrafanaTable(){\n  throw new Error('Η αυτόματη ανάκτηση Grafana είναι απενεργοποιημένη"));
-  assert.ok(html.includes("function getHcmrProxyBase(){\n  return '';"));
+  assert.ok(html.includes("function getPpRssProxyBase(){"));
+  assert.ok(html.includes("localStorage.getItem('hcmrProxyUrl')"));
+  assert.ok(html.includes("typeof getPpRssProxyBase==='function' ? getPpRssProxyBase() : ''"));
+  assert.ok(!html.includes("localStorage.removeItem('hcmrProxyUrl')"));
   assert.ok(html.includes("function setHcmrAutoRefresh(on){"));
   assert.doesNotMatch(html, /grafana\.ath\.hcmr\.gr\/api\/public\/dashboards/);
   assert.doesNotMatch(html, /hcmr-proxy\.tsaknaki8\.workers\.dev/);
