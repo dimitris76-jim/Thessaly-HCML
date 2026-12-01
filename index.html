@@ -1319,7 +1319,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <div>
       <div class="ff-inputs">
         <div>
-          <label for="ffRain" id="ffRainLabel">Βροχή λεκάνης, τελευταίες 3h (mm)</label>
+          <label for="ffRain" id="ffRainLabel">Μοντελική βροχόπτωση σημείου αναφοράς, τελευταίες 3h (mm)</label>
           <input id="ffRain" type="number" min="0" max="500" step="0.1" value="0">
         </div>
         <div>
@@ -3648,7 +3648,7 @@ const zones = [
 ];
 const zoneLevelMap={"ΧΑΜΗΛΟΣ":1,"ΜΕΤΡΙΟΣ":2,"ΑΥΞΗΜΕΝΟΣ":3,"ΥΨΗΛΟΣ":4};
 const zoneLevelColor={1:"#2e9d5b",2:"#d6aa16",3:"#e47b24",4:"#c63d3d"};
-let lastFloodValues = {}; // n -> σημερινή παροχή m³/s (τελευταία επιτυχής μέτρηση)
+let lastFloodValues = {}; // n -> τελευταία διαθέσιμη μοντελική παροχή GloFAS (m³/s), όχι τηλεμετρική μέτρηση
 let lastFloodTrends = {}; // n -> trend string
 let mapMode = 'live'; // 'live' | 'outlook'
 let dischargeMarkersLayer = L.layerGroup().addTo(map);
@@ -8313,7 +8313,7 @@ async function fetchRainGaugesThessaly(){
             +'<div class="live-sub" style="color:'+L.color+'">'+L.text+'</div>'
             +'<div class="live-sub">~'+(r.durationH||'—')+'h · +'+(r.next6h!=null?r.next6h.toFixed(1):'—')+' mm/6h</div></div>';
         }).join('')+'</div>';
-      } else wetListEl.innerHTML = '<div class="note" style="padding:8px 0">Κανένα σημείο δεν καταγράφει βροχή τώρα.</div>';
+      } else wetListEl.innerHTML = '<div class="note" style="padding:8px 0">Το μοντέλο Open-Meteo δεν εκτιμά σημαντικό υετό στα επιλεγμένα σημεία αυτή την ώρα.</div>';
     }
     if(cardsEl){
       cardsEl.innerHTML = results.map(r => {
@@ -11490,8 +11490,8 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
   // ── Ρυθμίσεις ανά ποτάμι/σημείο ελέγχου ────────────────────────────────
   // areaKm2, nodes[].lagH: πρώτης-τάξης μηχανικές εκτιμήσεις (πλην Παμίσου,
   // βαθμονομημένου σε Daniel). floodPointKey → κλειδί μέσα στο υπάρχον
-  // floodPoints{} ώστε να διαβάζεται ζωντανή παροχή GloFAS (lastFloodValues).
-  // rainLat/rainLon → σημείο ανάντη λεκάνης για ζωντανή βροχή Open-Meteo.
+  // floodPoints{} ώστε να διαβάζεται μοντελική παροχή GloFAS (lastFloodValues).
+  // rainLat/rainLon → σημείο αναφοράς για μοντελική βροχόπτωση Open-Meteo.
   const RIVERS_V3 = [
     {
       id:'pamisos', calibratedDaniel:true, calibNote:'Daniel 2023: ταχεία απόκριση Μουζάκι→Καλύβια· tc/lag προσαρμοσμένα εμπειρικά', label:'Πάμισος: Ορεινή λεκάνη → Μουζάκι → Μαγούλα → Μεγάλα Καλύβια',
