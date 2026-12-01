@@ -8005,7 +8005,9 @@ async function fetchIsRainingNow(){
       if(on) on.textContent='Πηγή πραγματικών καταγραφών: meteo.gr · '+sourceUrl;
       if(ot) ot.textContent='Έλεγχος meteo.gr · '+new Date().toLocaleTimeString('el-GR');
       if(ob){ob.style.borderColor=(L.color||'#38bdf8')+'99';ob.style.background='rgba(8,24,40,0.9)';}
-      if(maxRate>0){const payload={maxRate:maxRate,maxName:hits[0].name,wetCount:hits.length,wetNames:names,simulated:false,label:L.text,color:L.color};if(typeof updateTopRainBanner==='function')updateTopRainBanner(payload);if(typeof maybeNotifyRain==='function')maybeNotifyRain(payload);}
+      const payload={maxRate:maxRate>0?maxRate:null,maxName:hits[0].name,wetCount:hits.length,wetNames:names,simulated:false,label:maxRate>0?L.text:'επιβεβαιωμένη καταγραφή υετού',color:L.color};
+      if(typeof updateTopRainBanner==='function')updateTopRainBanner(payload);
+      if(maxRate>0&&typeof maybeNotifyRain==='function')maybeNotifyRain(payload);
     }else if(noRain){
       window._meteoRainObservationState={status:'dry',stations:[],updatedAt:Date.now()};
 
@@ -8182,20 +8184,23 @@ function updateTopRainBanner(payload){
   const banner = document.getElementById('rainAlertBanner');
   if(!banner) return;
   banner.classList.remove('rain-level-light','rain-level-moderate','rain-level-heavy','rain-level-extreme');
-  if(!payload || !(payload.maxRate>=0.05 || payload.wetCount>0)){
+  const rate = payload && payload.maxRate!=null && Number.isFinite(Number(payload.maxRate)) ? Number(payload.maxRate) : null;
+  const confirmed = !!(payload && (payload.wetCount>0 || (rate!=null && rate>=0.05)));
+  if(!confirmed){
     banner.style.display='none'; banner.innerHTML=''; window._rainWasActive=false; return;
   }
-  const rate = payload.maxRate||0;
-  const tier = rainTier(rate);
-  const L = (typeof rainRateLabel==='function') ? rainRateLabel(rate) : {text:payload.label||'βροχή', color:payload.color||'#38bdf8'};
+  const tier = rate!=null && rate>0 ? rainTier(rate) : 'none';
+  const L = rate!=null && rate>0 && typeof rainRateLabel==='function'
+    ? rainRateLabel(rate) : {text:payload.label||'επιβεβαιωμένη καταγραφή υετού',color:payload.color||'#38bdf8'};
   banner.style.display='block';
   if(tier!=='none') banner.classList.add('rain-level-'+tier);
   const places = (payload.wetNames&&payload.wetNames.length) ? payload.wetNames.slice(0,5).join(' · ') : (payload.maxName||'Θεσσαλία');
   const icon = tier==='extreme'?'🚨':(tier==='heavy'?'⛈️':(tier==='moderate'?'🌧️':'🌦️'));
+  const intensity = rate!=null && rate>0 ? ' · <b style="font-size:15px">'+rate.toFixed(1)+' mm/h</b> ('+L.text+')' : ' · <b>'+L.text+'</b>';
   banner.innerHTML = '<b>'+icon+' ΒΡΕΧΕΙ ΤΩΡΑ</b>'
     +(payload.simulated?' · <b style="color:#facc15">SIM</b>':'')
-    +' · <b style="font-size:15px">'+rate.toFixed(1)+' mm/h</b> ('+L.text+') · '+places
-    +'<br><span style="opacity:.85;font-size:12px">Πραγματικές καταγραφές meteo.gr · κλικ για λεπτομέρειες</span>';
+    +intensity+' · '+places
+    +'<br><span style="opacity:.85;font-size:12px">'+(payload.simulated?'Προσομοίωση δοκιμής':'Πηγή: meteo.gr · πραγματικές καταγραφές σταθμών')+'</span>';
   const hint = document.getElementById('priorityAlertsHint'); if(hint) hint.style.display='block';
   window._rainWasActive = true;
 }
