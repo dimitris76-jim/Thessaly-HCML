@@ -3180,27 +3180,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
     </div>
   </section>
 
-<section class="card" style="margin-top:14px;border-color:rgba(34,197,94,0.35)" id="rainCompareSection" data-cat="weather">
-  <div class="refresh-row">
-    <h2 style="margin:0">📊 OBSERVED RAINFALL vs FORECAST</h2>
-    <div>
-      <span class="badge badge-live">Open-Meteo · 17 σημεία</span>
-      <button type="button" onclick="fetchRainfallComparison()">🔄 Ανανέωση</button>
-    </div>
-  </div>
-  <div class="note" style="margin-bottom:10px">
-    Σύγκριση υετού προηγούμενων 24/48 ωρών με την πρόγνωση των επόμενων 24/48 ωρών, ανά σημείο Θεσσαλίας.
-    Οι προηγούμενες ώρες προέρχονται από ανάλυση πλέγματος Open-Meteo και <b>δεν αποτελούν πιστοποιημένες μετρήσεις επίγειου βροχομέτρου</b>.
-    Η διαφορά δείχνει μεταβολή μεταξύ δύο χρονικών παραθύρων — <b>όχι σφάλμα/ακρίβεια πρόγνωσης</b>.
-  </div>
-  <div id="rainCompareStatus" class="live-value" style="font-size:15px;margin:6px 0 4px">Αναμονή δεδομένων…</div>
-  <div id="rainCompareStamp" class="live-sub" style="margin-bottom:8px">—</div>
-  <div id="rainCompareBody"><div class="note">Φόρτωση σύγκρισης…</div></div>
-  <div class="note" style="margin-top:10px">
-    Πηγή: <a class="link-btn" style="display:inline" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a>
-    · Για πραγματικές καταγραφές σταθμών απαιτείται ξεχωριστή πρόσβαση σε πρωτογενή δεδομένα βροχομέτρων.
-  </div>
-</section>
+<!-- Η σύγκριση βροχής Open-Meteo αφαιρέθηκε: η ενότητα πραγματικών καταγραφών χρησιμοποιεί μόνο meteo.gr. -->
 
 <section class="card" style="margin-top:14px;border-color:rgba(56,189,248,0.4)" id="piniosWrfSection" data-cat="weather">
     <div class="refresh-row">
@@ -8553,8 +8533,6 @@ async function refreshFastLive(opts){
       typeof fetchAirThessStations === 'function' ? fetchAirThessStations() : Promise.resolve(),
       typeof fetchCamsThessaly === 'function' ? fetchCamsThessaly() : Promise.resolve(),
       (typeof fetchRainGaugesThessaly === 'function' && !simActive) ? fetchRainGaugesThessaly() : Promise.resolve(),
-      typeof fetchRainfallComparison === 'function' ? fetchRainfallComparison() : Promise.resolve(),
-      typeof fetchIsRainingNow === 'function' ? fetchIsRainingNow() : Promise.resolve()
     ]);
     if(typeof checkRiverAlerts === 'function') checkRiverAlerts();
     if(typeof updatePhenomenaTicker === 'function') updatePhenomenaTicker();
@@ -10747,7 +10725,6 @@ async function refreshLiveData(opts){
       run(fetchAirQualityThessaly),
       run(fetchAirThessStations),
       run(fetchCamsThessaly),
-      run(fetchRainGaugesThessaly),
       run(fetchSoil)
     ]);
     if(typeof computeCombinedFireRisk === 'function') computeCombinedFireRisk();
