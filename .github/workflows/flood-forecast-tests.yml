@@ -12,6 +12,7 @@ on:
       - "js/thessaly-flood-monitor-v12.js"
       - "data/hcmr-thessaly-stations-v0.6.json"
       - "index.html"
+      - "tests/multipage-dashboard.test.cjs"
       - ".github/workflows/flood-forecast-tests.yml"
   push:
     branches:

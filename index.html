@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THESSALY EL NIÑO RISK OUTLOOK 2026–27</title>
+<title>THESSALY CIVIL PROTECTION INTELLIGENCE</title>
+<meta name="description" content="Πολυκινδυνικό επιχειρησιακό dashboard Πολιτικής Προστασίας Θεσσαλίας: πλημμύρες, πυρκαγιές, καιρός, σεισμοί και επιχειρησιακοί πόροι.">
+<meta name="theme-color" content="#07101c">
 <!--
   ═══════════════════════════════════════════════════════════════
-  THESSALY EL NIÑO RISK OUTLOOK 2026–27
+  THESSALY CIVIL PROTECTION INTELLIGENCE
   Επιχειρησιακό Dashboard Εποχικού & Πραγματικού Χρόνου Κινδύνου
 
   © 2026 Δημήτρης Παπανδρέου. Με επιφύλαξη παντός δικαιώματος.
@@ -650,6 +652,7 @@ body.perf-lite .card:hover {
   --cat-flood: #38bdf8;
   --cat-weather: #22c55e;
   --cat-seismic: #a78bfa;
+  --cat-ops: #94a3b8;
 }
 section.card[data-cat] { border-left: 3px solid transparent; scroll-margin-top: 84px; }
 section.card[data-cat="overview"] { border-left-color: color-mix(in srgb, var(--cat-overview) 55%, transparent); }
@@ -657,6 +660,7 @@ section.card[data-cat="fire"]     { border-left-color: color-mix(in srgb, var(--
 section.card[data-cat="flood"]    { border-left-color: color-mix(in srgb, var(--cat-flood) 55%, transparent); }
 section.card[data-cat="weather"]  { border-left-color: color-mix(in srgb, var(--cat-weather) 55%, transparent); }
 section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--cat-seismic) 55%, transparent); }
+section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--cat-ops) 55%, transparent); }
 
 /* Quick-nav rail (desktop: fixed left; mobile: bottom sheet) */
 #quickNavToggle {
@@ -695,6 +699,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
 #quickNav .qn-group[data-cat="flood"] .qn-label { --dot: var(--cat-flood); }
 #quickNav .qn-group[data-cat="weather"] .qn-label { --dot: var(--cat-weather); }
 #quickNav .qn-group[data-cat="seismic"] .qn-label { --dot: var(--cat-seismic); }
+#quickNav .qn-group[data-cat="ops"] .qn-label { --dot: var(--cat-ops); }
 #quickNav a {
   display: block; padding: 6px 8px; margin: 1px 0; border-radius: 8px;
   font-size: 12.5px; color: #c5d4ea; text-decoration: none; line-height: 1.35;
@@ -778,14 +783,39 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
 .age-ok{color:#4ade80}.age-warn{color:#facc15}.age-stale{color:#f87171}
 </style>
 
+
+<style id="hcml-multipage-navigation">
+#hcmlPageNav{position:sticky;top:0;z-index:850;display:flex;gap:8px;align-items:center;overflow-x:auto;padding:10px max(16px,calc((100vw - 1400px)/2));background:rgba(7,15,28,.94);border-bottom:1px solid rgba(100,140,200,.22);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);scrollbar-width:thin}
+#hcmlPageNav button{flex:0 0 auto;border:1px solid rgba(120,160,210,.25);background:rgba(255,255,255,.045);color:#cbd9ec;border-radius:999px;padding:10px 16px;font:600 12px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+#hcmlPageNav button:hover{background:rgba(59,130,246,.16);border-color:rgba(96,165,250,.6);transform:translateY(-1px)}
+#hcmlPageNav button[aria-pressed="true"]{background:linear-gradient(135deg,#164b78,#12365b);border-color:#4b9de7;color:#fff;box-shadow:0 4px 16px rgba(37,99,235,.2)}
+#hcmlPageIntro{max-width:1400px;margin:18px auto 12px;padding:13px 18px;border:1px solid rgba(100,140,200,.22);border-left:3px solid #3b82f6;border-radius:12px;background:rgba(14,24,42,.72);display:flex;flex-direction:column;gap:3px}
+#hcmlPageIntro strong{font-size:15px;color:#eef4ff}
+#hcmlPageIntro span{font-size:12px;color:#9eb0ca;line-height:1.5}
+.hcml-page-section[hidden]{display:none!important}
+#quickNav .qn-group[hidden]{display:none!important}
+@media(min-width:901px){#quickNavToggle{top:160px}#quickNav{top:214px}}
+@media(max-width:900px){#hcmlPageNav{top:0;padding:8px 10px;gap:6px}#hcmlPageNav button{padding:9px 13px;font-size:11px}#hcmlPageIntro{margin:12px 10px;padding:12px}}
+@media(prefers-reduced-motion:reduce){#hcmlPageNav button{transition:none}}
+</style>
+
 </head>
 <body>
 <header>
   <div class="container">
-    <h1>🇬🇷 THESSALY EL NIÑO RISK OUTLOOK 2026–27</h1>
-    <div class="sub">Επιχειρησιακό dashboard εποχικού κλιματικού κινδύνου • Σεπτέμβριος 2026 – Μάρτιος 2027</div>
+    <h1>🇬🇷 THESSALY CIVIL PROTECTION INTELLIGENCE</h1>
+    <div class="sub">Πολυκινδυνικό επιχειρησιακό dashboard Θεσσαλίας • Πλημμύρες • Πυρκαγιές • Καιρός • Σεισμοί</div>
   </div>
 </header>
+
+<nav id="hcmlPageNav" aria-label="Κύριες σελίδες dashboard">
+  <button type="button" data-page="overview" aria-pressed="true">🗺️ Επισκόπηση</button>
+  <button type="button" data-page="flood" aria-pressed="false">🌊 Πλημμύρες</button>
+  <button type="button" data-page="fire" aria-pressed="false">🔥 Πυρκαγιές</button>
+  <button type="button" data-page="weather" aria-pressed="false">🌦️ Καιρός</button>
+  <button type="button" data-page="seismic" aria-pressed="false">🌍 Σεισμοί</button>
+  <button type="button" data-page="ops" aria-pressed="false">🏛️ Επιχειρησιακή Διαχείριση</button>
+</nav>
 
 <button id="quickNavToggle" type="button" onclick="toggleQuickNav()" title="Γρήγορη πλοήγηση σε ενότητες" aria-label="Άνοιγμα πλοήγησης" aria-expanded="false" aria-controls="quickNav">☰</button>
 <nav id="quickNav" aria-label="Γρήγορη πλοήγηση">
@@ -794,7 +824,10 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
     <a href="#mapSection">🗺️ Χάρτης Θεσσαλίας</a>
     <a href="#monthlyEstimateSection">📊 Μηνιαία εκτίμηση</a>
     <a href="#liveSection">🛰️ Δείκτες παρακολούθησης</a>
-    <a href="#opsMapSection">🏛️ Φορείς πολιτικής προστασίας</a>
+  </div>
+  <div class="qn-group" data-cat="ops">
+    <div class="qn-label">Επιχειρησιακή διαχείριση</div>
+    <a href="#opsMapSection">🏛️ Χάρτης φορέων &amp; πόρων</a>
   </div>
   <div class="qn-group" data-cat="flood">
     <div class="qn-label">Παρακολούθηση πλημμυρών</div>
@@ -855,6 +888,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
 </div>
 
 <div class="container">
+  <div id="hcmlPageIntro" aria-live="polite"><strong id="hcmlPageTitle">Επισκόπηση Θεσσαλίας</strong><span id="hcmlPageDescription">Συνολική επιχειρησιακή εικόνα και βασικοί δείκτες.</span></div>
   <div id="riverAlertBanner" style="display:none;margin-bottom:10px;padding:14px 16px;border-radius:10px;border:1px solid;font-size:13px;line-height:1.6"></div>
   <div id="stageAlertBanner" style="display:none;margin-bottom:10px;padding:14px 16px;border-radius:10px;border:2px solid #38bdf8;background:#081018;font-size:13px;line-height:1.6"></div>
   <div id="floodWarningBanner" role="alert" aria-live="assertive" style="display:none;margin-bottom:10px;padding:14px 16px;border-radius:12px;border:2px solid #38bdf8;background:#081018;font-size:13px;line-height:1.6"></div>
@@ -1172,7 +1206,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
   </div><!-- /collapse-body liveSection -->
   </section>
 
-<section class="card" style="margin-top:14px" id="opsMapSection" data-cat="overview">
+<section class="card" style="margin-top:14px" id="opsMapSection" data-cat="ops">
     <div class="refresh-row">
       <h2 style="margin:0">🏛️ Επιχειρησιακός χάρτης φορέων πολιτικής προστασίας</h2>
     </div>
@@ -1205,6 +1239,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
       <span id="opsCount" class="live-sub" style="margin-left:8px"></span>
     </div>
     <div class="note" style="margin-top:10px">Πηγές: CSV 5ης ΥΠΕ / ΕΛ.ΑΣ. / ΠΥ / ΕΚΑΒ / ελικοδρομίων / ΜΕΟΠΠ Ιούλιος 2025. Δεν αντικαθιστά επίσημα μητρώα.</div>
+    <div class="note" style="margin-top:10px;border-left:3px solid #f59e0b;padding:10px 12px"><b>Όριο επιχειρησιακής εικόνας:</b> Ο χάρτης απεικονίζει θέσεις φορέων και οργανώσεων, όχι ζωντανή διαθεσιμότητα. Δεν περιλαμβάνει επιβεβαιωμένο μητρώο διαθέσιμων εθελοντών ανά βάρδια, οχημάτων, μηχανημάτων, πληρωμάτων ή κατάστασης κινητοποίησης. Τα στοιχεία αυτά θα ενσωματωθούν μόνο από επικαιροποιημένες και εξουσιοδοτημένες πηγές.</div>
   </section>
 
 <section class="card" id="pamisosForecastEngine" data-cat="flood" style="margin-bottom:14px;border-color:rgba(56,189,248,.48)">
@@ -12274,7 +12309,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 })();
 </script>
 
-<section id="thessalyStationDirectory" class="ff-kpi" style="margin:18px 0">
+<section id="thessalyStationDirectory" data-cat="flood" class="ff-kpi" style="margin:18px 0">
  <h2 style="margin:0 0 8px">THESSALY HYDROLOGICAL INTELLIGENCE · v1.0</h2>
  <p class="live-sub">Επίσημος κατάλογος 17 εγγραφών ΕΛΚΕΘΕ για τη Θεσσαλία: 16 σταθμοί υδάτων και 1 μετεωρολογικός. Η ενότητα παρέχει συνδέσμους προς τις επίσημες σελίδες και δεν αντλεί αυτόματα μετρήσεις.</p>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0">
@@ -12295,7 +12330,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 <script src="js/thessaly-hydro-directory-v10.js"></script>
 
 
-<section id="thessalyFloodMonitor" class="ff-kpi" style="margin:18px 0">
+<section id="thessalyFloodMonitor" data-cat="flood" class="ff-kpi" style="margin:18px 0">
  <h2 style="margin:0 0 8px">THESSALY FLOOD MONITOR · v1.2</h2>
  <p class="live-sub">Τοπικός πίνακας παρατηρήσεων ανά σταθμό. Εισάγεις χειροκίνητα CSV που έχεις δικαίωμα να χρησιμοποιήσεις· οι μετρήσεις αναλύονται στον browser και δεν αποστέλλονται ή αποθηκεύονται.</p>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0">
@@ -12319,7 +12354,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 </section>
 <script src="js/thessaly-flood-monitor-v12.js"></script>
 
-<section id="hcmrOfficialHydroIntelligence" class="ff-kpi" style="margin:18px 0">
+<section id="hcmrOfficialHydroIntelligence" data-cat="flood" class="ff-kpi" style="margin:18px 0">
  <h2 style="margin:0 0 8px">ΕΠΙΣΗΜΗ ΥΔΡΟΛΟΓΙΚΗ ΕΙΚΟΝΑ ΕΛΚΕΘΕ · v1.1</h2>
  <p class="live-sub">Σύνδεση με τα διαθέσιμα εργαλεία του Hydro Stations. Τα αποτελέσματα προέρχονται από το ΕΛΚΕΘΕ και προβάλλονται στην επίσημη πλατφόρμα του φορέα· δεν αναπαράγονται ούτε τροποποιούνται από το THESSALY-HCML.</p>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0">
@@ -12348,7 +12383,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
 
 
 <link rel="stylesheet" href="css/hcml-visual-dashboard.css">
-<section id="hcmlVisualDashboard" aria-labelledby="hcVisualTitle">
+<section id="hcmlVisualDashboard" data-cat="flood" aria-labelledby="hcVisualTitle">
  <header class="hc-head">
   <div><div class="hc-eyebrow">THESSALY · HYDROLOGICAL INTELLIGENCE</div><h2 id="hcVisualTitle">RIVER NETWORK MONITORING</h2><div class="hc-sub">Ενοποιημένη οπτική παρακολούθηση υδρομετρικών σταθμών Θεσσαλίας</div></div>
   <div class="hc-live"><span class="hc-dot"></span> ΕΠΙΣΗΜΗ ΠΗΓΗ · ΕΙΣΑΓΩΓΗ ΔΕΔΟΜΕΝΩΝ</div>
@@ -12451,6 +12486,45 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
  <footer class="hc-foot">Πηγή: Ελληνικό Κέντρο Θαλάσσιων Ερευνών, ΙΘΑΒΙΠΕΥ (2025), Δεδομένα υδάτων από το αυτόματο δίκτυο παρακολούθησης εσωτερικών υδάτων. https://hydro-stations.hcmr.gr/ · Άδεια CC BY-NC 4.0. Τα αρχεία που εισάγονται στο HCML πρέπει να λαμβάνονται νόμιμα από τον φορέα. Το HCML δεν αποτελεί επίσημο σύστημα ΕΛΚΕΘΕ, δεν διαθέτει ακόμη απευθείας API/τηλεμετρία και δεν εκδίδει επιχειρησιακές προειδοποιήσεις.</footer>
 </section>
 <script src="js/hcml-visual-dashboard.js"></script>
+
+
+<!-- Regression coverage: tests/multipage-dashboard.test.cjs -->
+<script id="hcml-multipage-navigation-script">
+(function(){
+ "use strict";
+ const pages={
+  overview:{title:"Επισκόπηση Θεσσαλίας",description:"Συνολική επιχειρησιακή εικόνα, βασικοί χάρτες, δείκτες παρακολούθησης, ιστορικό και περιορισμοί."},
+  flood:{title:"Παρακολούθηση πλημμυρών",description:"Βροχόπτωση, στάθμη ποταμών, υδρολογικοί σταθμοί, προγνωστικά μοντέλα, πλημμυρικά σενάρια, γέφυρες και ετοιμότητα."},
+  fire:{title:"Παρακολούθηση πυρκαγιών",description:"Ενεργά συμβάντα, δορυφορικές ανιχνεύσεις, δείκτες κινδύνου, κάμερες και εργαλεία παρακολούθησης πυρκαγιάς."},
+  weather:{title:"Καιρός και ατμοσφαιρικά φαινόμενα",description:"Πρόγνωση, βροχή, καταιγίδες, άνεμος, χιόνι, κεραυνοί, ποιότητα αέρα και θαλάσσια κατάσταση."},
+  seismic:{title:"Σεισμική παρακολούθηση",description:"Σεισμική δραστηριότητα, πρόσφατα συμβάντα και εργαλεία ατομικής και επιχειρησιακής ετοιμότητας."},
+  ops:{title:"Επιχειρησιακή διαχείριση",description:"Χάρτης νοσοκομείων, ελικοδρομίων, Πυροσβεστικής, ΕΛ.ΑΣ., ΕΚΑΒ, εθελοντικών ομάδων και υπηρεσιών Πολιτικής Προστασίας. Η διαθεσιμότητα προσωπικού, οχημάτων και μηχανημάτων απαιτεί ξεχωριστό επιβεβαιωμένο μητρώο."}
+ };
+ const sections=Array.from(document.querySelectorAll("body > .container > section"));
+ const groups=Array.from(document.querySelectorAll("#quickNav .qn-group[data-cat]"));
+ const buttons=Array.from(document.querySelectorAll("#hcmlPageNav [data-page]"));
+ const title=document.getElementById("hcmlPageTitle"),description=document.getElementById("hcmlPageDescription");
+ function pageFromUrl(){const p=new URL(window.location.href).searchParams.get("page");return Object.prototype.hasOwnProperty.call(pages,p)?p:"overview";}
+ function setPage(requested,writeUrl){
+  const page=Object.prototype.hasOwnProperty.call(pages,requested)?requested:"overview";
+  sections.forEach(section=>{section.classList.add("hcml-page-section");section.hidden=(section.dataset.cat||"overview")!==page;});
+  groups.forEach(group=>{group.hidden=group.dataset.cat!==page;});
+  buttons.forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.page===page)));
+  document.documentElement.dataset.hcmlPage=page;
+  if(title)title.textContent=pages[page].title;
+  if(description)description.textContent=pages[page].description;
+  if(writeUrl){const url=new URL(window.location.href);url.searchParams.set("page",page);window.history.pushState({hcmlPage:page},"",url);}
+  const quickNav=document.getElementById("quickNav");
+  if(quickNav){quickNav.classList.remove("open");const toggle=document.getElementById("quickNavToggle");if(toggle)toggle.setAttribute("aria-expanded","false");}
+  window.setTimeout(()=>window.dispatchEvent(new Event("resize")),80);
+  return page;
+ }
+ buttons.forEach(button=>button.addEventListener("click",()=>setPage(button.dataset.page,true)));
+ window.addEventListener("popstate",()=>setPage(pageFromUrl(),false));
+ window.hcmlSetPage=(page)=>setPage(page,true);
+ setPage(pageFromUrl(),false);
+})();
+</script>
 
 </body>
 </html>
