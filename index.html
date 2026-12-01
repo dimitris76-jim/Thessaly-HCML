@@ -8117,28 +8117,6 @@ function renderRainGaugeAlertUI(){
   if(el){el.style.display='none';el.innerHTML='';}
 }
 
-function renderRainGaugeAlertUI(){
-  const el=document.getElementById('rainGaugeAlertBox');
-  if(!el) return;
-  const rg=liveWarnings.rainGauges;
-  const cities=(rg&&rg.cities)||[];
-  let maxR=0,maxName='',wetCount=0;
-  const wetNames=[];
-  cities.forEach(c=>{
-    if(c.error) return;
-    if(c.rate!=null&&c.rate>maxR){maxR=c.rate;maxName=c.name;}
-    if(c.rainingNow||(c.rate!=null&&c.rate>=0.05)){wetCount++;wetNames.push(c.name+(c.rate!=null?' '+Number(c.rate).toFixed(1)+' mm/h':''));}
-  });
-  if(maxR<0.05&&wetCount===0){el.style.display='none';el.innerHTML='';return;}
-  const L=rainRateLabel(maxR);
-  const simTag=(rg&&rg.simulated)?' · <b style="color:#facc15">ΠΡΟΣΟΜΟΙΩΣΗ</b>':'';
-  el.style.display='block';el.style.borderColor=L.color;
-  const whereTxt=wetNames.slice(0,6).join(' · ')||(maxName||'Θεσσαλία');
-  el.innerHTML='<b style="color:'+L.color+'">🌧️ ΕΚΤΙΜΗΣΗ ΒΡΟΧΗΣ</b> · '+L.text+simTag+'<br>'
-    +'<span style="color:#eef4ff">ΑΦΟΡΑ: <b>'+maxR.toFixed(1)+' mm/h</b> · ΠΟΥ: <b>'+whereTxt+'</b> · '+wetCount+' σημείο/α</span><br>'
-    +'<span class="live-sub">Πηγή: εκτίμηση Open-Meteo — δεν αποτελεί πραγματική καταγραφή σταθμού και δεν τροφοδοτεί το κεντρικό banner.</span>';
-}
-
 window._lastRainNotifyKey = window._lastRainNotifyKey || null;
 window._rainWasActive = window._rainWasActive || false;
 window._rainAudioCtx = window._rainAudioCtx || null;
