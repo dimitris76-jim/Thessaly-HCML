@@ -5761,15 +5761,15 @@ function renderDailyFloodBrief(){
 
   let levelHtml;
   if(nCritT > 0){
-    levelHtml = '🔴 <span style="color:#f87171">ΥΨΗΛΟΣ</span> — σημερινή υπέρβαση ορίου';
+    levelHtml = '🔴 <span style="color:#f87171">ΙΣΧΥΡΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ</span> — ημερήσια τιμή GloFAS πάνω από ενδεικτικό όριο';
   } else if(nCritF > 0){
-    levelHtml = '🟠 <span style="color:#fb923c">ΑΥΞΗΜΕΝΟΣ</span> — πρόγνωση 5ημ.';
+    levelHtml = '🟠 <span style="color:#fb923c">ΑΥΞΗΜΕΝΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ</span> — ensemble πρόγνωση 5 ημερών';
   } else if(nWarnT > 0 || nWarnF > 0){
-    levelHtml = '🟡 <span style="color:#facc15">ΜΕΤΡΙΟΣ</span> — παρακολούθηση';
+    levelHtml = '🟡 <span style="color:#facc15">ΜΕΤΡΙΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ</span> — έλεγχος τιμών μοντέλου';
   } else if(Object.keys(lastFloodValues||{}).length){
-    levelHtml = '🟢 <span style="color:#4ade80">ΧΑΜΗΛΟΣ</span>';
+    levelHtml = '🟢 <span style="color:#4ade80">ΧΑΜΗΛΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ</span> — δεν προκύπτει απουσία κινδύνου';
   } else {
-    levelHtml = '— Αναμονή δεδομένων';
+    levelHtml = '— Δεν υπάρχουν διαθέσιμα δεδομένα μοντέλου';
   }
   levelEl.innerHTML = levelHtml;
 
@@ -5777,13 +5777,13 @@ function renderDailyFloodBrief(){
   const items = [];
   if(gf){
     (gf.critToday||[]).forEach(function(x){
-      items.push({sev:4, html:'🔴 <b>Σήμερα</b> ' + x.name + ': <b>' + Number(x.q).toFixed(0) + ' m³/s</b>'});
+      items.push({sev:4, html:'🔴 <b>GloFAS · ημερήσια μοντελική τιμή</b> ' + x.name + ': <b>' + Number(x.q).toFixed(0) + ' m³/s</b>'});
     });
     (gf.critForecast||[]).forEach(function(x){
       items.push({sev:3, html:'🟠 <b>Πρόγνωση</b> ' + x.name + ': ~<b>' + Number(x.q).toFixed(0) + ' m³/s</b>' + (x.day ? ' <span class="live-sub">(' + String(x.day).slice(5) + ')</span>' : '')});
     });
     (gf.warnToday||[]).forEach(function(x){
-      items.push({sev:2, html:'🟡 <b>Σήμερα</b> ' + x.name + ': <b>' + Number(x.q).toFixed(0) + ' m³/s</b>'});
+      items.push({sev:2, html:'🟡 <b>GloFAS · ημερήσια μοντελική τιμή</b> ' + x.name + ': <b>' + Number(x.q).toFixed(0) + ' m³/s</b>'});
     });
     (gf.warnForecast||[]).forEach(function(x){
       items.push({sev:2, html:'🟡 <b>Πρόγνωση</b> ' + x.name + ': ~<b>' + Number(x.q).toFixed(0) + ' m³/s</b>' + (x.day ? ' <span class="live-sub">(' + String(x.day).slice(5) + ')</span>' : '')});
@@ -5798,7 +5798,7 @@ function renderDailyFloodBrief(){
       + items.map(function(it){ return '<li>' + it.html + '</li>'; }).join('')
       + '</ul>';
   } else if(Object.keys(lastFloodValues||{}).length){
-    bodyHtml = '<div style="color:#4ade80">✅ Κανένα σημείο προσοχής — παροχές εντός ορίων.</div>';
+    bodyHtml = '<div style="color:#4ade80">Δεν εντοπίστηκε υπέρβαση ενδεικτικών ορίων στο μοντέλο GloFAS. Αυτό δεν αποδεικνύει απουσία πλημμυρικού κινδύνου.</div>';
   } else {
     bodyHtml = 'Φόρτωση GloFAS…';
   }
@@ -5814,7 +5814,7 @@ function renderDailyFloodBrief(){
     + ' · <a class="link-btn" style="display:inline" href="#stageAlertSection">Alerts στάθμης →</a>'
     + ' · <a class="link-btn" style="display:inline" href="https://www.efas.eu" target="_blank" rel="noopener">EFAS ↗</a></div>';
 
-  if(stampEl) stampEl.textContent = 'Ενημέρωση: ' + new Date().toLocaleString('el-GR');
+  if(stampEl) stampEl.textContent = 'Ανάκτηση μοντέλου GloFAS: ' + new Date().toLocaleString('el-GR');
 }
 
 /* --- Ειδοποίηση όταν κάποιο σημείο ξεπερνά τα ρυθμιζόμενα όρια ετοιμότητας --- */
@@ -5839,12 +5839,12 @@ function checkRiverAlerts(){
     banner.innerHTML='';
     return;
   }
-  const footer = `<br><br><span style="opacity:.75">Προειδοποιήσεις βάσει GloFAS (Open-Meteo) · grid ~5–10km — όχι επίσημη προειδοποίηση. Διασταύρωση με HCMR/EFAS/globalfloods.eu/112. Αλλαγή ορίων: «⚙️ Όρια ετοιμότητας».</span>`;
+  const footer = `<br><br><span style="opacity:.75">ΕΝΔΕΙΞΗ ΜΟΝΤΕΛΟΥ GloFAS / ECMWF μέσω Open-Meteo · πλέγμα ~5–10 km · όχι πραγματική τηλεμετρία και όχι επίσημη προειδοποίηση. Διασταύρωση με HCMR/EFAS/globalfloods.eu/112. Αλλαγή ορίων: «⚙️ Όρια ετοιμότητας».</span>`;
 
   if(crit.length || futCrit.length){
     banner.style.borderColor = '#c63d3d66';
     banner.style.background = '#5b252533';
-    let html = `<b>🔴 ALERT GloFAS · ΑΦΟΡΑ: Προειδοποίηση πλημμύρας</b><br>`;
+    let html = `<b>🔴 ΙΣΧΥΡΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ GloFAS · απαιτείται διασταύρωση</b><br>`;
     if(crit.length){
       html += `<b>Σήμερα — ${crit.length} σημείο(α) ≥ κόκκινο όριο (${t3} m³/s)</b><br>` + crit.map(i=>`• ${i}`).join('<br>');
     }
@@ -5859,7 +5859,7 @@ function checkRiverAlerts(){
   } else if(warn.length || futWarn.length){
     banner.style.borderColor = '#e47b2466';
     banner.style.background = '#4a350f33';
-    let html = `<b>🟠 ALERT GloFAS · ΑΦΟΡΑ: Αυξημένες παροχές ποταμών</b><br>`;
+    let html = `<b>🟠 ΑΥΞΗΜΕΝΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ GloFAS · απαιτείται διασταύρωση</b><br>`;
     if(warn.length){
       html += `<b>Σήμερα — ${warn.length} σημείο(α) ≥ ${t2} m³/s</b><br>` + warn.map(i=>`• ${i}`).join('<br>');
     }
@@ -6071,9 +6071,14 @@ function saveHcmrCache(levels){
   }catch(e){}
 }
 function hcmrDataAgeMin(){
-  const ts = window._hcmrLastOkTs || (loadHcmrCache()||{}).ts;
-  if(!ts) return null;
-  return (Date.now() - ts) / 60000;
+  const levels = window.lastHcmrLevels || {};
+  const times = Object.keys(levels).map(function(key){
+    const value = levels[key] || {};
+    const ts = value.ts ? Date.parse(value.ts) : NaN;
+    return Number.isFinite(ts) ? ts : null;
+  }).filter(function(ts){ return ts !== null && ts <= Date.now()+5*60*1000; });
+  if(!times.length) return null;
+  return (Date.now() - Math.max.apply(null,times)) / 60000;
 }
 function updateHcmrAgeBadge(){
   const el = document.getElementById('hcmrAgeBadge');
@@ -6089,7 +6094,7 @@ function updateHcmrAgeBadge(){
   if(age > 180){ cls = 'bad'; txt = mins + '′ STALE'; }
   else if(age > 90){ cls = 'warn'; txt = mins + '′ παλιό'; }
   else if(window._hcmrFromCache){ cls = 'warn'; txt = mins + '′ (cache)'; }
-  el.textContent = 'ηλικία: ' + txt;
+  el.textContent = 'ηλικία μέτρησης: ' + txt;
   el.className = 'rel-badge ' + cls;
 }
 
@@ -6377,6 +6382,8 @@ function applyHcmrToStageAlerts(rows){
     if(!def.hcmrKey || !byName[def.hcmrKey]) return;
     const r = byName[def.hcmrKey];
     if(r.wl == null || !isFinite(r.wl)) return;
+    const measuredAt = r.ts ? Date.parse(r.ts) : NaN;
+    if(!Number.isFinite(measuredAt) || measuredAt > Date.now() + 5*60*1000 || Date.now()-measuredAt > 180*60*1000) return;
     const el = document.getElementById('stage-rd-'+def.id);
     if(el){
       el.value = Number(r.wl).toFixed(3);
@@ -6387,7 +6394,7 @@ function applyHcmrToStageAlerts(rows){
       const cfg = getStageAlertConfig();
       cfg.stations = (cfg.stations||[]).map(function(s){
         if(s.id !== def.id) return s;
-        return Object.assign({}, s, { reading: Number(r.wl), readingTs: Date.now(), autoHcmr: true });
+        return Object.assign({}, s, { reading: Number(r.wl), readingTs: measuredAt, autoHcmr: true });
       });
       localStorage.setItem('stageAlertConfig', JSON.stringify(cfg));
     }catch(e){}
@@ -6401,7 +6408,7 @@ function renderHcmrLiveTable(rows){
   const thess = rows.filter(function(r){
     return HCMR_THESSALY_KEYS.indexOf(r.station) >= 0 || /Pinios|Thess/i.test(String(r.basin||''));
   });
-  const list = thess.length ? thess : rows.slice(0,12);
+  const list = thess;
   window.lastHcmrLevels = {};
   list.forEach(function(r){
     window.lastHcmrLevels[r.station] = {
@@ -6415,6 +6422,10 @@ function renderHcmrLiveTable(rows){
     const col = cm>=15?'#f87171':(cm>=5?'#fb923c':(cm<=-5?'#38bdf8':'#a8c0e0'));
     const sign = cm>0?'+':'';
     return '<span style="color:'+col+';font-weight:600">'+sign+fmt(cm,1)+' cm</span>';
+  }
+  if(!list.length){
+    tbody.innerHTML = '<tr><td colspan="9" class="left">Δεν επιστράφηκαν επαληθευμένες εγγραφές σταθμών Θεσσαλίας. Δεν εμφανίζονται σταθμοί άλλων περιοχών ως υποκατάστατο.</td></tr>';
+    return list;
   }
   tbody.innerHTML = list.map(function(r){
     const href = r.url || ('https://hydro-stations.hcmr.gr/');
@@ -6435,7 +6446,8 @@ function renderHcmrLiveTable(rows){
       + '<td class="left" style="font-size:11px">'+ (r.ts||'—') +'</td>'
       + '<td><a class="link-btn" href="'+href+'" target="_blank" rel="noopener">↗</a></td>'
       + '</tr>';
-  }).join('') || '<tr><td colspan="9" class="left">Δεν βρέθηκαν σταθμοί Θεσσαλίας στην απάντηση.</td></tr>';
+  }).join('');
+  return list;
 }
 
 window.refreshHcmrLive = async function(force){
@@ -6444,8 +6456,9 @@ window.refreshHcmrLive = async function(force){
   if(stamp) stamp.textContent = '⏳ Ανάκτηση HCMR…';
   try{
     const rows = await fetchHcmrGrafanaTable();
-    renderHcmrLiveTable(rows);
-    applyHcmrToStageAlerts(rows);
+    const thessalyRows = renderHcmrLiveTable(rows);
+    if(!thessalyRows.length) throw new Error('Δεν επιστράφηκαν σταθμοί που να αντιστοιχούν στη Θεσσαλία.');
+    applyHcmrToStageAlerts(thessalyRows);
     try{ if(typeof ffApplyHcmrBaseQ==='function') ffApplyHcmrBaseQ(); }catch(e){}
     try{
       window._hcmrFromCache = false;
@@ -6455,7 +6468,7 @@ window.refreshHcmrLive = async function(force){
       if(typeof evaluateFloodWarnings==='function') evaluateFloodWarnings(false);
       if(typeof refreshReliabilityPanel==='function') refreshReliabilityPanel();
     }catch(e){}
-    if(stamp) stamp.textContent = '✅ HCMR live · '+new Date().toLocaleString('el-GR')+' · '+Object.keys(window.lastHcmrLevels||{}).length+' σταθμοί';
+    if(stamp) stamp.textContent = '✅ HCMR · ανάκτηση '+new Date().toLocaleString('el-GR')+' · '+Object.keys(window.lastHcmrLevels||{}).length+' σταθμοί Θεσσαλίας';
     if(note) note.innerHTML = 'Πραγματικές μετρήσεις από Grafana public API ΕΛΚΕΘΕ. Αυτόματη συμπλήρωση στα <a class="link-btn" style="display:inline" href="#stageAlertSection">Alerts στάθμης</a> και (όπου υπάρχει αντιστοίχιση) στο Flood Forecast Engine.';
   }catch(e){
     console.warn('HCMR live', e);
@@ -6908,7 +6921,13 @@ function evaluateStageAlerts(forceSave){
   if(forceSave) saveStageAlertConfig();
   const cfg = getStageAlertConfig();
   const byId = {};
-  (cfg.stations||[]).forEach(function(s){ byId[s.id]=s; });
+  (cfg.stations||[]).forEach(function(s){
+    if(s.autoHcmr){
+      const ts = Number(s.readingTs);
+      if(!Number.isFinite(ts) || ts > Date.now()+5*60*1000 || Date.now()-ts > 180*60*1000) return;
+    }
+    byId[s.id]=s;
+  });
   const crit = [], warn = [], ok = [];
   STAGE_ALERT_DEFAULTS.forEach(function(def){
     const s = byId[def.id] || {};
@@ -10827,7 +10846,7 @@ function renderUpcomingSevereWeather(){
       }).join('');
   }
 
-  if(stampEl) stampEl.textContent = 'Ενημέρωση: ' + new Date().toLocaleString('el-GR');
+  if(stampEl) stampEl.textContent = 'Ανάκτηση μοντέλου GloFAS: ' + new Date().toLocaleString('el-GR');
 }
 
 let liveRefreshInProgress = false;
