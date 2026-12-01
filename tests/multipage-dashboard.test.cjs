@@ -214,8 +214,21 @@ test("HCMR refresh reports fresh and stale station counts separately", () => {
 });
 
 
-test("HCMR Grafana fetch function is asynchronous and awaits network responses", () => {
-  assert.match(html, /async function fetchHcmrGrafanaTable\(\)/);
-  assert.match(html, /const r = await fetch\(urls\[u\]/);
-  assert.match(html, /const j = await r\.json\(\)/);
+test("HCMR automated Grafana/API ingestion is disabled pending source authorization clarification", () => {
+  assert.match(html, /async function fetchHcmrGrafanaTable\(\)[\\s\\S]*?Η αυτόματη ανάκτηση Grafana είναι απενεργοποιημένη/);
+  assert.match(html, /function getHcmrProxyBase\(\)\\{\\s*return '';/);
+  assert.match(html, /function setHcmrAutoRefresh\(on\)[\\s\\S]*?return false;/);
+  assert.doesNotMatch(html, /grafana\\.ath\\.hcmr\\.gr\\/api\\/public\\/dashboards/);
+  assert.doesNotMatch(html, /hcmr-proxy\\.tsaknaki8\\.workers\\.dev/);
+  assert.doesNotMatch(html, /id="hcmrWlChangeFrame"/);
+  assert.doesNotMatch(html, /id="hcmlLiveStationFrame"/);
+  assert.match(html, /Άνοιγμα επίσημης πηγής ΕΛΚΕΘΕ/);
+});
+
+
+test("HCMR automatic readings and cache are cleared and cannot populate stage alerts", () => {
+  assert.match(html, /function applyHcmrToStageAlerts\(rows\)\\{[\\s\\S]*?not automatically imported into stage alerts/);
+  assert.match(html, /localStorage\\.removeItem\\(window\\.HCMR_CACHE_KEY\\)/);
+  assert.match(html, /reading:null, readingTs:null, autoHcmr:false/);
+  assert.match(html, /Δεν γίνεται αυτόματη συμπλήρωση ειδοποιήσεων ή υπολογισμών Q–h από HCMR/);
 });
