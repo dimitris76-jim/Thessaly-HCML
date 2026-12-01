@@ -183,16 +183,16 @@ test("HCMR raw telemetry is not presented as quality-controlled data", () => {
 
 
 test("flood indicator engine excludes stale or un-timestamped HCMR observations", () => {
-  assert.match(html, /const measuredAt = h\\.ts \\? Date\\.parse\\(h\\.ts\\) : NaN/);
-  assert.match(html, /ageMs > 180\\*60\\*1000\\) return/);
+  assert.match(html, /const measuredAt = h\.ts \? Date\.parse\(h\.ts\) : NaN/);
+  assert.match(html, /ageMs > 180\*60\*1000\) return/);
 });
 
 test("GloFAS model signals are displayed separately and cannot escalate observation levels", () => {
   assert.match(html, /source: 'GloFAS · ΜΟΝΤΕΛΟ'/);
   assert.match(html, /level: 0, modelBand: modelBand/);
-  assert.match(html, /const isModel = it\\.source === 'GloFAS · ΜΟΝΤΕΛΟ'/);
+  assert.match(html, /const isModel = it\.source === 'GloFAS · ΜΟΝΤΕΛΟ'/);
 });
 
 test("automatically imported HCMR stage readings expire after 180 minutes", () => {
-  assert.match(html, /if\\(s\\.autoHcmr\\)\\{[\\s\\S]*Date\\.now\\(\\)-readingTs > 180\\*60\\*1000\\) return/);
+  assert.match(html, /if\(s\.autoHcmr\)\{[\s\S]*Date\.now\(\)-readingTs > 180\*60\*1000\) return/);
 });
