@@ -165,3 +165,18 @@ test("compiles all classic inline JavaScript blocks in the dashboard", () => {
     assert.doesNotThrow(() => new vm.Script(source, { filename: "dashboard-inline-" + index + ".js" }));
   });
 });
+
+
+test("HCMR telemetry timestamps gate automatic stage and Q-h use", () => {
+  assert.match(html, /const measuredAt = r\\.ts \\? Date\\.parse\\(r\\.ts\\) : NaN/);
+  assert.match(html, /Date\\.now\\(\\) - measuredAt > 180\\*60\\*1000/);
+  assert.match(html, /if\\(fresh && curve && r\\.wl!=null/);
+  assert.match(html, /ageMs > 180\\*60\\*1000/);
+  assert.match(html, /δεν χρησιμοποιείται για υπολογισμό Q–h/);
+});
+
+test("HCMR raw telemetry is not presented as quality-controlled data", () => {
+  assert.match(html, /Δεν έχει πραγματοποιηθεί έλεγχος ποιότητας των πρωτογενών δεδομένων/);
+  assert.match(html, /Η ηλικία κάθε μέτρησης ελέγχεται χωριστά/);
+  assert.match(html, /η παροχή Q–h παραμένει εκτίμηση/);
+});
