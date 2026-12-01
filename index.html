@@ -6805,11 +6805,11 @@ window.evaluateFloodWarnings = function(forceNotify){
   items.sort(function(a,b){ return b.level - a.level; });
 
   const labels = {
-    0: '🟢 L0 — Κανονικές συνθήκες',
-    1: '🟡 L1 — WATCH · παρακολούθηση',
-    2: '🟠 L2 — WARNING · αυξημένη ετοιμότητα',
-    3: '🔴 L3 — ALERT · προειδοποίηση πλημμύρας',
-    4: '🚨 L4 — CRITICAL · άμεση επιχειρησιακή ετοιμότητα'
+    0: '🟢 L0 — Χωρίς υπέρβαση ενδεικτικών ορίων',
+    1: '🟡 L1 — Ενδεικτικό σήμα παρακολούθησης',
+    2: '🟠 L2 — Αυξημένο ενδεικτικό σήμα',
+    3: '🔴 L3 — Ισχυρό ενδεικτικό σήμα',
+    4: '🚨 L4 — Πολλαπλά ισχυρά ενδεικτικά σήματα'
   };
 
   // UI: level
@@ -6827,7 +6827,7 @@ window.evaluateFloodWarnings = function(forceNotify){
     } else {
       listEl.innerHTML = items.map(function(it){
         const chip = 'l'+Math.min(it.level,4);
-        const lvlTxt = ['','L1 WATCH','L2 WARNING','L3 ALERT','L4 CRITICAL'][it.level] || ('L'+it.level);
+        const lvlTxt = ['','L1 · ενδεικτικό','L2 · αυξημένο','L3 · ισχυρό','L4 · πολλαπλό'][it.level] || ('L'+it.level);
         const meta = [];
         if(it.wl!=null) meta.push('h='+Number(it.wl).toFixed(3)+' m');
         if(it.q!=null) meta.push('Q≈'+Math.round(it.q)+' m³/s');
@@ -6849,13 +6849,13 @@ window.evaluateFloodWarnings = function(forceNotify){
   const bodyEl = document.getElementById('floodWarningBody');
   if(bodyEl){
     if(maxLvl >= 3){
-      bodyEl.innerHTML = '<b>Ισχυρή ένδειξη που απαιτεί άμεση επαλήθευση.</b> Δεν αποτελεί επίσημη προειδοποίηση. Διασταύρωσε με HCMR / AGENSO / EFAS / ΕΜΥ και τα επίσημα κανάλια ΠΠ · <a class="link-btn" style="display:inline" href="tel:112">112</a>. Δεν αντικαθιστά επίσημη εντολή εκκένωσης.';
+      bodyEl.innerHTML = '<b>Ισχυρό ενδεικτικό σήμα που απαιτεί ανεξάρτητη επαλήθευση.</b> Δεν αποτελεί επίσημη προειδοποίηση. Διασταύρωσε με HCMR / AGENSO / EFAS / ΕΜΥ και τα επίσημα κανάλια ΠΠ · <a class="link-btn" style="display:inline" href="tel:112">112</a>. Δεν αντικαθιστά επίσημη εντολή εκκένωσης.';
     } else if(maxLvl === 2){
-      bodyEl.innerHTML = 'Αυξημένη ετοιμότητα: στάθμες ή παροχές σε ζώνη προσοχής. Παρακολούθησε ρυθμό ανόδου και επίσημες ανακοινώσεις.';
+      bodyEl.innerHTML = 'Ενδεικτικές τιμές σε ζώνη προσοχής. Έλεγξε χωριστά τις παρατηρήσεις στάθμης HCMR και τις μοντελικές τιμές GloFAS.';
     } else if(maxLvl === 1){
-      bodyEl.innerHTML = 'Συνθήκες παρακολούθησης (WATCH). Δεν υπάρχει υπέρβαση ορίου, αλλά υπάρχει άνοδος ή μέτρια πληρότητα κοίτης.';
+      bodyEl.innerHTML = 'Υπάρχει τουλάχιστον ένα ενδεικτικό σήμα χαμηλότερης βαθμίδας. Δεν αποτελεί επιχειρησιακή προειδοποίηση.';
     } else {
-      bodyEl.innerHTML = 'Δεν εντοπίστηκαν συνθήκες προειδοποίησης από τα διαθέσιμα δεδομένα. Οι προειδοποιήσεις συνδυάζουν HCMR, όρια στάθμης και (συμπληρωματικά) GloFAS.';
+      bodyEl.innerHTML = 'Δεν εντοπίστηκαν υπερβάσεις στα διαθέσιμα ενδεικτικά όρια. Αυτό δεν τεκμηριώνει απουσία πλημμυρικού κινδύνου.';
     }
   }
 
@@ -6884,25 +6884,9 @@ window.evaluateFloodWarnings = function(forceNotify){
     }
   }
 
-  // Notify / sound on escalation
+  // Οι ενδείξεις συνδυάζουν τοπικά όρια παρατηρήσεων και μοντελικά σήματα.
+  // Δεν ενεργοποιούνται ήχοι, browser notifications ή τίτλοι συναγερμού από μη επικυρωμένα όρια.
   const sig = maxLvl + '|' + items.map(function(it){ return it.station+':'+it.level; }).join(',');
-  const escalated = maxLvl >= 2 && (maxLvl > (window.lastFloodWarningLevel||0) || sig !== window.lastFloodWarningSig);
-  if(escalated || (forceNotify && maxLvl >= 2)){
-    floodWarnBeep(maxLvl);
-    try{
-      if(localStorage.getItem('floodWarnNotify')==='1' && typeof Notification!=='undefined' && Notification.permission==='granted'){
-        new Notification(labels[maxLvl].replace(/^[^L]*/, 'Πλημμύρα '), {
-          body: items.slice(0,3).map(function(it){ return it.name; }).join(' · '),
-          tag: 'flood-warn-thessaly'
-        });
-      }
-    }catch(e){}
-    try{
-      const oldTitle = document.title;
-      document.title = (maxLvl>=3?'🚨 ':'⚠️ ') + 'L'+maxLvl + ' · ' + oldTitle.replace(/^(🚨|⚠️)\s*L[0-4]\s*·\s*/,'');
-      setTimeout(function(){ document.title = oldTitle; }, 10000);
-    }catch(e){}
-  }
   window.lastFloodWarningLevel = maxLvl;
   window.lastFloodWarningSig = sig;
 
@@ -6917,9 +6901,9 @@ window.evaluateFloodWarnings = function(forceNotify){
 (function(){
   try{
     const s = document.getElementById('floodWarnSound');
-    if(s) s.checked = localStorage.getItem('floodWarnSound') !== '0';
+    if(s){ s.checked = false; s.disabled = true; }
     const n = document.getElementById('floodWarnNotify');
-    if(n) n.checked = localStorage.getItem('floodWarnNotify') === '1';
+    if(n){ n.checked = false; n.disabled = true; }
   }catch(e){}
 })();
 
