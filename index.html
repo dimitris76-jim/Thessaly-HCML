@@ -11705,12 +11705,12 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       const t = i===0 ? 0 : arrivalH * (nd.lagH / Math.max(0.01, lastLagH));
       let s;
       if (P <= 0.5) s = '—';
-      else if (i === r.nodes.length-1) s = level.replace(/^[^L]*/,'').trim() || level;
-      else if (severity >= 0.82) s = '🚨 L4';
-      else if (severity >= 0.62) s = '🔴 L3';
-      else if (severity >= 0.40) s = '🟠 L2';
-      else if (severity >= 0.20) s = '🟡 L1';
-      else s = '🟢 L0';
+      else if (i === r.nodes.length-1) s = level.replace(/^[^S]*/,'').trim() || level;
+      else if (severity >= 0.82) s = '🚨 S4';
+      else if (severity >= 0.62) s = '🔴 S3';
+      else if (severity >= 0.40) s = '🟠 S2';
+      else if (severity >= 0.20) s = '🟡 S1';
+      else s = '🟢 S0';
       const roleIcon = nd.role==='source' ? '🟦 ' : (nd.role==='target' ? '🟥 ' : '🟦 ');
       return `<div class="ff-node-row"><div>${roleIcon}<b>${nd.name}</b></div><div>${s}</div><div>${i===0?'Τώρα':(P<=0.5?'—':fmt(t*60,0)+'′')}</div><div>${fmt(q,0)} m³/s</div></div>`;
     }).join('');
