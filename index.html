@@ -8482,7 +8482,7 @@ function updateTopRainBanner(payload){
   banner.innerHTML = '<b>'+icon+' ΒΡΕΧΕΙ ΤΩΡΑ</b>'
     +(payload.simulated?' · <b style="color:#facc15">SIM</b>':'')
     +' · <b style="font-size:15px">'+rate.toFixed(1)+' mm/h</b> ('+L.text+') · '+places
-    +'<br><span style="opacity:.85;font-size:12px">meteo.gr / Open-Meteo · κλικ για λεπτομέρειες</span>';
+    +'<br><span style="opacity:.85;font-size:12px">Πραγματικές καταγραφές meteo.gr · κλικ για λεπτομέρειες</span>';
   const hint = document.getElementById('priorityAlertsHint'); if(hint) hint.style.display='block';
   window._rainWasActive = true;
 }
