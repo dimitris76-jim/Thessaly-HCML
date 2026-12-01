@@ -1460,16 +1460,8 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     </div>
     <div class="collapse-body">
     <div class="refresh-row" style="margin-bottom:10px">
-      <div class="live-sub" id="hcmrLiveStamp">Παρατήρηση στάθμης HCMR · αναμονή…</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button type="button" onclick="typeof refreshHcmrLive==='function'&&refreshHcmrLive(true)">🔄 Ανανέωση HCMR live</button>
-        <label class="live-sub" style="display:flex;align-items:center;gap:6px" title="URL Cloudflare Worker / proxy που προωθεί το Grafana public API (βλ. hcmr-proxy-worker.js)">
-          Proxy
-          <input value="https://hcmr-proxy.tsaknaki8.workers.dev" id="hcmrProxyUrl" type="url" placeholder="https://your-worker.workers.dev/" style="min-width:220px;max-width:360px;padding:6px 8px;font-size:12px;background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--glass-border);border-radius:8px" onchange="try{localStorage.setItem('hcmrProxyUrl',this.value.trim())}catch(e){}">
-          <span id="hcmrAgeBadge" class="rel-badge stale">ηλικία μέτρησης: —</span>
-          <label class="live-sub" style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="hcmrAutoRefresh" checked onchange="typeof setHcmrAutoRefresh==='function'&&setHcmrAutoRefresh(this.checked)"> auto 5′</label>
-        </label>
-      </div>
+      <div class="live-sub" id="hcmrLiveStamp">Η αυτόματη ανάκτηση HCMR/Grafana είναι απενεργοποιημένη.</div>
+      <a class="link-btn" href="https://hydro-stations.hcmr.gr/" target="_blank" rel="noopener noreferrer">Άνοιγμα επίσημης πηγής ΕΛΚΕΘΕ ↗</a>
     </div>
     <div id="hcmrLiveTableWrap" style="overflow:auto;margin-bottom:12px">
       <table class="mini-table" id="hcmrLiveTable">
@@ -1529,9 +1521,9 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       <div class="live-sub" style="margin-top:8px">Οι όροι που έχουν καταγραφεί προβλέπουν χρήση για προσωπικούς, εκπαιδευτικούς ή μη εμπορικούς σκοπούς με σαφή αναφορά στην πηγή. Δεν περιλαμβάνουν, στο διαθέσιμο απόσπασμα, ρητή αναφορά σε αυτοματοποιημένα αιτήματα ή scraping. Η δυνατότητα αυτοματοποιημένης διασύνδεσης χρειάζεται ξεχωριστή επιβεβαίωση από το ΕΛΚΕΘΕ.</div>
       <a class="link-btn" href="https://hydro-stations.hcmr.gr/ληψη-δεδομένων/" target="_blank" rel="noopener">Επίσημη λήψη δεδομένων ΕΛΚΕΘΕ ↗</a>
     </div>
-    <h3 style="margin:8px 0 8px;font-size:13px">Grafana · Water level change (embed)</h3>
-    <iframe class="hcmr-frame" id="hcmrWlChangeFrame" data-src="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    <div class="hcmr-fallback" id="hcmrWlChangeFallback">Το embed μπλοκαρίστηκε. <a class="link-btn" style="display:inline" href="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" target="_blank" rel="noopener">Άνοιγμα πίνακα ↗</a></div>
+    <div class="controls" style="margin:10px 0">
+      <a class="link-btn" href="https://grafana.ath.hcmr.gr/public-dashboards/a10f57582a75454097aeac084e1db89c" target="_blank" rel="noopener noreferrer">Άνοιγμα επίσημου Grafana ΕΛΚΕΘΕ ↗</a>
+    </div>
     <h3 style="margin:14px 0 8px;font-size:13px">Grafana · Θεσσαλία realtime</h3>
     <iframe class="hcmr-frame" id="hcmrFrame" data-src="https://grafana.ath.hcmr.gr/d/XUhqfszIk/water-level-real-time-thessaly?orgId=1&kiosk=tv" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     <div class="hcmr-fallback" id="hcmrFallback">Το HCMR δεν επιτρέπει embedding του dashboard εδώ. Πάτησε "Άνοιγμα σε νέα καρτέλα" παραπάνω για να δεις τους σταθμούς live.</div>
@@ -6063,29 +6055,13 @@ window._hcmrLastOkTs = null;
 window._hcmrFromCache = false;
 
 function loadHcmrCache(){
-  try{
-    const j = JSON.parse(localStorage.getItem(window.HCMR_CACHE_KEY)||'null');
-    if(j && j.levels && j.ts) return j;
-  }catch(e){}
+  try{ localStorage.removeItem(window.HCMR_CACHE_KEY); }catch(e){}
   return null;
 }
-function saveHcmrCache(levels){
-  try{
-    const payload = { ts: Date.now(), levels: levels };
-    localStorage.setItem(window.HCMR_CACHE_KEY, JSON.stringify(payload));
-    window._hcmrLastOkTs = payload.ts;
-  }catch(e){}
+function saveHcmrCache(){
+  try{ localStorage.removeItem(window.HCMR_CACHE_KEY); }catch(e){}
 }
-function hcmrDataAgeMin(){
-  const levels = window.lastHcmrLevels || {};
-  const times = Object.keys(levels).map(function(key){
-    const value = levels[key] || {};
-    const ts = value.ts ? Date.parse(value.ts) : NaN;
-    return Number.isFinite(ts) ? ts : null;
-  }).filter(function(ts){ return ts !== null && ts <= Date.now()+5*60*1000; });
-  if(!times.length) return null;
-  return (Date.now() - Math.max.apply(null,times)) / 60000;
-}
+
 function updateHcmrAgeBadge(){
   const el = document.getElementById('hcmrAgeBadge');
   if(!el) return;
@@ -6105,26 +6081,13 @@ function updateHcmrAgeBadge(){
 }
 
 function setHcmrAutoRefresh(on){
-  try{ localStorage.setItem('hcmrAutoRefresh', on?'1':'0'); }catch(e){}
   if(window._hcmrAutoTimer){ clearInterval(window._hcmrAutoTimer); window._hcmrAutoTimer = null; }
-  if(on){
-    window._hcmrAutoTimer = setInterval(function(){
-      try{ if(typeof refreshHcmrLive==='function') refreshHcmrLive(); }catch(e){}
-    }, 5*60*1000);
-  }
+  try{ localStorage.removeItem('hcmrAutoRefresh'); }catch(e){}
+  return false;
 }
 
 async function pingHcmrProxy(){
-  const base = (typeof getHcmrProxyBase==='function' ? getHcmrProxyBase() : '').replace(/\/$/,'');
-  if(!base) return { ok:false, reason:'δεν έχει οριστεί URL' };
-  try{
-    const r = await fetch(base + '/', { method:'GET', mode:'cors' });
-    if(!r.ok) return { ok:false, reason:'HTTP '+r.status };
-    const j = await r.json().catch(function(){ return {}; });
-    return { ok:true, service: j.service || 'proxy', url: base };
-  }catch(e){
-    return { ok:false, reason: (e && e.message) || 'network' };
-  }
+  return { ok:false, reason:'Η αυτοματοποιημένη διασύνδεση HCMR/Grafana είναι απενεργοποιημένη.' };
 }
 
 // Load user-overridden Q–h curves from localStorage
@@ -6310,43 +6273,11 @@ window.refreshReliabilityPanel = async function(){
 
 
 function getHcmrProxyBase(){
-  try{
-    const el = document.getElementById('hcmrProxyUrl');
-    const v = (el && el.value || localStorage.getItem('hcmrProxyUrl') || 'https://hcmr-proxy.tsaknaki8.workers.dev').trim();
-    return v.replace(/\/?$/, '/');
-  }catch(e){ return 'https://hcmr-proxy.tsaknaki8.workers.dev/'; }
+  return '';
 }
 
 async function fetchHcmrGrafanaTable(){
-  const body = JSON.stringify({
-    intervalMs: 60000,
-    maxDataPoints: 1000,
-    timeRange: { from: 'now-12h', to: 'now', timezone: 'Europe/Athens' }
-  });
-  const direct = 'https://grafana.ath.hcmr.gr/api/public/dashboards/' + HCMR_GRAFANA_PUBLIC + '/panels/1/query';
-  const proxyBase = getHcmrProxyBase();
-  const urls = [];
-  if(proxyBase){
-    urls.push(proxyBase + (proxyBase.indexOf('?')>=0 ? '' : '') + 'hcmr-wl');
-    // Worker may accept POST body passthrough at root
-    urls.push(proxyBase.replace(/\/$/,''));
-  }
-  urls.push(direct);
-  let lastErr = null;
-  for(let u=0;u<urls.length;u++){
-    try{
-      const r = await fetch(urls[u], {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: body,
-        mode: 'cors'
-      });
-      if(!r.ok){ lastErr = new Error('HTTP '+r.status+' @ '+urls[u]); continue; }
-      const j = await r.json();
-      return parseHcmrGrafanaPayload(j);
-    }catch(e){ lastErr = e; }
-  }
-  throw lastErr || new Error('HCMR fetch failed');
+  throw new Error('Η αυτόματη ανάκτηση Grafana είναι απενεργοποιημένη μέχρι να επιβεβαιωθεί ο επιτρεπόμενος τρόπος πρόσβασης από το ΕΛΚΕΘΕ.');
 }
 
 function parseHcmrGrafanaPayload(j){
@@ -6385,30 +6316,7 @@ function parseHcmrGrafanaPayload(j){
 }
 
 function applyHcmrToStageAlerts(rows){
-  const byName = {};
-  rows.forEach(function(r){ byName[r.station] = r; });
-  STAGE_ALERT_DEFAULTS.forEach(function(def){
-    if(!def.hcmrKey || !byName[def.hcmrKey]) return;
-    const r = byName[def.hcmrKey];
-    if(r.wl == null || !isFinite(r.wl)) return;
-    const measuredAt = r.ts ? Date.parse(r.ts) : NaN;
-    if(!Number.isFinite(measuredAt) || measuredAt > Date.now() + 5*60*1000 || Date.now()-measuredAt > 180*60*1000) return;
-    const el = document.getElementById('stage-rd-'+def.id);
-    if(el){
-      el.value = Number(r.wl).toFixed(3);
-      el.dataset.autoHcmr = '1';
-    }
-    // persist into config memory
-    try{
-      const cfg = getStageAlertConfig();
-      cfg.stations = (cfg.stations||[]).map(function(s){
-        if(s.id !== def.id) return s;
-        return Object.assign({}, s, { reading: Number(r.wl), readingTs: measuredAt, autoHcmr: true });
-      });
-      localStorage.setItem('stageAlertConfig', JSON.stringify(cfg));
-    }catch(e){}
-  });
-  try{ evaluateStageAlerts(false); }catch(e){}
+  // HCMR observations are not automatically imported into stage alerts.
 }
 
 function renderHcmrLiveTable(rows){
@@ -6462,82 +6370,52 @@ function renderHcmrLiveTable(rows){
   return list;
 }
 
-window.refreshHcmrLive = async function(force){
+window.refreshHcmrLive = async function(){
+  window.lastHcmrLevels = {};
+  window._hcmrFromCache = false;
+  try{
+    localStorage.removeItem(window.HCMR_CACHE_KEY);
+    localStorage.removeItem('hcmrAutoRefresh');
+    localStorage.removeItem('hcmrProxyUrl');
+    const cfg = JSON.parse(localStorage.getItem('stageAlertConfig')||'null');
+    if(cfg && Array.isArray(cfg.stations)){
+      cfg.stations = cfg.stations.map(function(st){
+        if(!st || !st.autoHcmr) return st;
+        return Object.assign({}, st, { reading:null, readingTs:null, autoHcmr:false });
+      });
+      localStorage.setItem('stageAlertConfig', JSON.stringify(cfg));
+    }
+  }catch(e){}
   const stamp = document.getElementById('hcmrLiveStamp');
   const note = document.getElementById('hcmrLiveNote');
-  if(stamp) stamp.textContent = '⏳ Ανάκτηση HCMR…';
-  try{
-    const rows = await fetchHcmrGrafanaTable();
-    const thessalyRows = renderHcmrLiveTable(rows);
-    if(!thessalyRows.length) throw new Error('Δεν επιστράφηκαν σταθμοί που να αντιστοιχούν στη Θεσσαλία.');
-    const freshCount = thessalyRows.filter(function(r){
-      const ts = r.ts ? Date.parse(r.ts) : NaN;
-      const age = Number.isFinite(ts) ? (Date.now()-ts)/60000 : Infinity;
-      return Number.isFinite(ts) && age >= -5 && age <= 180;
-    }).length;
-    const staleCount = thessalyRows.length - freshCount;
-    applyHcmrToStageAlerts(thessalyRows);
-    try{ if(typeof ffApplyHcmrBaseQ==='function') ffApplyHcmrBaseQ(); }catch(e){}
-    try{
-      window._hcmrFromCache = false;
-      window._hcmrLastOkTs = Date.now();
-      if(typeof saveHcmrCache==='function') saveHcmrCache(window.lastHcmrLevels);
-      if(typeof updateHcmrAgeBadge==='function') updateHcmrAgeBadge();
-      if(typeof evaluateFloodWarnings==='function') evaluateFloodWarnings(false);
-      if(typeof refreshReliabilityPanel==='function') refreshReliabilityPanel();
-    }catch(e){}
-    if(stamp) stamp.textContent = (freshCount ? 'ℹ️' : '⚠️')+' HCMR/Grafana · ανάκτηση '+new Date().toLocaleString('el-GR')+' · '+thessalyRows.length+' σταθμοί · πρόσφατες ≤180′: '+freshCount+' · παλιές/χωρίς χρόνο: '+staleCount+' · ποιότητα μη ελεγμένη';
-    if(note) note.innerHTML = 'Παρατηρήσεις τηλεμετρίας από Grafana public API ΕΛΚΕΘΕ. <b>Δεν έχει πραγματοποιηθεί έλεγχος ποιότητας των πρωτογενών δεδομένων.</b> Η ηλικία κάθε μέτρησης ελέγχεται χωριστά· εγγραφές άνω των 180 λεπτών δεν χρησιμοποιούνται για αυτόματη συμπλήρωση ορίων ή Q–h. Η παροχή Q–h παραμένει εκτίμηση. <a class="link-btn" style="display:inline" href="#stageAlertSection">Alerts στάθμης</a>.';
-  }catch(e){
-    console.warn('HCMR live', e);
-    // Backup: τελευταία γνωστή τηλεμετρία
-    try{
-      const cache = typeof loadHcmrCache==='function' ? loadHcmrCache() : null;
-      if(cache && cache.levels && Object.keys(cache.levels).length){
-        window.lastHcmrLevels = cache.levels;
-        window._hcmrLastOkTs = cache.ts;
-        window._hcmrFromCache = true;
-        const list = Object.keys(cache.levels).map(function(k){
-          const x = cache.levels[k];
-          return { station:k, wl:x.wl, d2:x.d2, d6:x.d6, d12:x.d12, rate:x.rate, ts:x.ts, basin:x.basin, url:x.url };
-        });
-        if(typeof renderHcmrLiveTable==='function') renderHcmrLiveTable(list);
-        if(typeof applyHcmrToStageAlerts==='function') applyHcmrToStageAlerts(list);
-        if(typeof updateHcmrAgeBadge==='function') updateHcmrAgeBadge();
-        if(typeof evaluateFloodWarnings==='function') evaluateFloodWarnings(false);
-        if(typeof refreshReliabilityPanel==='function') refreshReliabilityPanel();
-        const ageM = Math.round((Date.now()-cache.ts)/60000);
-        if(stamp) stamp.textContent = '⚠️ HCMR offline — cache '+ageM+'′ πριν · '+(e&&e.message?e.message:'CORS/proxy');
-        if(note) note.innerHTML = 'Χρησιμοποιείται <b>τελευταία γνωστή στάθμη</b> (localStorage). Ηλικία cache: <b>'+ageM+' λεπτά</b>. Ρύθμισε Proxy Worker για live. <a class="link-btn" style="display:inline" href="https://hydro-stations.hcmr.gr/water-level-change/" target="_blank" rel="noopener">πίνακας HCMR ↗</a>';
-        return;
-      }
-    }catch(_ce){}
-    if(stamp) stamp.textContent = '⚠️ HCMR live μη διαθέσιμο από browser (CORS) · βάλε Proxy Worker ή άνοιξε τους συνδέσμους';
-    if(note) note.innerHTML = 'Ο browser μπλόκαρε την κλήση (CORS). Ανέβασε το <b>hcmr-proxy-worker.js</b> ως Cloudflare Worker, βάλε το URL στο πεδίο Proxy και πάτα Ανανέωση. Εναλλακτικά: <a class="link-btn" style="display:inline" href="https://hydro-stations.hcmr.gr/water-level-change/" target="_blank" rel="noopener">πίνακας HCMR ↗</a>.';
-    if(typeof refreshReliabilityPanel==='function') try{ refreshReliabilityPanel(); }catch(_r){}
-  }
+  const body = document.getElementById('hcmrLiveBody');
+  if(stamp) stamp.textContent = 'Χωρίς αυτόματη ανάκτηση HCMR/Grafana.';
+  if(body) body.innerHTML = '<tr><td colspan="9" class="left">Οι μετρήσεις προβάλλονται στην επίσημη πλατφόρμα του ΕΛΚΕΘΕ. Το HCML δεν τις ανακτά ούτε τις αποθηκεύει αυτόματα.</td></tr>';
+  if(note) note.innerHTML = 'Η αυτοματοποιημένη ανάκτηση από Grafana/API και proxy είναι απενεργοποιημένη. Άνοιξε την επίσημη πηγή για τις τρέχουσες μετρήσεις. <b>Δεν γίνεται αυτόματη συμπλήρωση ειδοποιήσεων ή υπολογισμών Q–h από HCMR.</b> Η τιμή Q≈, όπου υπολογίζεται από χειροκίνητα δεδομένα, παραμένει εκτίμηση από καμπύλη στάθμης–παροχής.';
+  if(typeof refreshReliabilityPanel==='function') try{ await refreshReliabilityPanel(); }catch(e){}
+  return [];
 };
 
 (function initHcmrProxyField(){
+  window.lastHcmrLevels = {};
+  window._hcmrFromCache = false;
   try{
-    const el = document.getElementById('hcmrProxyUrl');
-    if(el) el.value = localStorage.getItem('hcmrProxyUrl') || 'https://hcmr-proxy.tsaknaki8.workers.dev';
-  }catch(e){}
-  // lazy refresh when section visible
-  const sec = document.getElementById('hcmrSection');
-  if(sec && 'IntersectionObserver' in window){
-    const io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){
-          refreshHcmrLive(false);
-          io.disconnect();
-        }
+    localStorage.removeItem(window.HCMR_CACHE_KEY);
+    localStorage.removeItem('hcmrAutoRefresh');
+    localStorage.removeItem('hcmrProxyUrl');
+    const cfg = JSON.parse(localStorage.getItem('stageAlertConfig')||'null');
+    if(cfg && Array.isArray(cfg.stations)){
+      cfg.stations = cfg.stations.map(function(st){
+        if(!st || !st.autoHcmr) return st;
+        return Object.assign({}, st, { reading:null, readingTs:null, autoHcmr:false });
       });
-    }, {rootMargin:'120px'});
-    io.observe(sec);
-  } else {
-    setTimeout(function(){ try{ refreshHcmrLive(false); }catch(e){} }, 2500);
-  }
+      localStorage.setItem('stageAlertConfig', JSON.stringify(cfg));
+    }
+  }catch(e){}
+  const stamp = document.getElementById('hcmrLiveStamp');
+  const note = document.getElementById('hcmrLiveNote');
+  if(stamp) stamp.textContent = 'Χωρίς αυτόματη ανάκτηση — χρησιμοποίησε την επίσημη πηγή ΕΛΚΕΘΕ.';
+  if(note) note.innerHTML = 'Το HCML διατηρεί σύνδεσμο προς την επίσημη πηγή. Δεν υποβάλλει αιτήματα Grafana/API, δεν χρησιμοποιεί proxy και δεν εισάγει αυτόματα μετρήσεις.';
 })();
 
 /* --- Alerts πραγματικής στάθμης (χειροκίνητη μέτρηση + όρια · HCMR auto όταν διαθέσιμο) --- */
@@ -7005,26 +6883,19 @@ function requestStageNotifyPermission(){
 
 try{ renderStageAlertCards(); evaluateStageAlerts(false); }catch(e){ console.warn('stage alerts init', e); }
 try{
-  // Restore HCMR cache on load
-  const cache = typeof loadHcmrCache==='function' ? loadHcmrCache() : null;
-  if(cache && cache.levels && Object.keys(cache.levels).length){
-    window.lastHcmrLevels = cache.levels;
-    window._hcmrLastOkTs = cache.ts;
-    window._hcmrFromCache = true;
-    if(typeof renderHcmrLiveTable==='function'){
-      try{
-        const list = Object.keys(cache.levels).map(function(k){
-          const x = cache.levels[k];
-          return { station:k, wl:x.wl, d2:x.d2, d6:x.d6, d12:x.d12, rate:x.rate, ts:x.ts, basin:x.basin, url:x.url };
-        });
-        renderHcmrLiveTable(list);
-      }catch(e){}
-    }
-    if(typeof updateHcmrAgeBadge==='function') updateHcmrAgeBadge();
+  window.lastHcmrLevels = {};
+  window._hcmrFromCache = false;
+  localStorage.removeItem(window.HCMR_CACHE_KEY);
+  localStorage.removeItem('hcmrAutoRefresh');
+  localStorage.removeItem('hcmrProxyUrl');
+  const cfg = JSON.parse(localStorage.getItem('stageAlertConfig')||'null');
+  if(cfg && Array.isArray(cfg.stations)){
+    cfg.stations = cfg.stations.map(function(st){
+      if(!st || !st.autoHcmr) return st;
+      return Object.assign({}, st, { reading:null, readingTs:null, autoHcmr:false });
+    });
+    localStorage.setItem('stageAlertConfig', JSON.stringify(cfg));
   }
-  const ar = localStorage.getItem('hcmrAutoRefresh');
-  const arEl = document.getElementById('hcmrAutoRefresh');
-  if(arEl){ arEl.checked = ar !== '0'; setHcmrAutoRefresh(arEl.checked); }
   if(typeof refreshReliabilityPanel==='function') refreshReliabilityPanel();
 }catch(e){ console.warn('reliability init', e); }
 
@@ -12538,7 +12409,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
      </select>
      <a class="hc-link" id="hcmlLiveStationOpen" href="https://hydro-stations.hcmr.gr/station/nomh/realtime/" target="_blank" rel="noopener noreferrer">Άνοιγμα επίσημης πηγής ↗</a>
     </div>
-    <iframe class="hc-grafana-frame" id="hcmlLiveStationFrame" src="https://hydro-stations.hcmr.gr/station/nomh/realtime/" title="Επίσημη σελίδα πραγματικού χρόνου σταθμού Nomi – ΕΛΚΕΘΕ" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="hc-section-note">Η ζωντανή προβολή ανοίγει απευθείας στον ιστότοπο του ΕΛΚΕΘΕ. Το HCML δεν ενσωματώνει ούτε αντιγράφει αυτόματα το περιεχόμενο της πηγής.</div>
     <div class="hc-section-note">Η προβολή φορτώνει την επίσημη σελίδα του επιλεγμένου σταθμού. Αν ο εξωτερικός ιστότοπος δεν επιτρέπει ενσωμάτωση, χρησιμοποίησε το κουμπί «Άνοιγμα επίσημης πηγής». Δεν γίνεται αντιγραφή ή επεξεργασία μετρήσεων.</div>
    </div>
    <div id="hcVisualObservationSummary" class="hc-chart-empty">Δεν έχουν εισαχθεί ακόμη τοπικά αρχεία CSV. Η ζωντανή προβολή του Nomi εμφανίζεται παραπάνω από την επίσημη πηγή.</div><div id="hcVisualChart" class="hc-data-chart" aria-live="polite"></div><div class="hc-actions"><a class="hc-action" href="#thessalyFloodMonitor">Εισαγωγή αρχείου CSV</a></div></article>
