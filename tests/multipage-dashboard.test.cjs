@@ -169,7 +169,7 @@ test("compiles all classic inline JavaScript blocks in the dashboard", () => {
 
 test("HCMR telemetry timestamps gate automatic stage and Q-h use", () => {
   assert.match(html, /const measuredAt = r\\.ts \\? Date\\.parse\\(r\\.ts\\) : NaN/);
-  assert.match(html, /Date\\.now\\(\\) - measuredAt > 180\\*60\\*1000/);
+  assert.match(html, /Date\\.now\\(\\)-measuredAt > 180\\*60\\*1000/);
   assert.match(html, /if\\(fresh && curve && r\\.wl!=null/);
   assert.match(html, /ageMs > 180\\*60\\*1000/);
   assert.match(html, /δεν χρησιμοποιείται για υπολογισμό Q–h/);
