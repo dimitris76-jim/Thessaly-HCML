@@ -119,15 +119,12 @@ test("HCMR table never substitutes stations from other river basins for Thessaly
   assert.match(html, /const list = thess;/);
   assert.doesNotMatch(html, /const list = thess\.length \? thess : rows\.slice/);
   assert.match(html, /Δεν εμφανίζονται σταθμοί άλλων περιοχών ως υποκατάστατο/);
-  assert.match(html, /const thessalyRows = renderHcmrLiveTable\(rows\)/);
 });
 
-test("HCMR measurement age and stage alerts use station measurement timestamps", () => {
-  assert.match(html, /const ts = value\.ts \? Date\.parse\(value\.ts\) : NaN/);
-  assert.match(html, /ηλικία μέτρησης:/);
+test("HCMR station table distinguishes fresh from stale measurement timestamps", () => {
   assert.match(html, /const measuredAt = r\.ts \? Date\.parse\(r\.ts\) : NaN/);
-  assert.match(html, /readingTs: measuredAt, autoHcmr: true/);
-  assert.match(html, /Date\.now\(\)-ts > 180\*60\*1000/);
+  assert.match(html, /const fresh = Number\.isFinite\(measuredAt\) && ageMin >= -5 && ageMin <= 180/);
+  assert.match(html, /παλιά\/χωρίς έγκυρο χρόνο · δεν χρησιμοποιείται για Q–h/);
 });
 
 test("HCMR observed water level is distinguished from Q-h derived discharge", () => {
@@ -167,20 +164,18 @@ test("compiles all classic inline JavaScript blocks in the dashboard", () => {
 });
 
 
-test("HCMR telemetry timestamps gate automatic stage and Q-h use", () => {
-  assert.match(html, /const measuredAt = r\.ts \? Date\.parse\(r\.ts\) : NaN/);
-  assert.match(html, /Date\.now\(\)-measuredAt > 180\*60\*1000/);
-  assert.match(html, /if\(fresh && curve && r\.wl!=null/);
+test("HCMR automatic stage import is disabled while Q-h estimates remain age-gated", () => {
+  assert.match(html, /function applyHcmrToStageAlerts\(rows\)\{[\s\S]*?not automatically imported into stage alerts/);
+  assert.match(html, /const measuredAt = h\.ts \? Date\.parse\(h\.ts\) : NaN/);
   assert.match(html, /ageMs > 180\*60\*1000/);
-  assert.match(html, /Δεν χρησιμοποιείται για υπολογισμό Q–h/);
+  assert.match(html, /Δεν γίνεται αυτόματη συμπλήρωση ειδοποιήσεων ή υπολογισμών Q–h από HCMR/);
 });
 
-test("HCMR raw telemetry is not presented as quality-controlled data", () => {
-  assert.match(html, /Δεν έχει πραγματοποιηθεί έλεγχος ποιότητας των πρωτογενών δεδομένων/);
-  assert.match(html, /Η ηλικία κάθε μέτρησης ελέγχεται χωριστά/);
-  assert.match(html, /Η παροχή Q–h παραμένει εκτίμηση/);
+test("HCMR data is labelled as-is and requires independent verification", () => {
+  assert.match(html, /Τα δεδομένα στην επίσημη πηγή παρέχονται «ως έχουν»/);
+  assert.match(html, /δεν έχουν ανεξάρτητο ποιοτικό έλεγχο από το HCML/);
+  assert.match(html, /ανεξάρτητη επιβεβαίωση πριν από αποφάσεις ασφάλειας/);
 });
-
 
 test("flood indicator engine excludes stale or un-timestamped HCMR observations", () => {
   assert.match(html, /const measuredAt = h\.ts \? Date\.parse\(h\.ts\) : NaN/);
