@@ -20,7 +20,7 @@ test("defines a title and description for every page", () => {
 });
 
 test("every page has at least one categorized dashboard section", () => {
-  const categories = [...html.matchAll(/<section\\b([^>]*)>/gi)]
+  const categories = [...html.matchAll(/<section\b([^>]*)>/gi)]
     .map(match => (match[1].match(/data-cat="([^"]+)"/) || [])[1] || "overview");
   for (const page of expectedPages) {
     assert.ok(categories.includes(page), "missing section category: " + page);
