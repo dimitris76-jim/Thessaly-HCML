@@ -196,3 +196,11 @@ test("GloFAS model signals are displayed separately and cannot escalate observat
 test("automatically imported HCMR stage readings expire after 180 minutes", () => {
   assert.match(html, /if\(s\.autoHcmr\)\{[\s\S]*Date\.now\(\)-readingTs > 180\*60\*1000\) return/);
 });
+
+
+test("saving stage alert thresholds preserves HCMR provenance and original measurement time", () => {
+  assert.match(html, /const keepAutoHcmr = !!\(prev\.autoHcmr && rEl && rEl\.dataset\.autoHcmr === '1'/);
+  assert.match(html, /readingTs: keepAutoHcmr \? prev\.readingTs/);
+  assert.match(html, /autoHcmr: keepAutoHcmr/);
+  assert.match(html, /data-auto-hcmr=/);
+});
