@@ -212,3 +212,10 @@ test("HCMR refresh reports fresh and stale station counts separately", () => {
   assert.match(html, /πρόσφατες ≤180′:/);
   assert.match(html, /παλιές\/χωρίς χρόνο:/);
 });
+
+
+test("HCMR Grafana fetch function is asynchronous and awaits network responses", () => {
+  assert.match(html, /async function fetchHcmrGrafanaTable\(\)/);
+  assert.match(html, /const r = await fetch\(urls\[u\]/);
+  assert.match(html, /const j = await r\.json\(\)/);
+});
