@@ -1401,7 +1401,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
         </div>
 
         <div class="ff-warning">
-          ⚠️ <b>Προσοχή:</b> Οι τιμές παροχής και χρόνου άφιξης είναι προσωρινές εκτιμήσεις πρωτοτύπου. Δεν αποτελούν επίσημη υδρολογική πρόγνωση και δεν πρέπει να χρησιμοποιούνται μόνες τους για επιχειρησιακή απόφαση.
+          ⚠️ <b>Περιορισμός χρήσης:</b> Όλες οι τιμές απορροής, παροχής αιχμής, χρόνου άφιξης και S0–S4 είναι πειραματικά αποτελέσματα σεναρίου. Δεν αποτελούν μετρήσεις, επίσημη υδρολογική πρόγνωση ή επιχειρησιακά επίπεδα συναγερμού και δεν πρέπει να χρησιμοποιούνται για λήψη επιχειρησιακής απόφασης.
         </div>
 
         <div id="ffQhPanel" style="margin-top:12px"></div>
@@ -11655,15 +11655,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     else {level="🚨 S4 — ΠΟΛΥ ΥΨΗΛΟ ΣΕΝΑΡΙΟ";cls="red";}
 
     // Confidence: based on data quality factors (prototype weights)
-    let conf = 38;
-    conf += wet >= 0.45 ? 8 : (wet >= 0.30 ? 5 : 2);          // soil state known
-    conf += P > 0.5 ? 10 : 3;                                  // actual rain signal
-    conf += (typeof lastFloodValues!=='undefined' && lastFloodValues && lastFloodValues[r.floodPointKey]!=null) ? 12 : 0; // live GloFAS
-    conf += Math.min(P, 120) * 0.08;                           // stronger event → slightly higher conf until calibration improves
-    conf += (r.calibratedDaniel || r.id === 'pamisos') ? 10 : 0; // Daniel-calibrated river bonus
-    const confidence = clamp(conf, 35, 82);
-
-    n('ffIntensity').textContent=fmt(intensity,1)+" mm/h";
+        n('ffIntensity').textContent=fmt(intensity,1)+" mm/h";
     n('ffEffectiveRain').textContent=fmt(Pe,1)+" mm";
     n('ffPeakQ').textContent=fmt(peakQ,0)+" m³/s";
     n('ffArrival').textContent = P<=0.5 ? "— (χωρίς σημαντικό μοντελικό υετό)" : fmt(arrivalH*60,0)+" λεπτά · εκτίμηση";
@@ -11677,10 +11669,10 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     n('ffMeter').style.width=(severity*100).toFixed(0)+"%";
     n('ffMeter').style.background=`var(--${cls})`;
     // Scenario information strip only; this is not an operational alert.
-    let strip = n('ffAlertStrip');
+    let strip = n('ffScenarioStrip');
     if(!strip){
       strip = document.createElement('div');
-      strip.id = 'ffAlertStrip';
+      strip.id = 'ffScenarioStrip';
       strip.style.cssText = 'margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;display:none';
       const host = n('ffLevel') && n('ffLevel').parentElement;
       if(host) host.appendChild(strip);
@@ -11716,7 +11708,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
     }).join('');
 
     n('ffRiverNote').textContent = "* "+r.note+" [Προσωρινές παράμετροι: ARF "+arf.toFixed(2)+" · tcH "+(r.tcH||'—')+"h · qRef "+(r.qRef||'—')+" m³/s — να βαθμονομηθούν.] Η πραγματική ενεργός λεκάνη, οι χρόνοι μετακίνησης και οι συντελεστές απορροής πρέπει να βαθμονομηθούν με παρατηρήσεις στάθμης/παροχής και ιστορικά επεισόδια.";
-    n('ffGaugeRef').innerHTML = "📏 <b>Σταθμοί αναφοράς (Alerts στάθμης):</b> "+r.gauges.map(g=>g.label).join(' · ')+" — σύγκρινε με <a class=\"link-btn\" style=\"display:inline\" href=\"#stageAlertSection\">πραγματικές μετρήσεις στάθμης →</a>";
+    n('ffGaugeRef').innerHTML = "📏 <b>Σταθμοί αναφοράς (παρατηρούμενη στάθμη):</b> "+r.gauges.map(g=>g.label).join(' · ')+" — σύγκρινε με <a class=\"link-btn\" style=\"display:inline\" href=\"#stageAlertSection\">πραγματικές μετρήσεις στάθμης →</a>";
     try{ ffCheckAlertFromDOM(); }catch(e){}
     try{ if(typeof ffRunFlowSim==='function') ffRunFlowSim(); }catch(e){}
   }
@@ -12046,7 +12038,7 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
       n('ffLiveStatus').innerHTML = `🟡 ${rainingNow} · Open-Meteo 3h: <b>${fmt(rain.past3,1)} mm (μοντέλο)</b> · επόμενες 3h: ${fmt(rain.next3,1)} mm (πρόγνωση) · υγρασία εδάφους: ${wetLab} (μοντέλο) · παροχή${liveQ!=null?' GloFAS ημερήσια (μοντέλο)':' προεπιλεγμένη τιμή'}: <b>${fmt(liveQ!=null?liveQ:r.baseQDefault,1)} m³/s</b> · ανάκτηση ${new Date().toLocaleTimeString('el-GR')}`;
       try{ if(typeof ffApplyHcmrBaseQ==='function') ffApplyHcmrBaseQ(); }catch(_e){}
     }catch(e){
-      n('ffLiveStatus').textContent = "⚠️ Δεν ήταν δυνατή η ανάκτηση ζωντανής βροχής τώρα — χρησιμοποιήστε χειροκίνητο σενάριο ή δοκιμάστε ξανά.";
+      n('ffLiveStatus').textContent = "⚠️ Δεν ήταν δυνατή η ανάκτηση της μοντελικής βροχόπτωσης — χρησιμοποιήστε χειροκίνητο σενάριο ή δοκιμάστε ξανά.";
     }
     calc();
   };
