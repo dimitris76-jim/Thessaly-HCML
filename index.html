@@ -6405,7 +6405,7 @@ window.refreshHcmrLive = async function(){
 /* --- Alerts στάθμης (χειροκίνητη καταχώριση + ενδεικτικά όρια) --- */
 
 const STAGE_ALERT_DEFAULTS = [
-  // HCMR πραγματικοί σταθμοί Θεσσαλίας (Grafana Water level change)
+  // Σταθμοί αναφοράς HCMR Θεσσαλίας — οι τιμές εισάγονται μόνο χειροκίνητα
   {id:'hcmr_lithaios', name:'HCMR Ληθαίος (Τρίκαλα)', unit:'m', threshold:1.8, warn:1.3, source:'HCMR Hydro · Lithaios', link:'https://hydro-stations.hcmr.gr/station/lithaios/realtime/', pe:'Τρίκαλα', hcmrKey:'Lithaios'},
   {id:'hcmr_nomh', name:'HCMR Πηνειός – Νομή', unit:'m', threshold:2.2, warn:1.6, source:'HCMR Hydro · Nomh', link:'https://hydro-stations.hcmr.gr/station/nomh/realtime/', pe:'Τρίκαλα', hcmrKey:'Nomh'},
   {id:'hcmr_tempi', name:'HCMR Πηνειός – Τέμπη', unit:'m', threshold:2.0, warn:1.4, source:'HCMR Hydro · Tempi', link:'https://hydro-stations.hcmr.gr/station/temph/realtime/', pe:'Λάρισα', hcmrKey:'Tempi'},
@@ -6434,7 +6434,13 @@ const STAGE_ALERT_DEFAULTS = [
 function getStageAlertConfig(){
   try{
     const saved = JSON.parse(localStorage.getItem('stageAlertConfig')||'null');
-    if(saved && Array.isArray(saved.stations)) return saved;
+    if(saved && Array.isArray(saved.stations)){
+      saved.stations = saved.stations.map(function(st){
+        if(!st || !st.autoHcmr) return st;
+        return Object.assign({}, st, { reading:null, readingTs:null, autoHcmr:false });
+      });
+      return saved;
+    }
   }catch(e){}
   return {
     stations: STAGE_ALERT_DEFAULTS.map(function(s){
@@ -6452,16 +6458,13 @@ function saveStageAlertConfig(){
     const rEl = document.getElementById('stage-rd-'+def.id);
     const prev = (cfg.stations||[]).find(function(x){ return x.id===def.id; }) || {};
     const reading = rEl && rEl.value !== '' ? parseFloat(String(rEl.value).replace(',','.')) : prev.reading;
-    const keepAutoHcmr = !!(prev.autoHcmr && rEl && rEl.dataset.autoHcmr === '1'
-      && Number.isFinite(reading) && Number.isFinite(Number(prev.reading))
-      && Number(reading) === Number(prev.reading));
     return {
       id: def.id,
       threshold: thEl && thEl.value !== '' ? parseFloat(String(thEl.value).replace(',','.')) : null,
       warn: wEl && wEl.value !== '' ? parseFloat(String(wEl.value).replace(',','.')) : null,
       reading: (reading != null && !isNaN(reading)) ? reading : null,
-      readingTs: keepAutoHcmr ? prev.readingTs : ((rEl && rEl.value !== '') ? Date.now() : (prev.readingTs || null)),
-      autoHcmr: keepAutoHcmr
+      readingTs: (rEl && rEl.value !== '') ? Date.now() : (prev.readingTs || null),
+      autoHcmr: false
     };
   });
   const payload = {stations: stations, notify: !!(cfg.notify)};
@@ -6494,8 +6497,8 @@ function renderStageAlertCards(){
       + '<label>Όριο προσοχής<br><input id="stage-warn-'+def.id+'" type="number" step="0.01" value="'+(wn!==''&&wn!=null?wn:'')+'" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0d1626;color:#eef4ff"></label>'
       + '</div>'
       + '<label style="display:block;margin-top:8px;font-size:12px">Τελευταία στάθμη ('+def.unit+') — από HCMR/AGENSO/ΠΠ<br>'
-      + '<input id="stage-rd-'+def.id+'" type="number" step="0.01" data-auto-hcmr="'+(s.autoHcmr?'1':'0')+'" value="'+(rd!==''&&rd!=null?rd:'')+'" placeholder="π.χ. 3.20" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0d1626;color:#eef4ff"></label>'
-      + '<div class="live-sub" style="margin-top:6px">Καταχώριση: '+ts+(s.autoHcmr?' · αυτόματη HCMR':' · τοπική / χειροκίνητη')+'</div>'
+      + '<input id="stage-rd-'+def.id+'" type="number" step="0.01" data-auto-hcmr="0" value="'+(rd!==''&&rd!=null?rd:'')+'" placeholder="π.χ. 3.20" style="width:100%;margin-top:4px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0d1626;color:#eef4ff"></label>'
+      + '<div class="live-sub" style="margin-top:6px">Καταχώριση: '+ts+' · τοπική / χειροκίνητη'+'</div>'
       + '</div>';
   }).join('');
   const st = document.getElementById('stageAlertStatus');
@@ -6638,10 +6641,6 @@ window.evaluateFloodWarnings = function(forceNotify){
     (typeof STAGE_ALERT_DEFAULTS!=='undefined' ? STAGE_ALERT_DEFAULTS : []).forEach(function(def){
       if(def.hcmrKey && hcmr[def.hcmrKey]) return; // already from HCMR live
       const s = byId[def.id] || {};
-      if(s.autoHcmr){
-        const readingTs = Number(s.readingTs);
-        if(!Number.isFinite(readingTs) || readingTs > Date.now()+5*60*1000 || Date.now()-readingTs > 180*60*1000) return;
-      }
       const reading = s.reading;
       if(reading==null || isNaN(reading)) return;
       const th = s.threshold != null ? s.threshold : def.threshold;
@@ -6799,10 +6798,6 @@ function evaluateStageAlerts(forceSave){
   const cfg = getStageAlertConfig();
   const byId = {};
   (cfg.stations||[]).forEach(function(s){
-    if(s.autoHcmr){
-      const ts = Number(s.readingTs);
-      if(!Number.isFinite(ts) || ts > Date.now()+5*60*1000 || Date.now()-ts > 180*60*1000) return;
-    }
     byId[s.id]=s;
   });
   const crit = [], warn = [], ok = [];
