@@ -155,9 +155,9 @@ test("GloFAS refresh clears stale values and reports model coverage/cache", () =
 
 test("compiles all classic inline JavaScript blocks in the dashboard", () => {
   const vm = require("node:vm");
-  const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-    .filter(match => !/\\bsrc\\s*=/.test(match[1]))
-    .filter(match => !/\\btype\\s*=\\s*["'](?:application\\/json|application\\/ld\\+json|module)["']/i.test(match[1]))
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/\bsrc\s*=/.test(match[1]))
+    .filter(match => !/\btype\s*=\s*["'](?:application\/json|application\/ld\+json|module)["']/i.test(match[1]))
     .map(match => match[2].trim())
     .filter(Boolean);
   assert.ok(scripts.length > 0, "no inline classic JavaScript blocks found");
