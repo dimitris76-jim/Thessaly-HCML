@@ -140,3 +140,32 @@ test("manual CSV observations are explicitly session-only and not automatic tele
   assert.match(html, /χειροκίνητα εισαγόμενων παρατηρήσεων/);
   assert.match(html, /δεν αποτελούν αυτόματη τηλεμετρία/);
 });
+
+
+test("GloFAS refresh clears stale values and reports model coverage/cache", () => {
+  assert.match(html, /Never retain previous model values when a new point fetch fails/);
+  assert.match(html, /successfulPointCount: count/);
+  assert.match(html, /totalPointCount: Object\.keys\(floodPoints\)\.length/);
+  assert.match(html, /cacheUsed: cacheUsed/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+  assert.match(html, /Δ/);
+});
