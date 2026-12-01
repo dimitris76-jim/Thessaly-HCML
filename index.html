@@ -6642,7 +6642,7 @@ function renderStageAlertCards(){
 
 
 /* ═══════════════════════════════════════════════════════════
-   ΠΡΟΕΙΔΟΠΟΙΗΣΕΙΣ ΠΛΗΜΜΥΡΑΣ (HCMR + ρυθμός + όρια + Q–h)
+   ΕΝΔΕΙΞΕΙΣ ΠΑΡΑΚΟΛΟΥΘΗΣΗΣ ΠΛΗΜΜΥΡΑΣ (παρατηρήσεις + μοντέλα)
    ═══════════════════════════════════════════════════════════ */
 window.lastFloodWarningLevel = 0;
 window.lastFloodWarningSig = '';
@@ -6847,7 +6847,7 @@ window.evaluateFloodWarnings = function(forceNotify){
   const listEl = document.getElementById('floodWarningList');
   if(listEl){
     if(!items.length){
-      listEl.innerHTML = '<div class="note" style="padding:10px;border:1px solid var(--glass-border);border-radius:10px">Δεν υπάρχουν ενεργές προειδοποιήσεις από HCMR / όρια στάθμης / GloFAS.</div>';
+      listEl.innerHTML = '<div class="note" style="padding:10px;border:1px solid var(--glass-border);border-radius:10px">Δεν υπάρχουν ενεργά ενδεικτικά σήματα από τις διαθέσιμες παρατηρήσεις ή τα μοντέλα.</div>';
     } else {
       listEl.innerHTML = items.map(function(it){
         const isModel = it.source === 'GloFAS · ΜΟΝΤΕΛΟ';
