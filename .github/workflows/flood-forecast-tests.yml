@@ -18,6 +18,7 @@ on:
     branches:
       - main
       - "feature/flood-forecast-v0.5"
+      - "feature/flood-observation-forecast-separation"
 
 jobs:
   test:
