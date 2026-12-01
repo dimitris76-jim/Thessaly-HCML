@@ -988,9 +988,9 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       </div>
     </div>
     <div class="rel-grid" id="relStatusGrid">
-      <div class="rel-card"><h4>HCMR live</h4><div id="relHcmrStatus">—</div></div>
-      <div class="rel-card"><h4>Proxy Worker</h4><div id="relProxyStatus">—</div></div>
-      <div class="rel-card"><h4>Cache / τηλεμετρία</h4><div id="relCacheStatus">—</div></div>
+      <div class="rel-card"><h4>Επίσημη πηγή HCMR</h4><div id="relHcmrStatus">Άνοιγμα στον ιστότοπο ΕΛΚΕΘΕ</div></div>
+      <div class="rel-card"><h4>Αυτόματη ανάκτηση HCMR</h4><div id="relProxyStatus">Απενεργοποιημένη</div></div>
+      <div class="rel-card"><h4>Αποθήκευση HCMR</h4><div id="relCacheStatus">Δεν αποθηκεύονται μετρήσεις</div></div>
       <div class="rel-card"><h4>Q–h καμπύλες</h4><div id="relQhStatus">—</div></div>
       <div class="rel-card"><h4>EFAS / ΠΠ</h4><div id="relEfasStatus">—</div></div>
       <div class="rel-card"><h4>Βαθμονόμηση Daniel</h4><div id="relDanielStatus">—</div></div>
@@ -1043,7 +1043,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       </div>
     </div>
     <div class="note" style="margin-top:10px;font-size:11px;opacity:.85">
-      Το dashboard παραμένει <b>decision support</b>. Η αξιοπιστία ανεβαίνει με ενεργό Worker, φρέσκα HCMR, βαθμονομημένες καμπύλες και διασταύρωση με EFAS/ΠΠ/112 — όχι μόνο από κανόνες browser.
+      Το dashboard παραμένει <b>εργαλείο υποστήριξης αποφάσεων</b>. Η αξιολόγηση απαιτεί έλεγχο των επίσημων μετρήσεων, βαθμονομημένες καμπύλες και διασταύρωση με EFAS/ΠΠ/112 — όχι μόνο κανόνες browser.
     </div>
   </section>
 
@@ -5871,7 +5871,7 @@ function checkRiverAlerts(){
   banner.style.display='block';
 }
 
-/* --- HCMR πραγματική στάθμη via Grafana public API (+ optional CORS proxy) --- */
+/* --- HCMR: σύνδεσμοι προς την επίσημη πηγή, χωρίς αυτόματη ανάκτηση --- */
 const HCMR_GRAFANA_PUBLIC = 'a10f57582a75454097aeac084e1db89c';
 const HCMR_THESSALY_KEYS = ['Lithaios','Nomh','Tempi','Pineios diversion'];
 /** @type {Record<string,{wl:number,d2:number,d3:number,d6:number,d12:number,rate:number,ts:string,lat:number,lon:number,url:string,basin:string}>} */
@@ -6213,25 +6213,14 @@ window.refreshReliabilityPanel = async function(){
     } else if(nSt && age!=null){
       hEl.innerHTML = '<span class="rel-badge warn">ΠΑΛΙΟ</span> '+nSt+' σταθμοί · '+Math.round(age)+'′ — χρησιμοποίησε με επιφύλαξη';
     } else {
-      hEl.innerHTML = '<span class="rel-badge bad">ΧΩΡΙΣ ΔΕΔΟΜΕΝΑ</span> Ορισέ proxy Worker και πάτησε ανανέωση HCMR';
+      hEl.innerHTML = '<span class="rel-badge stale">ΕΞΩΤΕΡΙΚΗ ΠΗΓΗ</span> Οι μετρήσεις ελέγχονται στην επίσημη πλατφόρμα ΕΛΚΕΘΕ';
     }
   }
-  // Proxy
+  // Automated HCMR retrieval and caching are intentionally disabled.
   const pEl = document.getElementById('relProxyStatus');
-  const ping = await pingHcmrProxy();
-  if(pEl){
-    if(ping.ok) pEl.innerHTML = '<span class="rel-badge ok">ΕΝΕΡΓΟ</span> '+ (ping.url||'');
-    else pEl.innerHTML = '<span class="rel-badge bad">ΑΝΕΝΕΡΓΟ</span> '+(ping.reason||'—')+' · δες HCMR_LIVE_README.md';
-  }
-  // Cache
+  if(pEl) pEl.innerHTML = '<span class="rel-badge stale">ΑΠΕΝΕΡΓΟΠΟΙΗΜΕΝΗ</span> Δεν εκτελούνται αιτήματα Grafana/API ή proxy';
   const cEl = document.getElementById('relCacheStatus');
-  const cache = loadHcmrCache();
-  if(cEl){
-    if(cache){
-      const a = (Date.now()-cache.ts)/60000;
-      cEl.innerHTML = '<span class="rel-badge '+(a>180?'bad':a>90?'warn':'ok')+'">CACHE</span> '+Object.keys(cache.levels||{}).length+' σταθμοί · '+Math.round(a)+'′ πριν';
-    } else cEl.innerHTML = '<span class="rel-badge stale">ΚΕΝΟ</span> Δεν υπάρχει αποθηκευμένη τηλεμετρία';
-  }
+  if(cEl) cEl.innerHTML = '<span class="rel-badge stale">ΑΝΕΝΕΡΓΗ</span> Δεν αποθηκεύονται μετρήσεις HCMR';
   // Q-h
   const qEl = document.getElementById('relQhStatus');
   if(qEl && window.QH_RATING_CURVES){
@@ -6415,7 +6404,7 @@ window.refreshHcmrLive = async function(){
   if(note) note.innerHTML = 'Το HCML διατηρεί σύνδεσμο προς την επίσημη πηγή. Δεν υποβάλλει αιτήματα Grafana/API, δεν χρησιμοποιεί proxy και δεν εισάγει αυτόματα μετρήσεις.';
 })();
 
-/* --- Alerts πραγματικής στάθμης (χειροκίνητη μέτρηση + όρια · HCMR auto όταν διαθέσιμο) --- */
+/* --- Alerts στάθμης (χειροκίνητη καταχώριση + ενδεικτικά όρια) --- */
 
 const STAGE_ALERT_DEFAULTS = [
   // HCMR πραγματικοί σταθμοί Θεσσαλίας (Grafana Water level change)
