@@ -105,7 +105,7 @@ test("GloFAS tables and warning labels identify model output rather than measure
   assert.match(html, /Μοντελική ημερήσια παροχή · όχι μετρημένη στάθμη ή παροχή/);
   assert.match(html, /Ημερήσια παροχή μοντέλου \(m³\/s\)/);
   assert.match(html, /ΙΣΧΥΡΟ ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ GloFAS/);
-  assert.match(html, /Δεν αποδεικνύει απουσία πλημμυρικού κινδύνου/);
+  assert.match(html, /δεν αποδεικνύει απουσία πλημμυρικού κινδύνου/);
 });
 
 test("forecast engine labels Open-Meteo and GloFAS inputs as modelled data", () => {
