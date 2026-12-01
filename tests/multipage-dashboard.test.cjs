@@ -68,7 +68,7 @@ test("uses the multi-hazard dashboard title and mobile browser metadata", () => 
 });
 
 test("styles the operational page and its quick-navigation category", () => {
-  assert.match(html, /--cat-ops:\\s*#94a3b8/);
-  assert.match(html, /section\\.card\\[data-cat="ops"\\]/);
-  assert.match(html, /qn-group\\[data-cat="ops"\\] \\.qn-label/);
+  assert.match(html, /--cat-ops:\s*#94a3b8/);
+  assert.match(html, /section\.card\[data-cat="ops"\]/);
+  assert.match(html, /qn-group\[data-cat="ops"\] \.qn-label/);
 });
