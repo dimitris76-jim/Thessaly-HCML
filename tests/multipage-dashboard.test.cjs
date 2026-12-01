@@ -146,7 +146,7 @@ test("GloFAS refresh clears stale values and reports model coverage/cache", () =
   assert.match(html, /cacheUsed: cacheUsed/);
   assert.match(html, /Διαθέσιμα σημεία μοντέλου:/);
   assert.match(html, /σημεία από cache:/);
-  assert.match(html, /Το HCMR διαθέτει δημόσιο Grafana dashboard/);
+  assert.ok(html.includes('Οι παρατηρήσεις HCMR προβάλλονται αποκλειστικά στην επίσημη πλατφόρμα του ΕΛΚΕΘΕ.'));
 });
 
 
