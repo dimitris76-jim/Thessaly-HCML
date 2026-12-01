@@ -6159,7 +6159,7 @@ window.fetchPpRss = async function(){
   const host = document.getElementById('ppRssList');
   if(host) host.textContent = 'Φόρτωση RSS…';
   const rssDirect = 'https://civilprotection.gov.gr/deltia-tupou.rss';
-  const base = (typeof getHcmrProxyBase==='function' ? getHcmrProxyBase() : '').replace(/\/$/,'');
+  const base = (typeof getPpRssProxyBase==='function' ? getPpRssProxyBase() : '').replace(/\/$/,'');
   const urls = [];
   if(base){
     urls.push(base + '/pp-rss');
@@ -6258,8 +6258,8 @@ window.refreshReliabilityPanel = async function(){
 };
 
 
-function getHcmrProxyBase(){
-  return '';
+function getPpRssProxyBase(){
+  try{ return (localStorage.getItem('hcmrProxyUrl')||'').trim().replace(/\/+$/,''); }catch(e){ return ''; }
 }
 
 async function fetchHcmrGrafanaTable(){
@@ -6362,7 +6362,6 @@ window.refreshHcmrLive = async function(){
   try{
     localStorage.removeItem(window.HCMR_CACHE_KEY);
     localStorage.removeItem('hcmrAutoRefresh');
-    localStorage.removeItem('hcmrProxyUrl');
     const cfg = JSON.parse(localStorage.getItem('stageAlertConfig')||'null');
     if(cfg && Array.isArray(cfg.stations)){
       cfg.stations = cfg.stations.map(function(st){
@@ -6388,7 +6387,6 @@ window.refreshHcmrLive = async function(){
   try{
     localStorage.removeItem(window.HCMR_CACHE_KEY);
     localStorage.removeItem('hcmrAutoRefresh');
-    localStorage.removeItem('hcmrProxyUrl');
     const cfg = JSON.parse(localStorage.getItem('stageAlertConfig')||'null');
     if(cfg && Array.isArray(cfg.stations)){
       cfg.stations = cfg.stations.map(function(st){
@@ -6401,7 +6399,7 @@ window.refreshHcmrLive = async function(){
   const stamp = document.getElementById('hcmrLiveStamp');
   const note = document.getElementById('hcmrLiveNote');
   if(stamp) stamp.textContent = 'Χωρίς αυτόματη ανάκτηση — χρησιμοποίησε την επίσημη πηγή ΕΛΚΕΘΕ.';
-  if(note) note.innerHTML = 'Το HCML διατηρεί σύνδεσμο προς την επίσημη πηγή. Δεν υποβάλλει αιτήματα Grafana/API, δεν χρησιμοποιεί proxy και δεν εισάγει αυτόματα μετρήσεις.';
+  if(note) note.innerHTML = 'Το HCML διατηρεί σύνδεσμο προς την επίσημη πηγή. Δεν υποβάλλει αιτήματα προς HCMR/Grafana API, δεν χρησιμοποιεί proxy για ανάκτηση HCMR και δεν εισάγει αυτόματα μετρήσεις.';
 })();
 
 /* --- Alerts στάθμης (χειροκίνητη καταχώριση + ενδεικτικά όρια) --- */
@@ -6873,7 +6871,6 @@ try{
   window._hcmrFromCache = false;
   localStorage.removeItem(window.HCMR_CACHE_KEY);
   localStorage.removeItem('hcmrAutoRefresh');
-  localStorage.removeItem('hcmrProxyUrl');
   const cfg = JSON.parse(localStorage.getItem('stageAlertConfig')||'null');
   if(cfg && Array.isArray(cfg.stations)){
     cfg.stations = cfg.stations.map(function(st){
