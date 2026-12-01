@@ -948,8 +948,8 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       Φόρτωση GloFAS / υετού…
     </div>
     <div class="note" style="margin-top:10px;font-size:11px;opacity:.85">
-      Σύνοψη βάσει GloFAS (Open-Meteo) · πλέγμα ~5–10 km · <b>όχι</b> επίσημη πρόγνωση.
-      Διασταύρωση πάντα με HCMR / AGENSO / EFAS / ΕΜΥ / 112.
+      Η σύνοψη βασίζεται σε μοντελική ημερήσια παροχή GloFAS μέσω Open-Meteo · πλέγμα ~5–10 km. Δεν αποτελεί τηλεμετρία ή επίσημη πρόγνωση.
+      Διασταύρωση με πραγματικές στάθμες HCMR / AGENSO και επίσημες πηγές EFAS / ΕΜΥ / 112.
     </div>
   </section>
 
@@ -1287,16 +1287,16 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     <div>
       <label for="ffLiveToggle">Πηγή δεδομένων εισόδου</label>
       <select id="ffLiveToggle">
-        <option value="live" selected>🔴 Live (GloFAS παροχή + βροχή Open-Meteo)</option>
+        <option value="live" selected>🟡 Αυτόματη ανάκτηση μοντελικών δεδομένων (GloFAS + Open-Meteo)</option>
         <option value="manual">✍️ Χειροκίνητο σενάριο</option>
       </select>
     </div>
   </div>
 
   <div class="refresh-row" style="margin-bottom:8px">
-    <div class="live-sub" id="ffLiveStatus">Αναμονή ζωντανών δεδομένων…</div>
+    <div class="live-sub" id="ffLiveStatus">Αναμονή μοντελικών δεδομένων…</div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <button type="button" onclick="typeof ffRefreshLive==='function'&&ffRefreshLive()">🔄 Ανανέωση live δεδομένων</button>
+      <button type="button" onclick="typeof ffRefreshLive==='function'&&ffRefreshLive()">🔄 Ανανέωση μοντελικών δεδομένων</button>
       <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px">
         Auto
         <select id="ffAutoRefresh" onchange="typeof ffSetAutoRefresh==='function'&&ffSetAutoRefresh(this.value)" style="min-width:90px;padding:6px 8px;font-size:12px">
@@ -1470,7 +1470,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
         <label class="live-sub" style="display:flex;align-items:center;gap:6px" title="URL Cloudflare Worker / proxy που προωθεί το Grafana public API (βλ. hcmr-proxy-worker.js)">
           Proxy
           <input value="https://hcmr-proxy.tsaknaki8.workers.dev" id="hcmrProxyUrl" type="url" placeholder="https://your-worker.workers.dev/" style="min-width:220px;max-width:360px;padding:6px 8px;font-size:12px;background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--glass-border);border-radius:8px" onchange="try{localStorage.setItem('hcmrProxyUrl',this.value.trim())}catch(e){}">
-          <span id="hcmrAgeBadge" class="rel-badge stale">ηλικία: —</span>
+          <span id="hcmrAgeBadge" class="rel-badge stale">ηλικία μέτρησης: —</span>
           <label class="live-sub" style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="hcmrAutoRefresh" checked onchange="typeof setHcmrAutoRefresh==='function'&&setHcmrAutoRefresh(this.checked)"> auto 5′</label>
         </label>
       </div>
@@ -2152,9 +2152,9 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
   </section>
 
 <section class="card" style="margin-top:14px" id="ewsSection" data-cat="flood">
-    <h2 class="collapse-toggle" style="margin:0 0 10px" onclick="toggleCollapse(this)" title="Άνοιγμα / κλείσιμο">🚨 Σκορ ετοιμότητας πλημμύρας (auto-calculated, βάσει GloFAS) <span class="collapse-hint">ΑΝΟΙΓΜΑ</span><span class="chev">▼</span></h2>
+    <h2 class="collapse-toggle" style="margin:0 0 10px" onclick="toggleCollapse(this)" title="Άνοιγμα / κλείσιμο">🚨 Μοντελικό σήμα παροχής (GloFAS · ενδεικτικά όρια) <span class="collapse-hint">ΑΝΟΙΓΜΑ</span><span class="chev">▼</span></h2>
     <div class="collapse-body">
-    <div class="note" style="margin-bottom:12px">Το dashboard <b>δεν αντικαθιστά</b> τα επίσημα συστήματα. Χρησιμοποιείται ως εργαλείο υποστήριξης· οι αποφάσεις εκκένωσης/συναγερμού περνούν από Πολιτική Προστασία / 112.</div>
+    <div class="note" style="margin-bottom:12px">Το χρώμα αυτής της ενότητας αποτυπώνει αποκλειστικά το μοντελικό σήμα GloFAS έναντι ενδεικτικών ορίων. Δεν είναι μέτρηση στάθμης, επίσημη προειδοποίηση ή απόφαση ετοιμότητας. Οι αποφάσεις εκκένωσης/συναγερμού περνούν από Πολιτική Προστασία / 112.</div>
 
     <!-- Χρωματική κλίμακα ετοιμότητας -->
     <div id="readinessBox" style="border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:#0d1626">
@@ -6406,7 +6406,7 @@ function renderHcmrLiveTable(rows){
   const tbody = document.getElementById('hcmrLiveBody');
   if(!tbody) return;
   const thess = rows.filter(function(r){
-    return HCMR_THESSALY_KEYS.indexOf(r.station) >= 0 || /Pinios|Thess/i.test(String(r.basin||''));
+    return HCMR_THESSALY_KEYS.indexOf(r.station) >= 0 || /Thessaly/i.test(String(r.basin||''));
   });
   const list = thess;
   window.lastHcmrLevels = {};
@@ -6962,7 +6962,7 @@ function evaluateStageAlerts(forceSave){
     if(!crit.length){ banner.style.borderColor = '#e47b24'; banner.style.background = '#1a1208'; }
     html += (crit.length?'<br><br>':'') + '<b>🟠 Προσοχή στάθμης</b><br>' + warn.map(function(i){ return '• '+i; }).join('<br>');
   }
-  html += '<br><br><span style="opacity:.8">Μετρήσεις καταχωρημένες από χειριστή (HCMR/AGENSO) · όρια τοπικά · όχι αυτόματο API · διασταύρωση με 112 / ΠΠ.</span>';
+  html += '<br><br><span style="opacity:.8">Παρατηρήσεις HCMR με χρονοσήμανση και έως 180′ ηλικία ή χειροκίνητες καταχωρίσεις AGENSO · ενδεικτικά τοπικά όρια · όχι επίσημη προειδοποίηση · διασταύρωση με 112 / ΠΠ.</span>';
   banner.innerHTML = html;
   banner.style.display = 'block';
   if(crit.length && cfg.notify && typeof Notification !== 'undefined' && Notification.permission === 'granted'){
