@@ -236,8 +236,8 @@ test("HCMR station selector updates the official external link without embedding
 
 
 test("HCMR Floods section has no misleading live-data or embedded Grafana placeholder", () => {
-  assert.match(html, /Δεν γίνεται αυτόματη ανάκτηση\\. Άνοιξε την επίσημη πλατφόρμα ΕΛΚΕΘΕ/);
-  assert.match(html, /Το HCML δεν πραγματοποιεί αυτόματη λήψη, αποθήκευση ή αναδημοσίευση/);
-  assert.doesNotMatch(html, /Φόρτωση πραγματικών μετρήσεων…/);
-  assert.doesNotMatch(html, /Οι αριθμοί στον πίνακα πάνω προέρχονται από το δημόσιο Grafana panel/);
+  assert.ok(html.includes('Δεν γίνεται αυτόματη ανάκτηση. Άνοιξε την επίσημη πλατφόρμα ΕΛΚΕΘΕ'));
+  assert.ok(html.includes('Το HCML δεν πραγματοποιεί αυτόματη λήψη, αποθήκευση ή αναδημοσίευση'));
+  assert.ok(!html.includes('Φόρτωση πραγματικών μετρήσεων…'));
+  assert.ok(!html.includes('Οι αριθμοί στον πίνακα πάνω προέρχονται από το δημόσιο Grafana panel'));
 });
