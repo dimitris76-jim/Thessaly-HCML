@@ -953,32 +953,28 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     </div>
   </section>
 
-  <!-- Προειδοποιήσεις πλημμύρας (HCMR + ρυθμός ανόδου + όρια) -->
+  <!-- Ενδείξεις παρακολούθησης πλημμύρας — παρατηρήσεις και μοντέλα με σαφή προέλευση -->
   <section class="card" id="floodWarningSection" data-cat="flood" style="margin-bottom:14px;border-color:rgba(239,68,68,0.4)">
     <div class="refresh-row" style="margin-bottom:8px">
-      <h2 style="margin:0;font-size:16px">🚨 Προειδοποιήσεις πλημμύρας</h2>
+      <h2 style="margin:0;font-size:16px">🌊 Ενδείξεις παρακολούθησης πλημμύρας</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <span id="floodWarningStamp" class="live-sub">Αναμονή…</span>
         <button type="button" onclick="typeof evaluateFloodWarnings==='function'&&evaluateFloodWarnings(true)">🔍 Έλεγχος τώρα</button>
         <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer">
-          <input type="checkbox" id="floodWarnSound" checked onchange="try{localStorage.setItem('floodWarnSound',this.checked?'1':'0')}catch(e){}"> 🔊 Ήχος
+          <input type="checkbox" id="floodWarnSound" disabled> 🔕 Ειδοποιήσεις απενεργοποιημένες
         </label>
         <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer">
-          <input type="checkbox" id="floodWarnNotify" onchange="typeof setFloodWarnNotify==='function'&&setFloodWarnNotify(this.checked)"> 🔔 Browser
+          <input type="checkbox" id="floodWarnNotify" disabled> Browser notifications απενεργοποιημένες
         </label>
       </div>
     </div>
     <div id="floodWarningLevel" style="font-size:20px;font-weight:800;margin:4px 0 10px;letter-spacing:-0.02em">🟢 L0 — Κανονικές συνθήκες</div>
     <div id="floodWarningBody" class="note" style="line-height:1.55;margin-bottom:10px">
-      Οι προειδοποιήσεις συνδυάζουν πραγματική στάθμη HCMR (όπου διαθέσιμη), ρυθμό ανόδου, όρια Alerts στάθμης και καμπύλη Q–h (bankfull). Δεν αντικαθιστούν 112 / ΠΠ / ΕΜΥ.
+      Οι ενδείξεις συνδυάζουν παρατηρούμενη στάθμη HCMR, όπου υπάρχει διαθέσιμη χρονοσημασμένη τιμή, με ενδεικτικά όρια και συμπληρωματικά μοντελικά δεδομένα GloFAS. Δεν αποτελούν επίσημες προειδοποιήσεις. Η παροχή από Q–h είναι εκτίμηση και όχι μέτρηση. Διασταύρωση με 112 / Πολιτική Προστασία / ΕΜΥ.
     </div>
     <div id="floodWarningList" style="display:grid;gap:8px"></div>
     <div class="note" style="margin-top:10px;font-size:11px;opacity:.85">
-      Επίπεδα: <span class="fw-chip l1">L1 WATCH</span> άνοδος / κοντά σε προσοχή ·
-      <span class="fw-chip l2">L2 WARNING</span> υπέρβαση προσοχής ή &gt;70% bankfull ·
-      <span class="fw-chip l3">L3 ALERT</span> υπέρβαση ορίου / γρήγορη άνοδος ·
-      <span class="fw-chip l4">L4 CRITICAL</span> πολλαπλοί σταθμοί ή &gt;100% bankfull + άνοδος.
-      Πηγές: HCMR · Alerts στάθμης · GloFAS (συμπληρωματικά).
+      Κλίμακα ενδεικτικών σημάτων (L1–L4), όχι επιχειρησιακή κλίμακα συναγερμού. Τα σήματα στάθμης βασίζονται σε τοπικά/ενδεικτικά όρια· τα σήματα GloFAS προέρχονται από μοντέλο. Οι δύο κατηγορίες πρέπει να αξιολογούνται χωριστά. Πηγές: HCMR · τοπικά όρια στάθμης · GloFAS.
     </div>
   </section>
 
@@ -6853,7 +6849,7 @@ window.evaluateFloodWarnings = function(forceNotify){
   const bodyEl = document.getElementById('floodWarningBody');
   if(bodyEl){
     if(maxLvl >= 3){
-      bodyEl.innerHTML = '<b>Ενεργή προειδοποίηση πλημμύρας.</b> Διασταύρωσε με HCMR / AGENSO / EFAS / ΕΜΥ και τα επίσημα κανάλια ΠΠ · <a class="link-btn" style="display:inline" href="tel:112">112</a>. Δεν αντικαθιστά επίσημη εντολή εκκένωσης.';
+      bodyEl.innerHTML = '<b>Ισχυρή ένδειξη που απαιτεί άμεση επαλήθευση.</b> Δεν αποτελεί επίσημη προειδοποίηση. Διασταύρωσε με HCMR / AGENSO / EFAS / ΕΜΥ και τα επίσημα κανάλια ΠΠ · <a class="link-btn" style="display:inline" href="tel:112">112</a>. Δεν αντικαθιστά επίσημη εντολή εκκένωσης.';
     } else if(maxLvl === 2){
       bodyEl.innerHTML = 'Αυξημένη ετοιμότητα: στάθμες ή παροχές σε ζώνη προσοχής. Παρακολούθησε ρυθμό ανόδου και επίσημες ανακοινώσεις.';
     } else if(maxLvl === 1){
