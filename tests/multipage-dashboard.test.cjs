@@ -188,18 +188,19 @@ test("GloFAS model signals are displayed separately and cannot escalate observat
   assert.match(html, /const isModel = it\.source === 'GloFAS · ΜΟΝΤΕΛΟ'/);
 });
 
-test("automatically imported HCMR stage readings expire after 180 minutes", () => {
-  assert.match(html, /if\(s\.autoHcmr\)\{[\s\S]*Date\.now\(\)-readingTs > 180\*60\*1000\) return/);
+test("HCMR stage readings are manual-only and legacy automatic imports are cleared", () => {
+  assert.ok(html.includes("saved.stations = saved.stations.map(function(st){"));
+  assert.ok(html.includes("reading:null, readingTs:null, autoHcmr:false"));
+  assert.ok(!html.includes("if(s.autoHcmr)"));
+  assert.ok(html.includes("HCMR observations are not automatically imported into stage alerts."));
 });
 
-
-test("saving stage alert thresholds preserves HCMR provenance and original measurement time", () => {
-  assert.match(html, /const keepAutoHcmr = !!\(prev\.autoHcmr && rEl && rEl\.dataset\.autoHcmr === '1'/);
-  assert.match(html, /readingTs: keepAutoHcmr \? prev\.readingTs/);
-  assert.match(html, /autoHcmr: keepAutoHcmr/);
-  assert.match(html, /data-auto-hcmr=/);
+test("saving stage alert thresholds cannot preserve automatic HCMR provenance", () => {
+  assert.ok(!html.includes("keepAutoHcmr"));
+  assert.ok(html.includes("autoHcmr: false"));
+  assert.ok(html.includes('data-auto-hcmr="0"'));
+  assert.ok(html.includes("' · τοπική / χειροκίνητη'"));
 });
-
 
 test("HCMR automated Grafana/API ingestion is disabled pending source authorization clarification", () => {
   assert.ok(html.includes("async function fetchHcmrGrafanaTable(){\n  throw new Error('Η αυτόματη ανάκτηση Grafana είναι απενεργοποιημένη"));
