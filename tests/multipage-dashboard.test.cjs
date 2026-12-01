@@ -227,8 +227,8 @@ test("HCMR automatic readings and cache are cleared and cannot populate stage al
   assert.ok(html.includes("localStorage.removeItem(window.HCMR_CACHE_KEY)"));
   assert.ok(html.includes("reading:null, readingTs:null, autoHcmr:false"));
   assert.ok(html.includes("autoHcmr: false"));
-  assert.doesNotMatch(html, /if\\(s\\.autoHcmr\\)/);
-  assert.ok(html.includes("data-auto-hcmr=\\\"0\\\""));
+  assert.ok(!html.includes('if(s.autoHcmr)'));
+  assert.ok(html.includes('data-auto-hcmr="0"'));
   assert.match(html, /Δεν γίνεται αυτόματη συμπλήρωση ειδοποιήσεων ή υπολογισμών Q–h από HCMR/);
 });
 
