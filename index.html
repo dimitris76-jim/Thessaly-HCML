@@ -6317,7 +6317,7 @@ function getHcmrProxyBase(){
   }catch(e){ return 'https://hcmr-proxy.tsaknaki8.workers.dev/'; }
 }
 
-async function fetchHcmrGrafanaTable(){
+async async function fetchHcmrGrafanaTable(){
   const body = JSON.stringify({
     intervalMs: 60000,
     maxDataPoints: 1000,
