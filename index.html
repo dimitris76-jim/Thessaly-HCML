@@ -652,6 +652,7 @@ body.perf-lite .card:hover {
   --cat-flood: #38bdf8;
   --cat-weather: #22c55e;
   --cat-seismic: #a78bfa;
+  --cat-ops: #94a3b8;
 }
 section.card[data-cat] { border-left: 3px solid transparent; scroll-margin-top: 84px; }
 section.card[data-cat="overview"] { border-left-color: color-mix(in srgb, var(--cat-overview) 55%, transparent); }
@@ -659,6 +660,7 @@ section.card[data-cat="fire"]     { border-left-color: color-mix(in srgb, var(--
 section.card[data-cat="flood"]    { border-left-color: color-mix(in srgb, var(--cat-flood) 55%, transparent); }
 section.card[data-cat="weather"]  { border-left-color: color-mix(in srgb, var(--cat-weather) 55%, transparent); }
 section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--cat-seismic) 55%, transparent); }
+section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--cat-ops) 55%, transparent); }
 
 /* Quick-nav rail (desktop: fixed left; mobile: bottom sheet) */
 #quickNavToggle {
@@ -697,6 +699,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
 #quickNav .qn-group[data-cat="flood"] .qn-label { --dot: var(--cat-flood); }
 #quickNav .qn-group[data-cat="weather"] .qn-label { --dot: var(--cat-weather); }
 #quickNav .qn-group[data-cat="seismic"] .qn-label { --dot: var(--cat-seismic); }
+#quickNav .qn-group[data-cat="ops"] .qn-label { --dot: var(--cat-ops); }
 #quickNav a {
   display: block; padding: 6px 8px; margin: 1px 0; border-radius: 8px;
   font-size: 12.5px; color: #c5d4ea; text-decoration: none; line-height: 1.35;
