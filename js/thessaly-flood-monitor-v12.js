@@ -55,12 +55,14 @@ function init(){
    if(!series.points.length)throw new Error("Δεν βρέθηκαν εγγραφές με έγκυρη ημερομηνία και αριθμητική τιμή.");
    const last=series.points[series.points.length-1],age=Math.round((Date.now()-last.timestamp)/60000);
    const freshness=age<0?"FUTURE_TIMESTAMP":age<=90?"RECENT":"STALE";
-   session.set(station.id,{station,lastValue:last.value,latestTimestamp:new Date(last.timestamp).toLocaleString("el-GR"),ageMinutes:age,freshness,trend:series.trend.trend,validCount:qa.validCount,recordCount:qa.recordCount,issues:qa.issues.length});
-   render();status.textContent="Η ανάλυση ολοκληρώθηκε τοπικά. Τα δεδομένα ισχύουν μόνο για την τρέχουσα συνεδρία και δεν αποθηκεύτηκαν.";
+   session.set(station.id,{station,lastValue:last.value,latestTimestamp:new Date(last.timestamp).toLocaleString("el-GR"),timestamp:last.timestamp,ageMinutes:age,freshness,trend:series.trend.trend,validCount:qa.validCount,recordCount:qa.recordCount,issues:qa.issues.length,points:series.points});
+   render();
+   window.dispatchEvent(new CustomEvent("hcml:observations-updated",{detail:{observations:Array.from(session.values()).map(x=>({stationId:x.station.id,name:x.station.name,river:x.station.river,lastValue:x.lastValue,latestTimestamp:x.latestTimestamp,timestamp:x.timestamp,ageMinutes:x.ageMinutes,freshness:x.freshness,trend:x.trend,validCount:x.validCount,recordCount:x.recordCount,issues:x.issues,points:x.points}))}}));
+   status.textContent="Η ανάλυση ολοκληρώθηκε τοπικά. Τα δεδομένα ισχύουν μόνο για την τρέχουσα συνεδρία και δεν αποθηκεύτηκαν.";
   }catch(e){status.textContent="Αδυναμία ανάλυσης: "+(e&&e.message?e.message:"Άγνωστο σφάλμα");}
   finally{add.disabled=false;}
  });
- clear.addEventListener("click",()=>{session.clear();render();status.textContent="Τα δεδομένα της τρέχουσας συνεδρίας καθαρίστηκαν.";file.value="";});
+ clear.addEventListener("click",()=>{session.clear();render();window.dispatchEvent(new CustomEvent("hcml:observations-updated",{detail:{observations:[]}}));status.textContent="Τα δεδομένα της τρέχουσας συνεδρίας καθαρίστηκαν.";file.value="";});
  render();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
