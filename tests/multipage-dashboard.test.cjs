@@ -62,7 +62,7 @@ test("keeps the existing dashboard scripts and common alert banners", () => {
 });
 
 test("uses the multi-hazard dashboard title and mobile browser metadata", () => {
-  assert.match(html, /<title>THESSALY CIVIL PROTECTION INTELLIGENCE<\\/title>/);
+  assert.ok(html.includes("<title>THESSALY CIVIL PROTECTION INTELLIGENCE</title>"));
   assert.match(html, /name="description"/);
   assert.match(html, /name="theme-color" content="#07101c"/);
 });
