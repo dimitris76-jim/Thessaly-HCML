@@ -809,6 +809,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
   <button type="button" data-page="fire" aria-pressed="false">🔥 Πυρκαγιές</button>
   <button type="button" data-page="weather" aria-pressed="false">🌦️ Καιρός</button>
   <button type="button" data-page="seismic" aria-pressed="false">🌍 Σεισμοί</button>
+  <button type="button" data-page="ops" aria-pressed="false">🏛️ Επιχειρησιακή Διαχείριση</button>
 </nav>
 
 <button id="quickNavToggle" type="button" onclick="toggleQuickNav()" title="Γρήγορη πλοήγηση σε ενότητες" aria-label="Άνοιγμα πλοήγησης" aria-expanded="false" aria-controls="quickNav">☰</button>
@@ -818,7 +819,10 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
     <a href="#mapSection">🗺️ Χάρτης Θεσσαλίας</a>
     <a href="#monthlyEstimateSection">📊 Μηνιαία εκτίμηση</a>
     <a href="#liveSection">🛰️ Δείκτες παρακολούθησης</a>
-    <a href="#opsMapSection">🏛️ Φορείς πολιτικής προστασίας</a>
+  </div>
+  <div class="qn-group" data-cat="ops">
+    <div class="qn-label">Επιχειρησιακή διαχείριση</div>
+    <a href="#opsMapSection">🏛️ Χάρτης φορέων &amp; πόρων</a>
   </div>
   <div class="qn-group" data-cat="flood">
     <div class="qn-label">Παρακολούθηση πλημμυρών</div>
@@ -1197,7 +1201,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
   </div><!-- /collapse-body liveSection -->
   </section>
 
-<section class="card" style="margin-top:14px" id="opsMapSection" data-cat="overview">
+<section class="card" style="margin-top:14px" id="opsMapSection" data-cat="ops">
     <div class="refresh-row">
       <h2 style="margin:0">🏛️ Επιχειρησιακός χάρτης φορέων πολιτικής προστασίας</h2>
     </div>
@@ -1230,6 +1234,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
       <span id="opsCount" class="live-sub" style="margin-left:8px"></span>
     </div>
     <div class="note" style="margin-top:10px">Πηγές: CSV 5ης ΥΠΕ / ΕΛ.ΑΣ. / ΠΥ / ΕΚΑΒ / ελικοδρομίων / ΜΕΟΠΠ Ιούλιος 2025. Δεν αντικαθιστά επίσημα μητρώα.</div>
+    <div class="note" style="margin-top:10px;border-left:3px solid #f59e0b;padding:10px 12px"><b>Όριο επιχειρησιακής εικόνας:</b> Ο χάρτης απεικονίζει θέσεις φορέων και οργανώσεων, όχι ζωντανή διαθεσιμότητα. Δεν περιλαμβάνει επιβεβαιωμένο μητρώο διαθέσιμων εθελοντών ανά βάρδια, οχημάτων, μηχανημάτων, πληρωμάτων ή κατάστασης κινητοποίησης. Τα στοιχεία αυτά θα ενσωματωθούν μόνο από επικαιροποιημένες και εξουσιοδοτημένες πηγές.</div>
   </section>
 
 <section class="card" id="pamisosForecastEngine" data-cat="flood" style="margin-bottom:14px;border-color:rgba(56,189,248,.48)">
@@ -12486,7 +12491,8 @@ document.querySelectorAll('#quickNav a').forEach(function(a){
   flood:{title:"Παρακολούθηση πλημμυρών",description:"Βροχόπτωση, στάθμη ποταμών, υδρολογικοί σταθμοί, προγνωστικά μοντέλα, πλημμυρικά σενάρια, γέφυρες και ετοιμότητα."},
   fire:{title:"Παρακολούθηση πυρκαγιών",description:"Ενεργά συμβάντα, δορυφορικές ανιχνεύσεις, δείκτες κινδύνου, κάμερες και εργαλεία παρακολούθησης πυρκαγιάς."},
   weather:{title:"Καιρός και ατμοσφαιρικά φαινόμενα",description:"Πρόγνωση, βροχή, καταιγίδες, άνεμος, χιόνι, κεραυνοί, ποιότητα αέρα και θαλάσσια κατάσταση."},
-  seismic:{title:"Σεισμική παρακολούθηση",description:"Σεισμική δραστηριότητα, πρόσφατα συμβάντα και εργαλεία ατομικής και επιχειρησιακής ετοιμότητας."}
+  seismic:{title:"Σεισμική παρακολούθηση",description:"Σεισμική δραστηριότητα, πρόσφατα συμβάντα και εργαλεία ατομικής και επιχειρησιακής ετοιμότητας."},
+  ops:{title:"Επιχειρησιακή διαχείριση",description:"Χάρτης νοσοκομείων, ελικοδρομίων, Πυροσβεστικής, ΕΛ.ΑΣ., ΕΚΑΒ, εθελοντικών ομάδων και υπηρεσιών Πολιτικής Προστασίας. Η διαθεσιμότητα προσωπικού, οχημάτων και μηχανημάτων απαιτεί ξεχωριστό επιβεβαιωμένο μητρώο."}
  };
  const sections=Array.from(document.querySelectorAll("body > .container > section"));
  const groups=Array.from(document.querySelectorAll("#quickNav .qn-group[data-cat]"));
