@@ -12,8 +12,8 @@
       .replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
   }
   function detectDelimiter(input){
-    const sample=input.split(/\\r?\\n/).filter(line=>line.trim()).slice(0,8);
-    const candidates=[",",";","\\t"];
+    const sample=input.split(/\r?\n/).filter(line=>line.trim()).slice(0,8);
+    const candidates=[",",";","\t"];
     const score=d=>sample.reduce((sum,line)=>sum+(line.split(d).length-1),0);
     return candidates.map(d=>({d,n:score(d)})).sort((a,b)=>b.n-a.n)[0].n>0
       ?candidates.map(d=>({d,n:score(d)})).sort((a,b)=>b.n-a.n)[0].d:",";
@@ -28,8 +28,8 @@
         else cell+=c;
       }else if(c==='"')quoted=true;
       else if(c===delimiter){row.push(cell);cell="";}
-      else if(c==="\\n"){row.push(cell);rows.push(row);row=[];cell="";}
-      else if(c!=="\\r")cell+=c;
+      else if(c==="\n"){row.push(cell);rows.push(row);row=[];cell="";}
+      else if(c!=="\r")cell+=c;
     }
     if(quoted)throw new Error("Μη κλειστό εισαγωγικό σε CSV.");
     if(cell.length||row.length){row.push(cell);rows.push(row);}
@@ -38,13 +38,13 @@
   function parseTimestamp(dateRaw,timeRaw){
     const raw=[dateRaw,timeRaw].filter(Boolean).join(" ").trim();
     if(!raw)return NaN;
-    const m=raw.match(/^(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})(?:[ ,T]+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?$/);
+    const m=raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:[ ,T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
     if(m){const day=+m[1],month=+m[2]-1,year=+m[3],hour=+(m[4]||0),minute=+(m[5]||0),second=+(m[6]||0);const d=new Date(year,month,day,hour,minute,second);if(d.getFullYear()===year&&d.getMonth()===month&&d.getDate()===day)return d.getTime();return NaN;}
     const t=Date.parse(raw);
     return Number.isFinite(t)?t:NaN;
   }
   function parseCSV(text){
-    const input=String(text||"").replace(/^\\uFEFF/,"");
+    const input=String(text||"").replace(/^\uFEFF/,"");
     const delimiter=detectDelimiter(input),rows=parseRows(input,delimiter);
     if(rows.length<2)throw new Error("Το αρχείο δεν περιέχει γραμμές δεδομένων.");
     const headers=rows.shift().map(normalizeHeader);
@@ -54,7 +54,7 @@
     const timeIndex=find(["time","sample_time","measurement_time","ωρα"]);
     const valueIndex=find(["value","level","stage","water_level","waterlevel","value_m","τιμη","σταθμη","υψος_σταθμης","rainfall","precipitation","temperature","conductivity","ph"]);
     if((timestampIndex<0&&dateIndex<0)||valueIndex<0)
-      throw new Error("Δεν αναγνωρίστηκαν οι στήλες ημερομηνίας/ώρας και τιμής. Υποστηρίζονται CSV με διαχωριστικό κόμμα, ελληνικό ερωτηματικό (;) ή tab.");
+      throw new Error("Απαιτούνται στήλες ημερομηνίας/ώρας και τιμής. Υποστηρίζονται CSV με διαχωριστικό κόμμα, ελληνικό ερωτηματικό (;) ή tab.");
     return rows.filter(r=>r.some(v=>String(v||"").trim())).map((r,index)=>{
       const datePart=timestampIndex>=0?String(r[timestampIndex]||"").trim():String(r[dateIndex]||"").trim();
       const timePart=timestampIndex>=0?"":String(timeIndex>=0?r[timeIndex]||"":"").trim();
@@ -67,8 +67,8 @@
     const opts=options||{}, now=Number.isFinite(opts.now)?opts.now:Date.now();
     const rows=parseCSV(text), valid=[], issues=[];
     rows.forEach(r=>{
-      const t=Date.parse(r.timestampRaw);
-      const v=Number(r.valueRaw);
+      const t=Number.isFinite(r.timestamp)?r.timestamp:Date.parse(r.timestampRaw);
+      const v=Number.isFinite(r.value)?r.value:Number(r.valueRaw);
       if(!Number.isFinite(t)){issues.push({row:r.sourceRow,type:"INVALID_TIMESTAMP"});return;}
       if(!r.valueRaw||!Number.isFinite(v)){issues.push({row:r.sourceRow,type:"INVALID_VALUE"});return;}
       valid.push({timestamp:t,value:v,sourceRow:r.sourceRow});
