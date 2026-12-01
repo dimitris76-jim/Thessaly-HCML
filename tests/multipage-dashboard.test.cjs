@@ -131,7 +131,7 @@ test("HCMR measurement age and stage alerts use station measurement timestamps",
 });
 
 test("HCMR observed water level is distinguished from Q-h derived discharge", () => {
-  assert.match(html, /στάθμη \(m\)/);
+  assert.match(html, /Στάθμη \(m\)/);
   assert.match(html, /εκτίμηση από καμπύλη στάθμης–παροχής \(Q–h\), όχι άμεση μέτρηση παροχής/);
   assert.match(html, /στάθμη .* → Q≈[\s\S]*εκτίμηση από Q–h καμπύλη/);
 });
