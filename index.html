@@ -6470,6 +6470,12 @@ window.refreshHcmrLive = async function(force){
     const rows = await fetchHcmrGrafanaTable();
     const thessalyRows = renderHcmrLiveTable(rows);
     if(!thessalyRows.length) throw new Error('Δεν επιστράφηκαν σταθμοί που να αντιστοιχούν στη Θεσσαλία.');
+    const freshCount = thessalyRows.filter(function(r){
+      const ts = r.ts ? Date.parse(r.ts) : NaN;
+      const age = Number.isFinite(ts) ? (Date.now()-ts)/60000 : Infinity;
+      return Number.isFinite(ts) && age >= -5 && age <= 180;
+    }).length;
+    const staleCount = thessalyRows.length - freshCount;
     applyHcmrToStageAlerts(thessalyRows);
     try{ if(typeof ffApplyHcmrBaseQ==='function') ffApplyHcmrBaseQ(); }catch(e){}
     try{
@@ -6480,7 +6486,7 @@ window.refreshHcmrLive = async function(force){
       if(typeof evaluateFloodWarnings==='function') evaluateFloodWarnings(false);
       if(typeof refreshReliabilityPanel==='function') refreshReliabilityPanel();
     }catch(e){}
-    if(stamp) stamp.textContent = '✅ HCMR · ανάκτηση '+new Date().toLocaleString('el-GR')+' · '+Object.keys(window.lastHcmrLevels||{}).length+' σταθμοί Θεσσαλίας';
+    if(stamp) stamp.textContent = (freshCount ? 'ℹ️' : '⚠️')+' HCMR/Grafana · ανάκτηση '+new Date().toLocaleString('el-GR')+' · '+thessalyRows.length+' σταθμοί · πρόσφατες ≤180′: '+freshCount+' · παλιές/χωρίς χρόνο: '+staleCount+' · ποιότητα μη ελεγμένη';
     if(note) note.innerHTML = 'Παρατηρήσεις τηλεμετρίας από Grafana public API ΕΛΚΕΘΕ. <b>Δεν έχει πραγματοποιηθεί έλεγχος ποιότητας των πρωτογενών δεδομένων.</b> Η ηλικία κάθε μέτρησης ελέγχεται χωριστά· εγγραφές άνω των 180 λεπτών δεν χρησιμοποιούνται για αυτόματη συμπλήρωση ορίων ή Q–h. Η παροχή Q–h παραμένει εκτίμηση. <a class="link-btn" style="display:inline" href="#stageAlertSection">Alerts στάθμης</a>.';
   }catch(e){
     console.warn('HCMR live', e);
