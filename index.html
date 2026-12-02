@@ -8015,7 +8015,7 @@ async function fetchIsRainingNow(){
       const padded=' '+text+' ';
       const station=stationNames.find(name=>padded.includes(' '+norm(name)+' '));
       if(!station) return;
-      const rateMatch=text.match(/(?:^| )(\d+(?:[.,]\d+)?)\s*MM\s*\/\s*H(?:R)?(?: |$)/);
+      const rateMatch=text.match(/(?:^| )(\d+(?:[.,]\d+)?)\s*MM\s+H(?:R)?(?: |$)/);
       const rate=rateMatch?Number(rateMatch[1].replace(',','.')):null;
       // Μόνο σαφής περιγραφή έντασης βροχής στην ίδια εγγραφή σταθμού.
       const explicitRainLabel=/(?:^| )(?:ΠΟΛΥ ΙΣΧΥΡΗ|ΑΣΘΕΝΗΣ|ΜΕΤΡΙΑ|ΙΣΧΥΡΗ|ΡΑΓΔΑΙΑ|ΚΑΤΑΙΓΙΔΑ) ΒΡΟΧΗ(?: |$)/.test(text);
