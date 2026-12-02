@@ -8125,10 +8125,17 @@ function renderMeteoRainGaugeObservations(){
   const cities=typeof getRainGaugeStations==='function'?getRainGaugeStations():[];
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').toUpperCase().trim();
   const results=hits.map(hit=>{
-    const key=norm(hit.station);
+    // Υποστήριξη ονομασιών από διαφορετικές εκδόσεις του parser.
+    const rawName=hit && (hit.station ?? hit.name ?? hit.stationName ?? hit.city ?? hit.location);
+    const stationName=String(rawName ?? '').trim();
+    // Αν δεν υπάρχει όνομα σταθμού, δεν δημιουργούμε κάρτα «undefined».
+    if(!stationName) return null;
+    const key=norm(stationName);
     const meta=cities.find(c=>norm(c.name)===key||norm(c.name).includes(key)||key.includes(norm(c.name)))||{};
-    return {name:hit.station,rate:hit.rate,lat:meta.lat??null,lon:meta.lon??null,pe:meta.pe||'',rainingNow:true};
-  });
+    const rawRate=hit.rate ?? hit.intensity ?? hit.mmPerHour ?? null;
+    const parsedRate=rawRate===null||rawRate===''?null:Number(String(rawRate).replace(',','.'));
+    return {name:stationName,station:stationName,rate:Number.isFinite(parsedRate)?parsedRate:null,lat:meta.lat??null,lon:meta.lon??null,pe:meta.pe||'',rainingNow:true};
+  }).filter(Boolean);
   const numeric=results.map(x=>x.rate).filter(x=>Number.isFinite(x)&&x>0);
   const maxRate=numeric.length?Math.max(...numeric):null;
   const maxName=maxRate===null?'':(results.find(x=>x.rate===maxRate)||{}).name||'';
