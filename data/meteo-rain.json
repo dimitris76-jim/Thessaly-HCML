@@ -1,7 +1,12 @@
 {
-  "status": "unavailable",
-  "stations": [],
-  "fetchedAt": "2026-12-02T06:32:00Z",
+  "status": "rain",
+  "stations": [
+    {
+      "station": "ΑΓΙΑ",
+      "rate": 1.0
+    }
+  ],
+  "fetchedAt": "2026-12-02T06:46:27.281266+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
-  "message": "Αναμονή πρώτης επιτυχούς ανάκτησης από GitHub Actions"
+  "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
