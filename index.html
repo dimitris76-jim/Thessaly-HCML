@@ -3087,7 +3087,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
       <div>
         <span class="badge badge-live">meteo.gr · πραγματικές καταγραφές</span>
         <button type="button" onclick="typeof fetchRainGaugesThessaly==='function'&&fetchRainGaugesThessaly()">🔄 Ανανέωση</button>
-        <a class="link-btn" href="https://www.meteo.gr/israiningnow.cfm" target="_blank" rel="noopener">meteo Τώρα βρέχει ↗</a>
+        <a class="link-btn" href="https://www.meteo.gr/index.cfm/pdf/graphics/buttons/israiningnow.cfm" target="_blank" rel="noopener">meteo Τώρα βρέχει ↗</a>
         <a class="link-btn" href="https://www.meteo.gr/Gmap.cfm" target="_blank" rel="noopener">meteo σταθμοί ↗</a>
         <a class="link-btn" href="https://www.windy.com/-Rain-rain?rain,39.55,22.15,8" target="_blank" rel="noopener">Windy radar ↗</a>
         <a class="link-btn" href="https://www.emy.gr/" target="_blank" rel="noopener">ΕΜΥ ↗</a>
@@ -3113,7 +3113,7 @@ section.card[data-cat="seismic"]  { border-left-color: color-mix(in srgb, var(--
         <div>
           <span id="isRainingNowStamp" class="live-sub">Αναμονή…</span>
           <button type="button" onclick="fetchIsRainingNow()" style="margin-left:6px">🔄</button>
-          <a class="link-btn" href="https://www.meteo.gr/israiningnow.cfm" target="_blank" rel="noopener" style="margin-left:6px">Άνοιγμα ↗</a>
+          <a class="link-btn" href="https://www.meteo.gr/index.cfm/pdf/graphics/buttons/israiningnow.cfm" target="_blank" rel="noopener" style="margin-left:6px">Άνοιγμα ↗</a>
         </div>
       </div>
       <div id="isRainingNowStatus" class="live-value" style="font-size:16px;margin:2px 0">—</div>
@@ -7991,7 +7991,7 @@ async function fetchIsRainingNow(){
   const detailEl=document.getElementById('isRainingNowDetail');
   const stampEl=document.getElementById('isRainingNowStamp');
   const boxEl=document.getElementById('isRainingNowBox');
-  const sourceUrl='https://www.meteo.gr/israiningnow.cfm';
+  const sourceUrl='https://www.meteo.gr/index.cfm/pdf/graphics/buttons/israiningnow.cfm';
   if(typeof updateTopRainBanner==='function') updateTopRainBanner(null);
   if(statusEl){statusEl.textContent='Έλεγχος πραγματικών καταγραφών meteo.gr…';statusEl.style.color='#facc15';}
   const stationNames=['ΤΡΙΓΓΙΑ ΤΡΙΚΑΛΩΝ','ΝΕΟΧΩΡΙ ΤΡΙΚΑΛΩΝ','ΛΙΜΝΗ ΠΛΑΣΤΗΡΑ','ΜΑΚΡΙΝΙΤΣΑ','ΠΕΡΤΟΥΛΙ','ΚΑΛΑΜΠΑΚΑ','ΤΡΙΚΑΛΩΝ','ΚΑΡΔΙΤΣΑ','ΕΛΑΣΣΟΝΑ','ΦΑΡΣΑΛΑ','ΑΛΟΝΝΗΣΟΣ','ΣΚΙΑΘΟΣ','ΣΚΟΠΕΛΟΣ','ΜΟΥΖΑΚΙ','ΣΟΦΑΔΕΣ','ΤΥΡΝΑΒΟΣ','ΑΛΜΥΡΟΣ','ΛΑΡΙΣΑ','ΒΟΛΟΣ','ΤΡΙΚΑΛΑ','ΤΡΙΓΓΙΑ','ΠΑΛΑΜΑΣ','ΜΑΚΡΙΝΙΤΣΑ','ΠΗΛΙΟ','ΑΓΙΑ'];
