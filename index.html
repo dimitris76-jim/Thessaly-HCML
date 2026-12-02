@@ -7938,7 +7938,7 @@ async function fetchIsRainingNow(){
   const detailEl=document.getElementById('isRainingNowDetail');
   const stampEl=document.getElementById('isRainingNowStamp');
   const boxEl=document.getElementById('isRainingNowBox');
-  const sourceUrl='https://w2.meteo.gr/';
+  const sourceUrl='https://www.meteo.gr/israiningnow.cfm';
   if(typeof updateTopRainBanner==='function') updateTopRainBanner(null);
   if(statusEl) statusEl.textContent='Έλεγχος σελίδας παρατηρήσεων meteo.gr…';
   function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toUpperCase().trim();}
