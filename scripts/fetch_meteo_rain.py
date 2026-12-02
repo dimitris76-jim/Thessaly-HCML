@@ -79,12 +79,14 @@ def main():
             raise RuntimeError("Empty or unexpectedly short response")
         parser = PageText()
         parser.feed(html)
-        full_text = norm(" ".join(parser.parts))
+        raw_text = "".join(parser.parts)
+        full_text = norm(raw_text)
         if not re.search(r"ΤΩΡΑ\s+ΒΡΕΧΕΙ|ISRainingNow|ΕΝΤΑΣΗ\s+ΒΡΟΧΟΠΤΩΣΗΣ|ΡΥΘΜΟΣ\s+ΒΡΟΧΟΠΤΩΣΗΣ", full_text, re.I):
             raise RuntimeError("Response is not a recognized meteo.gr live-rain page")
 
         hits = {}
-        candidates = parser.rows + re.split(r"[\r\n]+", " ".join(parser.parts))
+        # Keep HTML block boundaries: never parse the whole page as one station row.
+        candidates = parser.rows + re.split(r"[\r\n]+", raw_text)
         for row in candidates:
             row_norm = norm(row)
             if not row_norm:
