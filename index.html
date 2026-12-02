@@ -8055,9 +8055,19 @@ function renderRainGaugeAlertUI(){
   const stations=typeof getRainGaugeStations==='function'?getRainGaugeStations():[];
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').toUpperCase().trim();
   const results=hits.map(hit=>{
-    const meta=stations.find(x=>norm(x.name)===norm(hit.name)||norm(x.name).includes(norm(hit.name))||norm(hit.name).includes(norm(x.name)));
-    return {name:hit.name,rate:hit.rate,lat:meta?meta.lat:null,lon:meta?meta.lon:null,pe:meta?meta.pe||'':''};
-  });
+    // fetchIsRainingNow stores the source label in hit.station (not hit.name).
+    const rawName=hit && (hit.station ?? hit.name ?? hit.stationName ?? hit.station_name ?? hit.city ?? hit.location);
+    const name=String(rawName ?? '').replace(/\s+/g,' ').trim();
+    if(!name || /^(undefined|null)$/i.test(name)) return null;
+    const key=norm(name);
+    const meta=stations.find(x=>{
+      const stationKey=norm(x.name);
+      return stationKey===key || stationKey.includes(key) || key.includes(stationKey);
+    }) || null;
+    const rawRate=hit.rate ?? hit.intensity ?? hit.mmPerHour ?? null;
+    const rate=rawRate===null||rawRate===''?null:Number(String(rawRate).replace(',','.'));
+    return {name,station:name,rate:Number.isFinite(rate)?rate:null,lat:meta?.lat??hit.lat??null,lon:meta?.lon??hit.lon??null,pe:meta?.pe??hit.pe??''};
+  }).filter(Boolean);
   const numeric=results.map(x=>x.rate).filter(x=>Number.isFinite(x)&&x>0);
   const maxRate=numeric.length?Math.max(...numeric):null;
   const maxName=maxRate===null?'':(results.find(x=>x.rate===maxRate)||{}).name||'';
