@@ -8181,23 +8181,27 @@ async function fetchRainGaugesThessaly(){
 function renderRainGaugeAlertUI(){
   const el=document.getElementById('rainGaugeAlertBox');
   if(!el) return;
-  const rg=liveWarnings.rainGauges;
-  const cities=(rg&&rg.cities)||[];
-  let maxR=0,maxName='',wetCount=0;
-  const wetNames=[];
-  cities.forEach(c=>{
-    if(c.error) return;
-    if(c.rate!=null&&c.rate>maxR){maxR=c.rate;maxName=c.name;}
-    if(c.rainingNow||(c.rate!=null&&c.rate>=0.05)){wetCount++;wetNames.push(c.name+(c.rate!=null?' '+Number(c.rate).toFixed(1)+' mm/h':''));}
-  });
-  if(maxR<0.05&&wetCount===0){el.style.display='none';el.innerHTML='';return;}
-  const L=rainRateLabel(maxR);
-  const simTag=(rg&&rg.simulated)?' · <b style="color:#facc15">ΠΡΟΣΟΜΟΙΩΣΗ</b>':'';
-  el.style.display='block';el.style.borderColor='rgba(250,204,21,0.5)';
-  const whereTxt=wetNames.slice(0,6).join(' · ')||(maxName||'Θεσσαλία');
-  el.innerHTML='<b style="color:#facc15">🌧️ ΕΚΤΙΜΗΣΗ ΜΟΝΤΕΛΟΥ</b> · '+L.text+simTag+'<br>'
-    +'<span style="color:#eef4ff">ΕΚΤΙΜΗΣΗ: <b>'+maxR.toFixed(1)+' mm/h</b> · ΣΗΜΕΙΑ: <b>'+whereTxt+'</b> · '+wetCount+'</span><br>'
-    +'<span class="live-sub">Πηγή: Open-Meteo — μοντέλο πρόγνωσης, όχι πραγματικές μετρήσεις σταθμών. Δεν τροφοδοτεί το επιχειρησιακό banner.</span>';
+  const state=window._meteoRainObservationState||{status:'unavailable',stations:[]};
+  const stations=Array.isArray(state.stations)?state.stations:[];
+  // Η ειδοποίηση αυτή τροφοδοτείται αποκλειστικά από τις πραγματικές
+  // εγγραφές meteo.gr — ποτέ από liveWarnings/Open-Meteo.
+  if(state.status!=='rain'||!stations.length){
+    el.style.display='none';
+    el.innerHTML='';
+    return;
+  }
+  const rates=stations.map(x=>Number(x.rate)).filter(x=>Number.isFinite(x)&&x>0);
+  const maxRate=rates.length?Math.max(...rates):null;
+  const strongest=maxRate!==null?rainRateLabel(maxRate):{text:'Επιβεβαιωμένη βροχή',color:'#38bdf8'};
+  const names=stations.map(x=>x.station+(Number.isFinite(Number(x.rate))&&Number(x.rate)>0?' '+Number(x.rate).toFixed(1)+' mm/h':''));
+  el.style.display='block';
+  el.style.borderColor=(strongest.color||'#38bdf8')+'99';
+  el.innerHTML='<b style="color:'+(strongest.color||'#38bdf8')+'">🌧️ ΠΡΑΓΜΑΤΙΚΗ ΚΑΤΑΓΡΑΦΗ meteo.gr</b>'
+    +' · '+strongest.text
+    +'<br><span style="color:#eef4ff">ΣΤΑΘΜΟΙ: <b>'+names.join(' · ')+'</b></span>'
+    +'<br><span class="live-sub">Πηγή: meteo.gr · πραγματικές καταγραφές σταθμών · '+stations.length+' σταθμοί'
+    +(maxRate!==null?' · μέγ. '+maxRate.toFixed(1)+' mm/h':' · χωρίς διαθέσιμη αριθμητική ένταση')
+    +'</span>';
 }
 
 window._lastRainNotifyKey = window._lastRainNotifyKey || null;
