@@ -8026,6 +8026,20 @@ async function fetchIsRainingNow(){
       }
       if(explicitRainLabel) hits.push({station,rate:null});
     });
+    // Η σελίδα «ΤΩΡΑ ΒΡΕΧΕΙ» αποδίδει τις εγγραφές ως απλό κείμενο:
+    // ΣΤΑΘΜΟΣ | ΩΡΑ | ΦΑΙΝΟΜΕΝΟ. Δεν είναι απαραίτητα <tr>/<li>.
+    // Διαβάζουμε και τις ορατές γραμμές ώστε να μη χάνουμε έγκυρες εγγραφές.
+    const visibleText=doc.body ? (doc.body.innerText || doc.body.textContent || '') : '';
+    const bodyLines=visibleText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    bodyLines.forEach(line=>{
+      const m=line.match(/^(.+?)\s*\|\s*(\d{1,2}:\d{2})\s*\|\s*(.+)$/);
+      if(!m) return;
+      const station=stationNames.find(name=>norm(m[1])===norm(name));
+      if(!station) return;
+      const phenomenon=norm(m[3]);
+      if(!/(ΨΙΧΑΛ|ΒΡΟΧ|ΥΕΤ|ΧΙΟΝΟΝΕΡΟ|ΧΙΟΝΙ)/.test(phenomenon)) return;
+      hits.push({station,rate:null,time:m[2],phenomenon:m[3].trim()});
+    });
     const unique=[...new Map(hits.map(x=>[x.station,x])).values()];
     const ops={status:document.getElementById('rainOpsStatus'),where:document.getElementById('rainOpsWhere'),duration:document.getElementById('rainOpsDuration'),next:document.getElementById('rainOpsNext'),stamp:document.getElementById('rainOpsStamp'),brief:document.getElementById('rainOpsBrief')};
     if(unique.length){
