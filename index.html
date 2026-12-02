@@ -7938,42 +7938,52 @@ async function fetchIsRainingNow(){
   const detailEl=document.getElementById('isRainingNowDetail');
   const stampEl=document.getElementById('isRainingNowStamp');
   const boxEl=document.getElementById('isRainingNowBox');
-  const sourceUrl='https://www.meteo.gr/israiningnow.cfm';
+  const sourceUrl='https://w2.meteo.gr/';
   if(typeof updateTopRainBanner==='function') updateTopRainBanner(null);
   if(statusEl) statusEl.textContent='Έλεγχος σελίδας παρατηρήσεων meteo.gr…';
   function norm(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toUpperCase().trim();}
-  const stations=['ΠΕΡΤΟΥΛΙ','ΤΡΙΓΓΙΑ ΤΡΙΚΑΛΩΝ','ΤΡΙΓΓΙΑ','ΤΡΙΚΑΛΑ','ΤΡΙΚΑΛΩΝ','ΚΑΛΑΜΠΑΚΑ','ΛΑΡΙΣΑ','ΚΑΡΔΙΤΣΑ','ΒΟΛΟΣ','ΕΛΑΣΣΟΝΑ','ΦΑΡΣΑΛΑ','ΑΛΜΥΡΟΣ','ΜΟΥΖΑΚΙ','ΣΟΦΑΔΕΣ','ΤΥΡΝΑΒΟΣ','ΑΓΙΑ','ΠΗΛΙΟ','ΣΚΙΑΘΟΣ','ΣΚΟΠΕΛΟΣ','ΑΛΟΝΝΗΣΟΣ','ΛΙΜΝΗ ΠΛΑΣΤΗΡΑ','ΝΕΟΧΩΡΙ ΤΡΙΚΑΛΩΝ','ΠΑΛΑΜΑΣ','ΜΑΚΡΙΝΙΤΣΑ'].map(norm);
+  const stations=['ΝΕΟΧΩΡΙ ΤΡΙΚΑΛΩΝ','ΤΡΙΓΓΙΑ ΤΡΙΚΑΛΩΝ','ΛΙΜΝΗ ΠΛΑΣΤΗΡΑ','ΠΕΡΤΟΥΛΙ','ΚΑΛΑΜΠΑΚΑ','ΚΑΡΔΙΤΣΑ','ΕΛΑΣΣΟΝΑ','ΦΑΡΣΑΛΑ','ΑΛΟΝΝΗΣΟΣ','ΜΑΚΡΙΝΙΤΣΑ','ΣΚΙΑΘΟΣ','ΣΚΟΠΕΛΟΣ','ΤΡΙΚΑΛΩΝ','ΤΡΙΚΑΛΑ','ΤΡΙΓΓΙΑ','ΛΑΡΙΣΑ','ΒΟΛΟΣ','ΑΛΜΥΡΟΣ','ΜΟΥΖΑΚΙ','ΣΟΦΑΔΕΣ','ΤΥΡΝΑΒΟΣ','ΑΓΙΑ','ΠΗΛΙΟ','ΠΑΛΑΜΑΣ'].map(norm);
   try{
-    const res=await fetchViaCorsProxies(sourceUrl,{minLength:80,timeoutMs:14000,cacheKey:'meteo-israiningnow'});
+    const res=await fetchViaCorsProxies(sourceUrl,{minLength:80,timeoutMs:14000});
     const html=res&&typeof res.text==='string'?res.text:'';
     if(html.length<80) throw new Error('Empty meteo.gr response');
     const doc=new DOMParser().parseFromString(html,'text/html');
-    const pageText=norm(doc.body?doc.body.textContent:html);
-    if(!/ΤΩΡΑ ΒΡΕΧΕΙ|ISRainingNow|ΕΝΤΑΣΗ ΒΡΟΧΟΠΤΩΣΗΣ|ΡΥΘΜΟΣ ΒΡΟΧΟΠΤΩΣΗΣ|MM\/HR|MM\/H/.test(pageText)) throw new Error('Unrecognized meteo.gr page');
-    const noRain=/ΔΕΝ ΥΠΑΡΧΟΥΝ ΚΑΤΑΓΡΑΦΕΣ ΣΤΑΘΜΩΝ ΠΟΥ ΔΕΙΧΝΟΥΝ ΒΡΟΧΗ/.test(pageText);
-    const rows=Array.from(doc.querySelectorAll('tr,li,article,[class*="station" i],[id*="station" i]'));
+    const rawText=doc.body?(doc.body.innerText||doc.body.textContent||''):html;
+    const pageText=norm(rawText);
+    const marker=pageText.indexOf('ΤΩΡΑ ΒΡΕΧΕΙ');
+    if(marker<0) throw new Error('Δεν βρέθηκε η ενότητα ΤΩΡΑ ΒΡΕΧΕΙ στη ζωντανή σελίδα meteo.gr');
+    const lines=String(rawText).split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+    const markerLine=lines.findIndex(x=>norm(x).includes('ΤΩΡΑ ΒΡΕΧΕΙ'));
+    if(markerLine<0) throw new Error('Δεν αναγνωρίστηκε η λίστα ζωντανών φαινομένων');
+    const stopWords=['Ο ΚΑΙΡΟΣ ΣΤΗΝ ΕΥΡΩΠΗ ΤΩΡΑ','Ο ΚΑΙΡΟΣ ΣΤΟΝ ΚΟΣΜΟ ΤΩΡΑ','ΕΝΗΜΕΡΩΣΗ','ΧΑΡΤΕΣ ΠΡΟΓΝΩΣΗΣ'];
+    const rainLines=[];
+    for(let i=markerLine+1;i<lines.length;i++){
+      const n=norm(lines[i]);
+      if(stopWords.some(w=>n===w)) break;
+      rainLines.push(lines[i]);
+    }
+    const phenomenonRe=/ΑΣΘΕΝΗΣ ΒΡΟΧΗ|ΙΣΧΥΡΗ ΒΡΟΧΗ|ΒΡΟΧΗ|ΨΙΧΑΛΕΣ|ΚΑΤΑΙΓΙΔΑ|ΧΙΟΝΟΝΕΡΟ|ΧΙΟΝΙ/;
     const hits=[],seen=new Set();
-    rows.forEach(node=>{
-      const t=norm(node.textContent||'');
-      if(!t||t.length>700) return;
-      const station=stations.find(n=>t.includes(n));
-      if(!station) return;
-      const m=t.match(/(\d+(?:[.,]\d+)?)\s*MM\s*\/\s*H(?:R)?/);
-      const hasRain=/ΒΡΟΧΗ|ΒΡΟΧΗΣ|ΒΡΕΧΕΙ|ΥΕΤΟΣ|RAIN/.test(t);
-      if(!m&&!hasRain) return;
-      const rate=m?Number(m[1].replace(',','.')):null;
-      const key=station+'|'+String(rate);
-      if(seen.has(key)) return;
-      seen.add(key); hits.push({name:station,rate:rate});
-    });
+    for(let i=0;i<rainLines.length;i++){
+      const chunk=norm(rainLines.slice(i,Math.min(rainLines.length,i+3)).join(' '));
+      const station=stations.find(n=>chunk.includes(n));
+      if(!station) continue;
+      const phenomenon=(chunk.match(phenomenonRe)||[])[0]||'';
+      if(!phenomenon) continue;
+      const key=station+'|'+phenomenon;
+      if(seen.has(key)) continue;
+      seen.add(key);
+      hits.push({name:station,rate:null,phenomenon:phenomenon});
+    }
+    const noRain=hits.length===0;
     if(hits.length){
-      window._meteoRainObservationState={status:'rain',stations:hits.map(x=>({station:x.name,rate:x.rate})),updatedAt:Date.now()};
+      window._meteoRainObservationState={status:'rain',stations:hits.map(x=>({station:x.name,rate:x.rate,phenomenon:x.phenomenon||''})),updatedAt:Date.now()};
 
       hits.sort((x,y)=>(y.rate||0)-(x.rate||0));
       const rates=hits.map(x=>x.rate).filter(Number.isFinite);
       const maxRate=rates.length?Math.max(...rates):0;
       const L=rainRateLabel(maxRate);
-      const names=hits.map(x=>x.name+(x.rate!=null?' '+x.rate.toFixed(1)+' mm/h':' · καταγραφή υετού'));
+      const names=hits.map(x=>x.name+(x.phenomenon?' · '+x.phenomenon.toLowerCase():(x.rate!=null?' '+x.rate.toFixed(1)+' mm/h':' · καταγραφή υετού')));
       if(statusEl){statusEl.textContent='ΠΑΡΑΤΗΡΗΣΗ — ένδειξη υετού σε '+hits.length+' εγγραφές σταθμών Θεσσαλίας'+(maxRate>0?' · μέγ. καταγεγραμμένη ένδειξη '+maxRate.toFixed(1)+' mm/h':'');statusEl.style.color=L.color||'#38bdf8';}
       if(detailEl) detailEl.innerHTML='<b>Εγγραφές σταθμών meteo.gr:</b> '+names.slice(0,8).join(' · ')+' · <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Πηγή ↗</a>';
       if(boxEl){boxEl.style.borderColor=(L.color||'#38bdf8')+'99';boxEl.style.background=maxRate>=10?'rgba(40,16,8,0.92)':'rgba(8,24,48,0.9)';}
@@ -7992,12 +8002,12 @@ async function fetchIsRainingNow(){
       window._meteoRainObservationState={status:'dry',stations:[],updatedAt:Date.now()};
 
       if(statusEl){statusEl.textContent='ΟΧΙ — το meteo.gr δεν εμφανίζει σταθμούς με βροχή';statusEl.style.color='#4ade80';}
-      if(detailEl) detailEl.innerHTML='Η σελίδα meteo.gr αναφέρει ότι δεν υπάρχουν καταγραφές σταθμών που δείχνουν βροχή κατά τον έλεγχο. Αυτό δεν τεκμηριώνει απουσία βροχής σε όλη τη Θεσσαλία. <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Έλεγχος πηγής ↗</a>';
+      if(detailEl) detailEl.innerHTML='Στη ζωντανή λίστα «ΤΩΡΑ ΒΡΕΧΕΙ» του meteo.gr δεν εντοπίστηκαν σταθμοί της Θεσσαλίας με αναφερόμενο υετό κατά τον έλεγχο. Αυτό δεν τεκμηριώνει απουσία βροχής σε μη καλυπτόμενες περιοχές ή σταθμούς. <a class="link-btn" style="display:inline" href="'+sourceUrl+'" target="_blank" rel="noopener">Έλεγχος πηγής ↗</a>';
       if(boxEl){boxEl.style.borderColor='rgba(34,197,94,0.4)';boxEl.style.background='rgba(8,28,18,0.85)';}
       window._isRainingNow=false;
       const os=document.getElementById('rainOpsStatus'), ow=document.getElementById('rainOpsWhere'), od=document.getElementById('rainOpsDuration'), on=document.getElementById('rainOpsNext'), ot=document.getElementById('rainOpsStamp'), ob=document.getElementById('rainOpsBrief');
       if(os){os.textContent='ΧΩΡΙΣ ΕΝΔΕΙΞΗ — δεν εμφανίζονται σταθμοί με βροχή';os.style.color='#4ade80';}
-      if(ow) ow.textContent='Δεν εμφανίζεται καταγραφή βροχής στη σελίδα meteo.gr κατά τον έλεγχο. Αυτό δεν αποκλείει βροχή σε μη καλυπτόμενες περιοχές ή σταθμούς.';
+      if(ow) ow.textContent='Δεν εμφανίζεται σταθμός της Θεσσαλίας στη ζωντανή λίστα φαινομένων του meteo.gr κατά τον έλεγχο. Αυτό δεν αποκλείει βροχή σε μη καλυπτόμενες περιοχές ή σταθμούς.';
       if(od) od.textContent='Δεν παρέχεται εκτίμηση διάρκειας από την πηγή πραγματικών καταγραφών.';
       if(on) on.textContent='Πηγή: meteo.gr · '+sourceUrl;
       if(ot) ot.textContent='Έλεγχος meteo.gr · '+new Date().toLocaleTimeString('el-GR');
@@ -8030,8 +8040,7 @@ async function fetchIsRainingNow(){
   if(typeof renderRainGaugeAlertUI==='function') renderRainGaugeAlertUI();
 }
 async function fetchRainGaugesThessaly(){
-  // Η ενότητα LIVE εμφανίζει μόνο πραγματικές καταγραφές σταθμών meteo.gr.
-  await fetchIsRainingNow();
+  // Η ανάκτηση γίνεται από fetchIsRainingNow στο κύριο refresh. Εδώ ενημερώνεται μόνο η απεικόνιση.
   renderRainGaugeAlertUI();
 }
 
@@ -8429,7 +8438,7 @@ function startFastLiveRefresh(){
     for(let i=0;i<entries.length;i++){
       if(entries[i].isIntersecting){
         initRgMap();
-        if(typeof fetchRainGaugesThessaly === 'function') fetchRainGaugesThessaly();
+        if(typeof fetchIsRainingNow === 'function') fetchIsRainingNow();
         obs.disconnect();
         break;
       }
