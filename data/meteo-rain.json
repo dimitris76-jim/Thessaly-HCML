@@ -1,0 +1,7 @@
+{
+  "status": "unavailable",
+  "stations": [],
+  "fetchedAt": "2026-12-02T06:32:00Z",
+  "source": "https://www.meteo.gr/israiningnow.cfm",
+  "message": "Αναμονή πρώτης επιτυχούς ανάκτησης από GitHub Actions"
+}
