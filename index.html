@@ -9614,24 +9614,24 @@ function _updatePhenomenaTickerNow(){
     const where = gCrit.slice(0,6).map(p=>p.name).join(', ');
     const detail = gCrit.slice(0,4).map(p=>`${p.name} ${Number(p.q).toFixed(0)} m³/s`).join(', ');
     concerns.push('GloFAS πλημμύρα ΣΗΜΕΡΑ (' + where + ')');
-    msgs.push(`🔴 ALERT GloFAS · ΑΦΟΡΑ: Πλημμύρα (υπέρβαση ορίου) · ΠΟΥ: ${where} · ΤΙ: σήμερα ≥ ${t3} m³/s · ${detail} · HCMR/EFAS/112`);
+    msgs.push(`🔴 ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ GloFAS · ΑΦΟΡΑ: Πλημμύρα (υπέρβαση ορίου) · ΠΟΥ: ${where} · ΤΙ: σήμερα ≥ ${t3} m³/s · ${detail} · HCMR/EFAS/112`);
   } else if(gCritF.length > 0){
     severity = Math.max(severity, 4);
     const where = gCritF.slice(0,6).map(p=>p.name).join(', ');
     const detail = gCritF.slice(0,3).map(p=>`${p.name} ~${Number(p.q).toFixed(0)} (${(p.day||'').slice(5)})`).join(', ');
     concerns.push('GloFAS πλημμύρα 5ημ. (' + where + ')');
-    msgs.push(`🔴 ALERT ECMWF/GloFAS · ΑΦΟΡΑ: Πρόγνωση πλημμύρας · ΠΟΥ: ${where} · ΤΙ: αιχμή 5ημ. (ensemble) ≥ ${t3} m³/s · ${detail} · προετοιμασία`);
+    msgs.push(`🔴 ΜΟΝΤΕΛΙΚΗ ΠΡΟΓΝΩΣΗ ECMWF/GloFAS · ΑΦΟΡΑ: Πρόγνωση πλημμύρας · ΠΟΥ: ${where} · ΤΙ: αιχμή 5ημ. (ensemble) ≥ ${t3} m³/s · ${detail} · προετοιμασία`);
   } else if(gWarn.length > 0){
     severity = Math.max(severity, 3);
     const where = gWarn.slice(0,6).map(p=>p.name).join(', ');
     const detail = gWarn.slice(0,4).map(p=>`${p.name} ${Number(p.q).toFixed(0)} m³/s`).join(', ');
     concerns.push('GloFAS αυξημένες παροχές (' + where + ')');
-    msgs.push(`🟠 ALERT GloFAS · ΑΦΟΡΑ: Αυξημένες παροχές ποταμών · ΠΟΥ: ${where} · ΤΙ: σήμερα ≥ ${t2} m³/s · ${detail}`);
+    msgs.push(`🟠 ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ GloFAS · ΑΦΟΡΑ: Αυξημένες παροχές ποταμών · ΠΟΥ: ${where} · ΤΙ: σήμερα ≥ ${t2} m³/s · ${detail}`);
   } else if(gWarnF.length > 0){
     severity = Math.max(severity, 3);
     const where = gWarnF.slice(0,6).map(p=>p.name).join(', ');
     concerns.push('GloFAS επαγρύπνηση 5ημ. (' + where + ')');
-    msgs.push(`🟠 ALERT ECMWF/GloFAS · ΑΦΟΡΑ: Πρόγνωση αυξημένων παροχών · ΠΟΥ: ${where} · ΤΙ: αιχμή 5ημ. (ensemble) ≥ ${t2} m³/s`);
+    msgs.push(`🟠 ΜΟΝΤΕΛΙΚΗ ΠΡΟΓΝΩΣΗ ECMWF/GloFAS · ΑΦΟΡΑ: Πρόγνωση αυξημένων παροχών · ΠΟΥ: ${where} · ΤΙ: αιχμή 5ημ. (ensemble) ≥ ${t2} m³/s`);
   } else if(floodEff >= 4 || maxQ >= t3){
     severity = Math.max(severity, 4);
     concerns.push('Πλημμυρικός κίνδυνος Θεσσαλίας');
@@ -9657,11 +9657,11 @@ function _updatePhenomenaTickerNow(){
       if(gCrit.length || gWarn.length || gCritF.length || maxQ >= t2){
         severity = Math.max(severity, 4);
         concerns.push('Υετός + GloFAS (' + names + ')');
-        msgs.push(`🔴 ALERT · ΑΦΟΡΑ: Συνδυασμός έντονου υετού + παροχών · ΠΟΥ: ${names} · ΤΙ: ${detail} · παροχές ποταμών αυξημένες · HCMR/112`);
+        msgs.push(`🔴 ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ · ΑΦΟΡΑ: Συνδυασμός μοντελικού υετού + μοντελικών παροχών · ΠΟΥ: ${names} · ΤΙ: ${detail} · παροχές ποταμών αυξημένες · HCMR/112`);
       } else {
         severity = Math.max(severity, 3);
         concerns.push('Έντονος υετός (' + names + ')');
-        msgs.push(`🟠 ALERT · ΑΦΟΡΑ: Έντονος υετός · ΠΟΥ: ${names} · ΤΙ: ${detail} · παρακολούθηση GloFAS/απορροής`);
+        msgs.push(`🟠 ΜΟΝΤΕΛΙΚΟ ΣΗΜΑ · ΑΦΟΡΑ: Μοντελική εκτίμηση έντονου υετού · ΠΟΥ: ${names} · ΤΙ: ${detail} · παρακολούθηση GloFAS/απορροής`);
       }
     } else if(moderate.length){
       severity = Math.max(severity, Math.max(severity, 2));
