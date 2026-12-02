@@ -8125,16 +8125,15 @@ function renderMeteoRainGaugeObservations(){
   const cities=typeof getRainGaugeStations==='function'?getRainGaugeStations():[];
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').toUpperCase().trim();
   const results=hits.map(hit=>{
-    // Υποστήριξη ονομασιών από διαφορετικές εκδόσεις του parser.
-    const rawName=hit && (hit.station ?? hit.name ?? hit.stationName ?? hit.city ?? hit.location);
-    const stationName=String(rawName ?? '').trim();
-    // Αν δεν υπάρχει όνομα σταθμού, δεν δημιουργούμε κάρτα «undefined».
-    if(!stationName) return null;
+    // Κανονικοποίηση όλων των γνωστών σχημάτων εγγραφής meteo.gr.
+    const rawName=hit && (hit.station ?? hit.name ?? hit.stationName ?? hit.station_name ?? hit.city ?? hit.location ?? hit.title);
+    const stationName=String(rawName ?? '').replace(/\s+/g,' ').trim();
+    if(!stationName || stationName.toLowerCase()==='undefined' || stationName.toLowerCase()==='null') return null;
     const key=norm(stationName);
     const meta=cities.find(c=>norm(c.name)===key||norm(c.name).includes(key)||key.includes(norm(c.name)))||{};
-    const rawRate=hit.rate ?? hit.intensity ?? hit.mmPerHour ?? null;
+    const rawRate=hit.rate ?? hit.intensity ?? hit.mmPerHour ?? hit.mm_h ?? null;
     const parsedRate=rawRate===null||rawRate===''?null:Number(String(rawRate).replace(',','.'));
-    return {name:stationName,station:stationName,rate:Number.isFinite(parsedRate)?parsedRate:null,lat:meta.lat??null,lon:meta.lon??null,pe:meta.pe||'',rainingNow:true};
+    return {...hit,name:stationName,station:stationName,rate:Number.isFinite(parsedRate)?parsedRate:null,lat:meta.lat??hit.lat??null,lon:meta.lon??hit.lon??null,pe:meta.pe||hit.pe||'',rainingNow:true};
   }).filter(Boolean);
   const numeric=results.map(x=>x.rate).filter(x=>Number.isFinite(x)&&x>0);
   const maxRate=numeric.length?Math.max(...numeric):null;
@@ -8197,10 +8196,12 @@ function renderRainGaugeAlertUI(){
     el.innerHTML='';
     return;
   }
-  const rates=stations.map(x=>Number(x.rate)).filter(x=>Number.isFinite(x)&&x>0);
+  const getStationLabel=x=>String(x?.station??x?.name??x?.stationName??x?.city??x?.location??'').trim();
+  const validStations=stations.filter(x=>getStationLabel(x));
+  const rates=validStations.map(x=>Number(x.rate)).filter(x=>Number.isFinite(x)&&x>0);
   const maxRate=rates.length?Math.max(...rates):null;
   const strongest=maxRate!==null?rainRateLabel(maxRate):{text:'Επιβεβαιωμένη βροχή',color:'#38bdf8'};
-  const names=stations.map(x=>x.station+(Number.isFinite(Number(x.rate))&&Number(x.rate)>0?' '+Number(x.rate).toFixed(1)+' mm/h':''));
+  const names=validStations.map(x=>getStationLabel(x)+(Number.isFinite(Number(x.rate))&&Number(x.rate)>0?' '+Number(x.rate).toFixed(1)+' mm/h':''));
   el.style.display='block';
   el.style.borderColor=(strongest.color||'#38bdf8')+'99';
   el.innerHTML='<b style="color:'+(strongest.color||'#38bdf8')+'">🌧️ ΠΡΑΓΜΑΤΙΚΗ ΚΑΤΑΓΡΑΦΗ meteo.gr</b>'
