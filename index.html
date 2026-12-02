@@ -937,7 +937,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
 
   <section class="card" id="dailyFloodBriefSection" data-cat="flood" style="margin-bottom:14px;border-color:rgba(56,189,248,0.4)">
     <div class="refresh-row" style="margin-bottom:8px">
-      <h2 style="margin:0;font-size:16px">🌊 Καθημερινός έλεγχος πλημμυρικού κινδύνου</h2>
+      <h2 style="margin:0;font-size:16px">🌊 Καθημερινή μοντελική ένδειξη πλημμυρικού κινδύνου (GloFAS)</h2>
       <div>
         <span id="dailyFloodBriefStamp" class="live-sub">Αναμονή δεδομένων…</span>
         <button type="button" onclick="typeof fetchFlood==='function'&&fetchFlood()">🔄 Ανανέωση</button>
@@ -956,7 +956,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
   <!-- Ενδείξεις παρακολούθησης πλημμύρας — παρατηρήσεις και μοντέλα με σαφή προέλευση -->
   <section class="card" id="floodWarningSection" data-cat="flood" style="margin-bottom:14px;border-color:rgba(239,68,68,0.4)">
     <div class="refresh-row" style="margin-bottom:8px">
-      <h2 style="margin:0;font-size:16px">🌊 Ενδείξεις παρακολούθησης πλημμύρας</h2>
+      <h2 style="margin:0;font-size:16px">🌊 Μοντελικά σήματα πλημμύρας — GloFAS / ECMWF</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <span id="floodWarningStamp" class="live-sub">Αναμονή…</span>
         <button type="button" onclick="typeof evaluateFloodWarnings==='function'&&evaluateFloodWarnings(true)">🔍 Έλεγχος τώρα</button>
@@ -970,7 +970,7 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
     </div>
     <div id="floodWarningLevel" style="font-size:20px;font-weight:800;margin:4px 0 10px;letter-spacing:-0.02em">Αναμονή ενδεικτικών δεδομένων…</div>
     <div id="floodWarningBody" class="note" style="line-height:1.55;margin-bottom:10px">
-      Οι ενδείξεις συνδυάζουν παρατηρούμενη στάθμη HCMR, όπου υπάρχει διαθέσιμη χρονοσημασμένη τιμή, με ενδεικτικά όρια και συμπληρωματικά μοντελικά δεδομένα GloFAS. Δεν αποτελούν επίσημες προειδοποιήσεις. Η παροχή από Q–h είναι εκτίμηση και όχι μέτρηση. Διασταύρωση με 112 / Πολιτική Προστασία / ΕΜΥ.
+      Η αυτόματη αξιολόγηση αυτού του πίνακα βασίζεται σε μοντελικά δεδομένα GloFAS/ECMWF και σε μοντελικές εκτιμήσεις υετού. Δεν εισάγονται αυτόματα μετρήσεις στάθμης HCMR ή AGENSO. Οι πραγματικές στάθμες ελέγχονται στις επίσημες πηγές ή μέσω εξουσιοδοτημένων αρχείων CSV. Τα σήματα μοντέλων δεν είναι μετρήσεις ούτε επίσημες προειδοποιήσεις. Η παροχή από Q–h είναι εκτίμηση και όχι άμεση μέτρηση.
     </div>
     <div id="floodWarningList" style="display:grid;gap:8px"></div>
     <div class="note" style="margin-top:10px;font-size:11px;opacity:.85">
@@ -1181,9 +1181,9 @@ section.card[data-cat="ops"]      { border-left-color: color-mix(in srgb, var(--
       <h2 class="collapse-toggle" style="margin:0" onclick="toggleCollapse(this)" title="Άνοιγμα / κλείσιμο">🛰️ Δείκτες που πρέπει να παρακολουθούνται <span class="collapse-hint">ΑΝΟΙΓΜΑ</span><span class="chev">▼</span></h2>
       <div>
         <span id="lastUpdate">Δεν έχει γίνει ανανέωση</span>
-        <span id="fastLiveStamp" class="live-sub" style="margin-left:8px">Γρήγορο live (στάθμη/AQI/βροχή): —</span>
+        <span id="fastLiveStamp" class="live-sub" style="margin-left:8px">Γρήγορη ανανέωση (GloFAS μοντέλο / AQI / βροχή): —</span>
         <button type="button" onclick="refreshLiveData()">🔄 Ανανέωση όλα</button>
-        <button type="button" id="btnFastLive" onclick="runFastLiveFromButton()" title="Ανανέωση στάθμης GloFAS · AQI · βροχομέτρων · Τώρα βρέχει">⚡ Στάθμη·AQI·Βροχή</button>
+        <button type="button" id="btnFastLive" onclick="runFastLiveFromButton()" title="Ανανέωση μοντέλου GloFAS · AQI · βροχομέτρων · Τώρα βρέχει">⚡ GloFAS·AQI·Βροχή</button>
       </div>
     </div>
     <div class="collapse-body">
@@ -5616,8 +5616,9 @@ const floodPoints = {
 let lastFloodForecast = {}; // n -> {max5d, max5dDay, vals}
 
 async function fetchFlood(){
-  // Never retain previous model values when a new point fetch fails.
+  // Never retain previous model values or forecast peaks when a new point fetch fails.
   lastFloodValues = {};
+  lastFloodForecast = {};
   lastFloodTrends = {};
   const body = document.getElementById('glofasTable');
   let rows='', total=0, count=0, cacheUsed=0;
@@ -6223,15 +6224,15 @@ window.refreshReliabilityPanel = async function(){
   // Overall
   const badge = document.getElementById('relOverallBadge');
   if(badge){
-    if(ping.ok && nSt && age!=null && age<=90){
-      badge.textContent = 'Καλή (live HCMR)';
+    if(nSt && age!=null && age<=90){
+      badge.textContent = 'LIVE HCMR — χειροκίνητα/εισαγόμενα δεδομένα';
       badge.className = 'rel-badge ok';
-    } else if(nSt || cache){
-      badge.textContent = 'Μέτρια (cache / μερικά)';
+    } else if(nSt && age!=null){
+      badge.textContent = 'ΠΑΛΑΙΕΣ / ΜΗ ΕΠΙΚΑΙΡΕΣ ΕΓΓΡΑΦΕΣ';
       badge.className = 'rel-badge warn';
     } else {
-      badge.textContent = 'Χαμηλή — ρύθμισε Worker';
-      badge.className = 'rel-badge bad';
+      badge.textContent = 'ΕΞΩΤΕΡΙΚΗ ΠΗΓΗ — χωρίς αυτόματη ανάκτηση';
+      badge.className = 'rel-badge stale';
     }
   }
   updateHcmrAgeBadge();
