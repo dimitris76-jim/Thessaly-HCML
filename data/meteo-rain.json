@@ -1,16 +1,7 @@
 {
-  "status": "rain",
-  "stations": [
-    {
-      "station": "ΤΡΙΚΑΛΑ",
-      "rate": 2.8
-    },
-    {
-      "station": "ΠΗΛΙΟ",
-      "rate": 1.6
-    }
-  ],
-  "fetchedAt": "2026-12-08T08:30:54.115281+00:00",
+  "status": "unavailable",
+  "stations": [],
+  "fetchedAt": "2026-12-08T20:49:00.510841+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
-  "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
+  "message": "Η σελίδα meteo.gr φορτώθηκε, αλλά δεν αναγνωρίστηκαν εγγραφές σταθμών"
 }
