@@ -1,7 +1,7 @@
 {
   "status": "unavailable",
   "stations": [],
-  "fetchedAt": "2026-12-11T01:41:31.519874+00:00",
+  "fetchedAt": "2026-12-11T17:11:31.983415+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Η σελίδα meteo.gr φορτώθηκε, αλλά δεν αναγνωρίστηκαν εγγραφές σταθμών"
 }
