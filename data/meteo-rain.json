@@ -1,24 +1,7 @@
 {
-  "status": "rain",
-  "stations": [
-    {
-      "station": "ΛΑΡΙΣΑ",
-      "rate": 0.8
-    },
-    {
-      "station": "ΚΑΡΔΙΤΣΑ",
-      "rate": 0.8
-    },
-    {
-      "station": "ΕΛΑΣΣΟΝΑ",
-      "rate": 0.8
-    },
-    {
-      "station": "ΑΓΙΑ",
-      "rate": 0.8
-    }
-  ],
-  "fetchedAt": "2026-12-12T08:47:52.271973+00:00",
+  "status": "unavailable",
+  "stations": [],
+  "fetchedAt": "2026-12-13T00:40:07.041550+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
-  "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
+  "message": "Η σελίδα meteo.gr φορτώθηκε, αλλά δεν αναγνωρίστηκαν εγγραφές σταθμών"
 }
