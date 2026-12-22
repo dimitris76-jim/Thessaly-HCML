@@ -2,23 +2,11 @@
   "status": "rain",
   "stations": [
     {
-      "station": "ΤΡΙΚΑΛΑ",
-      "rate": 6.8
-    },
-    {
-      "station": "ΚΑΛΑΜΠΑΚΑ",
-      "rate": 6.8
-    },
-    {
-      "station": "ΚΑΡΔΙΤΣΑ",
-      "rate": 6.8
-    },
-    {
-      "station": "ΜΟΥΖΑΚΙ",
-      "rate": 6.8
+      "station": "ΣΚΟΠΕΛΟΣ",
+      "rate": 1.4
     }
   ],
-  "fetchedAt": "2026-12-21T23:37:44.179408+00:00",
+  "fetchedAt": "2026-12-22T04:15:41.670428+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
