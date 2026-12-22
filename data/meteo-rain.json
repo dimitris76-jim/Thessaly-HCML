@@ -2,11 +2,15 @@
   "status": "rain",
   "stations": [
     {
-      "station": "ΣΚΟΠΕΛΟΣ",
-      "rate": 1.4
+      "station": "ΠΕΡΤΟΥΛΙ",
+      "rate": 8.4
+    },
+    {
+      "station": "ΚΑΡΔΙΤΣΑ",
+      "rate": 8.4
     }
   ],
-  "fetchedAt": "2026-12-22T04:15:41.670428+00:00",
+  "fetchedAt": "2026-12-22T11:49:18.927921+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
