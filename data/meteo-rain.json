@@ -2,11 +2,23 @@
   "status": "rain",
   "stations": [
     {
-      "station": "ΑΓΙΑ",
-      "rate": 8.4
+      "station": "ΠΕΡΤΟΥΛΙ",
+      "rate": 0.8
+    },
+    {
+      "station": "ΤΡΙΚΑΛΑ",
+      "rate": 0.8
+    },
+    {
+      "station": "ΛΑΡΙΣΑ",
+      "rate": 0.8
+    },
+    {
+      "station": "ΚΑΡΔΙΤΣΑ",
+      "rate": 0.8
     }
   ],
-  "fetchedAt": "2026-12-23T03:36:36.629602+00:00",
+  "fetchedAt": "2026-12-23T10:55:28.477560+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
