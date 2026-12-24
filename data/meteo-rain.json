@@ -2,23 +2,15 @@
   "status": "rain",
   "stations": [
     {
-      "station": "ΚΑΡΔΙΤΣΑ",
-      "rate": 2.0
-    },
-    {
       "station": "ΣΚΙΑΘΟΣ",
-      "rate": 2.0
+      "rate": 0.8
     },
     {
       "station": "ΣΚΟΠΕΛΟΣ",
-      "rate": 2.0
-    },
-    {
-      "station": "ΑΛΟΝΝΗΣΟΣ",
-      "rate": 2.0
+      "rate": 0.8
     }
   ],
-  "fetchedAt": "2026-12-24T09:37:38.928929+00:00",
+  "fetchedAt": "2026-12-24T16:51:39.625178+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
