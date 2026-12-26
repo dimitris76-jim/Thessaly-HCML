@@ -3,42 +3,26 @@
   "stations": [
     {
       "station": "ΑΓΙΑ",
-      "rate": 20.6
-    },
-    {
-      "station": "ΠΑΛΑΜΑΣ",
-      "rate": 20.6
-    },
-    {
-      "station": "ΛΑΡΙΣΑ",
-      "rate": 1.0
+      "rate": 1.4
     },
     {
       "station": "ΚΑΡΔΙΤΣΑ",
-      "rate": 1.0
+      "rate": 0.8
     },
     {
       "station": "ΒΟΛΟΣ",
-      "rate": 1.0
-    },
-    {
-      "station": "ΦΑΡΣΑΛΑ",
-      "rate": 1.0
+      "rate": 0.8
     },
     {
       "station": "ΠΗΛΙΟ",
-      "rate": 1.0
-    },
-    {
-      "station": "ΣΚΙΑΘΟΣ",
-      "rate": 1.0
+      "rate": 0.8
     },
     {
       "station": "ΜΑΚΡΙΝΙΤΣΑ",
-      "rate": 1.0
+      "rate": 0.8
     }
   ],
-  "fetchedAt": "2026-12-26T07:45:42.710016+00:00",
+  "fetchedAt": "2026-12-26T14:28:59.996721+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
