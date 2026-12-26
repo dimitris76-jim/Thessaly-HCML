@@ -2,27 +2,19 @@
   "status": "rain",
   "stations": [
     {
-      "station": "ΑΓΙΑ",
-      "rate": 1.4
-    },
-    {
       "station": "ΚΑΡΔΙΤΣΑ",
-      "rate": 0.8
-    },
-    {
-      "station": "ΒΟΛΟΣ",
-      "rate": 0.8
+      "rate": 2.0
     },
     {
       "station": "ΠΗΛΙΟ",
-      "rate": 0.8
+      "rate": 2.0
     },
     {
       "station": "ΜΑΚΡΙΝΙΤΣΑ",
-      "rate": 0.8
+      "rate": 2.0
     }
   ],
-  "fetchedAt": "2026-12-26T14:28:59.996721+00:00",
+  "fetchedAt": "2026-12-26T19:03:41.609399+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
