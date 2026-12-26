@@ -2,31 +2,55 @@
   "status": "rain",
   "stations": [
     {
-      "station": "ΠΑΛΑΜΑΣ",
-      "rate": 3.4
+      "station": "ΤΡΙΚΑΛΑ",
+      "rate": 11.4
     },
     {
-      "station": "ΕΛΑΣΣΟΝΑ",
-      "rate": 1.4
+      "station": "ΛΑΡΙΣΑ",
+      "rate": 11.4
+    },
+    {
+      "station": "ΚΑΡΔΙΤΣΑ",
+      "rate": 11.4
+    },
+    {
+      "station": "ΒΟΛΟΣ",
+      "rate": 11.4
+    },
+    {
+      "station": "ΦΑΡΣΑΛΑ",
+      "rate": 11.4
+    },
+    {
+      "station": "ΜΟΥΖΑΚΙ",
+      "rate": 11.4
     },
     {
       "station": "ΠΗΛΙΟ",
-      "rate": 1.4
+      "rate": 11.4
     },
     {
       "station": "ΣΚΙΑΘΟΣ",
-      "rate": 1.4
+      "rate": 11.4
     },
     {
       "station": "ΣΚΟΠΕΛΟΣ",
-      "rate": 1.4
+      "rate": 11.4
     },
     {
-      "station": "ΤΡΙΚΑΛΑ",
-      "rate": 0.8
+      "station": "ΜΑΚΡΙΝΙΤΣΑ",
+      "rate": 11.4
+    },
+    {
+      "station": "ΑΓΙΑ",
+      "rate": 2.8
+    },
+    {
+      "station": "ΠΑΛΑΜΑΣ",
+      "rate": 2.8
     }
   ],
-  "fetchedAt": "2026-12-25T21:22:35.705864+00:00",
+  "fetchedAt": "2026-12-26T01:28:38.832176+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
