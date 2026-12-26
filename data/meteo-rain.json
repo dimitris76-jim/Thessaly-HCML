@@ -3,18 +3,18 @@
   "stations": [
     {
       "station": "ΚΑΡΔΙΤΣΑ",
-      "rate": 2.0
+      "rate": 3.6
     },
     {
       "station": "ΠΗΛΙΟ",
-      "rate": 2.0
+      "rate": 3.6
     },
     {
       "station": "ΜΑΚΡΙΝΙΤΣΑ",
-      "rate": 2.0
+      "rate": 3.6
     }
   ],
-  "fetchedAt": "2026-12-26T19:03:41.609399+00:00",
+  "fetchedAt": "2026-12-26T22:45:19.673757+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
