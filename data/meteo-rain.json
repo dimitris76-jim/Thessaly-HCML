@@ -1,12 +1,7 @@
 {
-  "status": "rain",
-  "stations": [
-    {
-      "station": "ΣΚΙΑΘΟΣ",
-      "rate": 11.4
-    }
-  ],
-  "fetchedAt": "2026-12-27T15:42:33.924896+00:00",
+  "status": "unavailable",
+  "stations": [],
+  "fetchedAt": "2026-12-27T20:09:17.359176+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
-  "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
+  "message": "Η σελίδα meteo.gr φορτώθηκε, αλλά δεν αναγνωρίστηκαν εγγραφές σταθμών"
 }
