@@ -1,7 +1,7 @@
 {
   "status": "dry",
   "stations": [],
-  "fetchedAt": "2026-12-29T22:08:38.819198+00:00",
+  "fetchedAt": "2026-12-30T02:42:12.752433+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Το meteo.gr δεν εμφανίζει σταθμούς με καταγεγραμμένη βροχή"
 }
