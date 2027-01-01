@@ -3,14 +3,14 @@
   "stations": [
     {
       "station": "ΠΕΡΤΟΥΛΙ",
-      "rate": 1.0
+      "rate": 0.8
     },
     {
       "station": "ΚΑΡΔΙΤΣΑ",
-      "rate": 1.0
+      "rate": 0.8
     }
   ],
-  "fetchedAt": "2027-01-01T07:21:06.311763+00:00",
+  "fetchedAt": "2027-01-01T15:57:10.883219+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
