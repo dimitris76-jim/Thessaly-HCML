@@ -2,15 +2,11 @@
   "status": "rain",
   "stations": [
     {
-      "station": "ΠΕΡΤΟΥΛΙ",
-      "rate": 0.8
-    },
-    {
       "station": "ΚΑΡΔΙΤΣΑ",
-      "rate": 0.8
+      "rate": 1.0
     }
   ],
-  "fetchedAt": "2027-01-01T15:57:10.883219+00:00",
+  "fetchedAt": "2027-01-01T22:05:52.983199+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
   "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
