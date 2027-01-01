@@ -1,7 +1,12 @@
 {
-  "status": "unavailable",
-  "stations": [],
-  "fetchedAt": "2026-12-31T18:59:56.610153+00:00",
+  "status": "rain",
+  "stations": [
+    {
+      "station": "ΚΑΡΔΙΤΣΑ",
+      "rate": 0.8
+    }
+  ],
+  "fetchedAt": "2027-01-01T00:18:39.014168+00:00",
   "source": "https://www.meteo.gr/israiningnow.cfm",
-  "message": "Η σελίδα meteo.gr φορτώθηκε, αλλά δεν αναγνωρίστηκαν εγγραφές σταθμών"
+  "message": "Πραγματικές καταγραφές σταθμών meteo.gr"
 }
